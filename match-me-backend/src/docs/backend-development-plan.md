@@ -72,6 +72,8 @@ Application runs successfully and connects to PostgreSQL without errors.
 ## Exit Criteria
 User can register, login, receive JWT, and access protected endpoints.
 
+"In Progress"
+
 ---
 
 # Phase 3 – User Info Endpoints
