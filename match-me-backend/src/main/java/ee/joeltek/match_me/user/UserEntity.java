@@ -13,17 +13,13 @@ public class UserEntity {
     @Id
     @Getter
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long user_id;
+    private Long userId;
 
     @Getter
     @Setter
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Getter
-    @Setter
-    @Column(nullable = false, unique = true)
-    private String displayName;
 
     @Getter
     @Column(nullable = false, updatable = false)
@@ -32,9 +28,8 @@ public class UserEntity {
     public UserEntity() {
 
     }
-    public UserEntity(String email, String displayName) {
+    public UserEntity(String email) {
         this.email = email;
-        this.displayName = displayName;
         this.createdAt = Instant.now();
     }
 }
