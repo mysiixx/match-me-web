@@ -9,7 +9,7 @@ import java.util.List;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/signin")
+@RequestMapping("/users")
 @CrossOrigin //for separate frontend eq. localhost:3000
 public class UserController {
     private final UserService userService;

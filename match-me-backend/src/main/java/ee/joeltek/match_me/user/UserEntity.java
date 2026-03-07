@@ -3,7 +3,7 @@ package ee.joeltek.match_me.user;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.security.crypto.password.PasswordEncoder;
+
 
 import java.time.Instant;
 
@@ -39,7 +39,4 @@ public class UserEntity {
         this.createdAt = Instant.now();
     }
 
-    public Boolean isLoginCorrect(String password, PasswordEncoder passwordEncoder) {
-        return passwordEncoder.matches(password, this.passwordHash);
-    }
 }

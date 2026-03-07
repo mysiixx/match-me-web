@@ -12,7 +12,6 @@ import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
-import java.util.Arrays;
 import java.util.Base64;
 
 @Configuration
@@ -43,9 +42,8 @@ public class JwtKeyConfig {
                 .replaceAll("\\s+", "");
         byte[] decoded = Base64.getDecoder().decode(publicKeyString);
         KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-        RSAPublicKey publicKey =
-                (RSAPublicKey) keyFactory.generatePublic(new X509EncodedKeySpec(decoded));
-        return publicKey;
+
+        return (RSAPublicKey) keyFactory.generatePublic(new X509EncodedKeySpec(decoded));
     }
 
     private RSAPrivateKey loadPrivateKey(Resource resource) throws Exception {
@@ -57,9 +55,8 @@ public class JwtKeyConfig {
                 .replaceAll("\\s+", "");
         byte[] decoded = Base64.getDecoder().decode(privateKeyString);
         KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-        RSAPrivateKey privateKey =
-                (RSAPrivateKey) keyFactory.generatePrivate(new PKCS8EncodedKeySpec(decoded));
-        return privateKey;
+
+        return (RSAPrivateKey) keyFactory.generatePrivate(new PKCS8EncodedKeySpec(decoded));
     }
 
     private String readResource(Resource resource) throws Exception {
