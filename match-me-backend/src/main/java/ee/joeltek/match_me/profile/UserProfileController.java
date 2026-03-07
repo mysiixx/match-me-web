@@ -2,6 +2,7 @@ package ee.joeltek.match_me.profile;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -12,18 +13,18 @@ public class UserProfileController {
 
     private final UserProfileService userProfileService;
 
-    // TODO: Dev 1 peaks vahetama selle JWT Token-i vastu
-    private final Long MOCKED_LOGGED_IN_USER_ID = 1L;
 
     @GetMapping
-    public ResponseEntity<ProfileResponse> getMyProfile() {
-        ProfileResponse profile = userProfileService.getProfile(MOCKED_LOGGED_IN_USER_ID);
+    public ResponseEntity<ProfileResponse> getMyProfile(JwtAuthenticationToken authentication) {
+        Long userId = Long.valueOf(authentication.getToken().getSubject());
+        ProfileResponse profile = userProfileService.getProfile(userId);
         return ResponseEntity.ok(profile);
     }
 
     @PutMapping
-    public ResponseEntity<ProfileResponse> updateMyProfile(@RequestBody UpdateProfileRequest request) {
-        ProfileResponse updatedProfile = userProfileService.updateProfile(MOCKED_LOGGED_IN_USER_ID, request);
+    public ResponseEntity<ProfileResponse> updateMyProfile(JwtAuthenticationToken authentication, @RequestBody UpdateProfileRequest request) {
+        Long userId = Long.valueOf(authentication.getToken().getSubject());
+        ProfileResponse updatedProfile = userProfileService.updateProfile(userId, request);
         return ResponseEntity.ok(updatedProfile);
     }
 }

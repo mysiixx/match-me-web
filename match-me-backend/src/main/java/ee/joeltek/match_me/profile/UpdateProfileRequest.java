@@ -5,6 +5,7 @@ import java.time.LocalDate;
 
 @Data
 public class UpdateProfileRequest {
+    private String displayName;
     private String firstName;
     private String lastName;
     private String profilePictureUrl;

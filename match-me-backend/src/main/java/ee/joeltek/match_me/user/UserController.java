@@ -12,10 +12,5 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/users")
 @CrossOrigin //for separate frontend eq. localhost:3000
 public class UserController {
-    private final UserService userService;
 
-    @GetMapping("/me")
-    public CurrentUserResponse getMe(JwtAuthenticationToken authentication) {
-        Long userId = Long.valueOf(authentication.getToken().getSubject());
-        return userService.getById(userId);}
 }
