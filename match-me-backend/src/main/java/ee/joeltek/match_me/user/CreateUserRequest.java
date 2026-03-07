@@ -6,7 +6,6 @@ import lombok.Data;
 public class CreateUserRequest {
 
     private String email;
-    private String displayName;
     private String password;
 
 }

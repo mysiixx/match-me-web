@@ -1,5 +1,6 @@
 package ee.joeltek.match_me.user;
 
+import ee.joeltek.match_me.bio.UserBio;
 import ee.joeltek.match_me.profile.UserProfile;
 import ee.joeltek.match_me.profile.UserProfileRepository;
 
@@ -10,6 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Optional;
+
 
 @RequiredArgsConstructor
 @Service
@@ -19,21 +22,23 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public UserEntity createUser(String email, String displayName, String password) {
+    public UserEntity createUser(String email, String password) {
 
-        String passwordHash = passwordEncoder.encode(password);
-        var findUser = userRepository.findByEmail(email);
+        Optional<UserEntity> findUser = userRepository.findByEmail(email);
         if (findUser.isPresent()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email already exists.");
         }
 
+        String passwordHash = passwordEncoder.encode(password);
         UserEntity user = new UserEntity(email, passwordHash);
-        userRepository.save(user);
 
-        UserProfile profile = new UserProfile(user, displayName);
-        userProfileRepository.save(profile);
+        UserProfile profile = new UserProfile();
+        UserBio bio = new UserBio();
 
-        return user;
+        user.setProfile(profile);
+        user.setBio(bio);
+
+        return userRepository.save(user);
     }
 
     public boolean isLoginCorrect(UserEntity user, String rawPassword) {

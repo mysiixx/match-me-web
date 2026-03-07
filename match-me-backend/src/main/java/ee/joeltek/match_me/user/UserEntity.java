@@ -1,5 +1,7 @@
 package ee.joeltek.match_me.user;
 
+import ee.joeltek.match_me.bio.UserBio;
+import ee.joeltek.match_me.profile.UserProfile;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -30,6 +32,12 @@ public class UserEntity {
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private UserProfile profile;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private UserBio bio;
+
     public UserEntity() {
 
     }
@@ -38,5 +46,16 @@ public class UserEntity {
         this.passwordHash = passwordHash;
         this.createdAt = Instant.now();
     }
-
+    public void setProfile(UserProfile profile) {
+        this.profile = profile;
+        if (profile != null) {
+            profile.setUser(this);
+        }
+    }
+    public void setBio(UserBio bio) {
+        this.bio = bio;
+        if (bio != null) {
+            bio.setUser(this);
+        }
+    }
 }
