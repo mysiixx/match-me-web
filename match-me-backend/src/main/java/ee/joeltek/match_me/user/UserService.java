@@ -4,6 +4,8 @@ import ee.joeltek.match_me.bio.UserBio;
 import ee.joeltek.match_me.profile.UserProfile;
 import ee.joeltek.match_me.profile.UserProfileRepository;
 
+import ee.joeltek.match_me.user.dto.CurrentUserResponse;
+import ee.joeltek.match_me.user.dto.UserResponse;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -43,5 +45,15 @@ public class UserService {
 
     public boolean isLoginCorrect(UserEntity user, String rawPassword) {
         return passwordEncoder.matches(rawPassword, user.getPasswordHash());
+    }
+
+    public CurrentUserResponse getById(Long userId) {
+        UserEntity user = userRepository.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        UserProfile profile = userProfileRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found"));
+
+        return new CurrentUserResponse(user.getUserId(), profile.getDisplayName(), profile.getProfilePictureUrl());
     }
 }

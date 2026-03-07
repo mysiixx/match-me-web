@@ -1,7 +1,7 @@
 package ee.joeltek.match_me.auth;
 
 import ee.joeltek.match_me.user.UserEntity;
-import ee.joeltek.match_me.user.UserResponse;
+import ee.joeltek.match_me.user.dto.UserResponse;
 import ee.joeltek.match_me.user.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -1,4 +1,4 @@
-package ee.joeltek.match_me.user;
+package ee.joeltek.match_me.user.dto;
 
 import lombok.Data;
 

@@ -36,7 +36,7 @@ public class TokenService {
         UserEntity user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials"));
 
-        if (!userService.isLoginCorrect(user, password)) throw new BadCredentialsException("Invalid credentials");
+        if (!userService.isLoginCorrect(user, password)) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
 
         Instant now = Instant.now();
         long expiresIn = 300L;
