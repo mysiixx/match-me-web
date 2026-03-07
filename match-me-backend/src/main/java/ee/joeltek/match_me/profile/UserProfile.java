@@ -8,41 +8,47 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "profile")
+@Table(name = "profiles")
 public class UserProfile {
 
     @Id
     @Getter
     private Long userId;
 
+    @Setter
     @OneToOne(fetch = FetchType.LAZY)
     @MapsId
-    @JoinColumn(name = "userId")
+    @JoinColumn(name = "user_id")
     private UserEntity user;
 
     @Getter
     @Setter
-    @Column(nullable = false, unique = true)
+    @Column(unique = true)
     private String displayName;
 
     @Getter
     @Setter
+    @Column
     private String firstName;
 
     @Getter
     @Setter
+    @Column
     private String lastName;
 
     @Getter
     @Setter
+    @Column
     private String profilePictureUrl;
 
     @Getter
     @Setter
+    @Column
     private String location;
 
     @Getter
     @Setter
+    @Column
     private LocalDate birthDate;
 
     @Getter
@@ -53,8 +59,7 @@ public class UserProfile {
     public UserProfile() {
     }
 
-    public UserProfile(UserEntity user, String displayName) {
+    public UserProfile(UserEntity user) {
         this.user = user;
-        this.displayName = displayName;
     }
 }

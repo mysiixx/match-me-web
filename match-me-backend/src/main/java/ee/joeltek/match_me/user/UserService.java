@@ -1,32 +1,59 @@
 package ee.joeltek.match_me.user;
+
+import ee.joeltek.match_me.bio.UserBio;
 import ee.joeltek.match_me.profile.UserProfile;
 import ee.joeltek.match_me.profile.UserProfileRepository;
 
+import ee.joeltek.match_me.user.dto.CurrentUserResponse;
+import ee.joeltek.match_me.user.dto.UserResponse;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
+import java.util.Optional;
+
 
 @RequiredArgsConstructor
 @Service
 public class UserService {
     private final UserRepository userRepository;
     private final UserProfileRepository userProfileRepository;
-
-    public List<UserEntity> getAllUsers() {
-        return userRepository.findAll();
-    }
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public UserEntity createUser(String email, String displayName) {
+    public UserEntity createUser(String email, String password) {
 
-        UserEntity user = new UserEntity(email);
-        user = userRepository.save(user);
+        Optional<UserEntity> findUser = userRepository.findByEmail(email);
+        if (findUser.isPresent()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email already exists.");
+        }
 
-        UserProfile profile = new UserProfile(user, displayName);
-        userProfileRepository.save(profile);
+        String passwordHash = passwordEncoder.encode(password);
+        UserEntity user = new UserEntity(email, passwordHash);
 
-        return user;
+        UserProfile profile = new UserProfile();
+        UserBio bio = new UserBio();
+
+        user.setProfile(profile);
+        user.setBio(bio);
+
+        return userRepository.save(user);
+    }
+
+    public boolean isLoginCorrect(UserEntity user, String rawPassword) {
+        return passwordEncoder.matches(rawPassword, user.getPasswordHash());
+    }
+
+    public CurrentUserResponse getById(Long userId) {
+        UserEntity user = userRepository.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        UserProfile profile = userProfileRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found"));
+
+        return new CurrentUserResponse(user.getUserId(), profile.getDisplayName(), profile.getProfilePictureUrl());
     }
 }

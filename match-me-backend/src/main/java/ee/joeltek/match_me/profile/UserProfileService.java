@@ -19,7 +19,7 @@ public class UserProfileService {
     public ProfileResponse updateProfile(Long userId, UpdateProfileRequest request) {
         UserProfile profile = userProfileRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Profile not found for user: " + userId));
-
+        profile.setDisplayName(request.getDisplayName());
         profile.setFirstName(request.getFirstName());
         profile.setLastName(request.getLastName());
         profile.setProfilePictureUrl(request.getProfilePictureUrl());
