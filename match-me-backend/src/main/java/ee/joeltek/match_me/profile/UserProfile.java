@@ -59,8 +59,7 @@ public class UserProfile {
     public UserProfile() {
     }
 
-    public UserProfile(UserEntity user, String displayName) {
+    public UserProfile(UserEntity user) {
         this.user = user;
-        this.displayName = displayName;
     }
 }
