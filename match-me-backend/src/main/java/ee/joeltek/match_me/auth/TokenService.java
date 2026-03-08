@@ -39,7 +39,7 @@ public class TokenService {
         if (!userService.isLoginCorrect(user, password)) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
 
         Instant now = Instant.now();
-        long expiresIn = 300L;
+        long expiresIn = 3600L; // 1 hour for now
 
         var claims = JwtClaimsSet.builder()
                 .issuer("match_me_backend")

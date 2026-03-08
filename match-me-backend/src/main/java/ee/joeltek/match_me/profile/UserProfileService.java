@@ -26,6 +26,7 @@ public class UserProfileService {
         profile.setLocation(request.getLocation());
         profile.setBirthDate(request.getBirthDate());
         profile.setAboutMe(request.getAboutMe());
+        profile.setArchetype(request.getArchetype());
 
         UserProfile updatedProfile = userProfileRepository.save(profile);
         return mapToDto(updatedProfile);
@@ -40,6 +41,7 @@ public class UserProfileService {
         dto.setLocation(profile.getLocation());
         dto.setBirthDate(profile.getBirthDate());
         dto.setAboutMe(profile.getAboutMe());
+        profile.setArchetype(profile.getArchetype());
         return dto;
     }
 }
