@@ -27,11 +27,10 @@ This plan is optimized for a team of **3 developers** working in parallel.
 >Location is currently stored as a text field in UserProfile.
 A separate Location entity may be introduced later if geographic
 matching (distance / radius search) is implemented.
-  - `DismissedRecommendation`, 
->DismissedRecommendation is currently not implemented as a separate entity.
-  Rejected recommendations are stored through the Connection entity with status REJECTED.
-  A separate dismissed recommendation table may be introduced later if the recommendation feed requires "skip", "hide", or temporary dismissal behavior independent from connection decisions.
-- API specification (e.g. `api_specification.md`) containing:
+  - `DismissedRecommendation`
+>DismissedRecommendation is a separate entity used for recommendation feed dismiss actions.
+  It is independent from `Connection.status=REJECTED` (request rejection).
+- API specification (e.g. `api-specification.md`) containing:
   - Endpoint list (paths, HTTP methods, request/response DTOs)
   - Auth rules per endpoint (public / authenticated)
 - Common DTOs for:
@@ -81,11 +80,10 @@ These are main responsibility areas, not strict silos – developers can pair an
   - JPA/Hibernate settings
 - Implement:
   - `User` entity (`id`, `email`, `passwordHash`, `createdAt`, etc.)
-  - `POST /auth/register` (with BCrypt hashing)
-  - `POST /auth/login` (JWT generation)
+  - `POST /register` (with BCrypt hashing)
+  - `POST /login` (JWT generation)
   - JWT filter and Spring Security config
-  - Public endpoints: `/auth/**`, `/health`; others secured
-  - `GET /health` returning `"OK"`
+  - Public endpoints: `/register`, `/login`; others secured
 
 ### Developer 2 – Profile Domain Skeleton
 
@@ -121,7 +119,7 @@ Uses mocked authentication in tests if needed.
 
 - Application starts and connects to DB without errors.
 - Register + login works; JWT protects secured endpoints.
-- `/health`, `/auth/register`, `/auth/login`, `/me/profile`, and `/connections` are reachable and return valid responses.
+- `/register`, `/login`, `/me/profile`, and `/connections` are reachable and return valid responses.
 - Basic integration tests for auth and simple profile.
 
 ---
@@ -165,6 +163,7 @@ Uses mocked authentication in tests if needed.
   - Score candidates based on bio similarity (use a simple scoring algorithm first).
 - Implement endpoint:
   - `GET /recommendations` → list of user IDs (max 10).
+  - `POST /recommendations/{targetUserId}/dismiss` → persist dismiss decision
 - Enforce rule:
   - If profile or bio is incomplete, `/recommendations` returns an error or empty list with a clear message.
 
@@ -176,10 +175,11 @@ Uses mocked authentication in tests if needed.
   - `rejectConnection(requestId or userId)`
   - `disconnectConnection(userId)`
 - Implement endpoints:
-  - `POST /connections/{id}/request`
-  - `POST /connections/{id}/accept`
-  - `POST /connections/{id}/reject`
-  - `POST /connections/{id}/disconnect`
+  - `GET /connections` (accepted connections only; list of IDs)
+  - `GET /connections/requests` (incoming pending requests)
+  - `POST /connections` (send request)
+  - `PATCH /connections/{connectionId}` (accept/reject by status update)
+  - `DELETE /connections/{connectionId}` (disconnect or remove request)
 - Ensure:
   - Only authenticated users can call these.
   - Only valid users & states are allowed.
@@ -296,7 +296,7 @@ To support 3 developers working in parallel:
      - `feature/chat-websocket`
 
 2. **Shared Contracts First**
-   - Before starting implementation, update `api_specification.md` and entity definitions.
+   - Before starting implementation, update `api-specification.md` and entity definitions.
    - All developers follow the same contracts.
 
 3. **Do Not Merge Incomplete Phases**

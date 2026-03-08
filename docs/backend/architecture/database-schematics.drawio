@@ -83,7 +83,7 @@
             <mxRectangle width="50" height="31" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="5p9RU55uWU-N4cwPUZEd-131" value="* displayName" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;fontStyle=0" parent="5p9RU55uWU-N4cwPUZEd-129" vertex="1">
+        <mxCell id="5p9RU55uWU-N4cwPUZEd-131" value="&lt;b&gt;* displayName&lt;/b&gt;" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;fontStyle=0" parent="5p9RU55uWU-N4cwPUZEd-129" vertex="1">
           <mxGeometry x="50" width="135" height="31" as="geometry">
             <mxRectangle width="135" height="31" as="alternateBounds" />
           </mxGeometry>
