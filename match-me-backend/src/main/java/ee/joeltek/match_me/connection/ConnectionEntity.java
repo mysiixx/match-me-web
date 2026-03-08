@@ -18,7 +18,7 @@ import lombok.Setter;
 @Entity
 @Table(
     name = "connections",
-    uniqueConstraints = @UniqueConstraint(columnNames = {"userId1", "userId2"})
+    uniqueConstraints = @UniqueConstraint(columnNames = {"user1_Id", "user2_Id"})
 )
 public class ConnectionEntity {
     @Id
