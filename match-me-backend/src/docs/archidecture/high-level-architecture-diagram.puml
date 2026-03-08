@@ -1,0 +1,36 @@
+@startuml
+
+title Match-Me High Level Architecture
+
+actor User
+
+rectangle "Frontend" {
+    component "React App\n(TypeScript)"
+}
+
+rectangle "Spring Boot Backend" {
+
+    component "REST Controllers"
+    component "Service Layer"
+    component "Repository Layer"
+    component "JWT Security"
+
+}
+
+database "PostgreSQL Database"
+
+User --> "React App\n(TypeScript)"
+
+"React App\n(TypeScript)" --> "REST Controllers"
+
+"REST Controllers" --> "Service Layer"
+
+"REST Controllers" --> "JWT Security"
+
+"JWT Security" --> "Service Layer"
+
+"Service Layer" --> "Repository Layer"
+
+"Repository Layer" --> "PostgreSQL Database"
+
+@enduml

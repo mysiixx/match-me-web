@@ -1,0 +1,80 @@
+@startuml
+
+title Match-Me Backend Component Architecture
+
+package "Controllers" {
+
+    component AuthController
+    component UserController
+    component RecommendationController
+    component ConnectionController
+    component ChatController
+
+}
+
+package "Services" {
+
+    component AuthService
+    component UserService
+    component ProfileService
+    component BioService
+    component RecommendationService
+    component ConnectionService
+    component ChatService
+    component MessageService
+
+}
+
+package "Repositories" {
+
+    component UserRepository
+    component ProfileRepository
+    component BioRepository
+    component RecommendationRepository
+    component ConnectionRepository
+    component ChatRepository
+    component MessageRepository
+
+}
+
+database PostgreSQL
+
+
+AuthController --> AuthService
+
+UserController --> UserService
+UserController --> ProfileService
+UserController --> BioService
+
+RecommendationController --> RecommendationService
+
+ConnectionController --> ConnectionService
+
+ChatController --> ChatService
+ChatController --> MessageService
+
+
+AuthService --> UserRepository
+
+UserService --> UserRepository
+ProfileService --> ProfileRepository
+BioService --> BioRepository
+
+RecommendationService --> UserRepository
+RecommendationService --> RecommendationRepository
+
+ConnectionService --> ConnectionRepository
+
+ChatService --> ChatRepository
+MessageService --> MessageRepository
+
+
+UserRepository --> PostgreSQL
+ProfileRepository --> PostgreSQL
+BioRepository --> PostgreSQL
+RecommendationRepository --> PostgreSQL
+ConnectionRepository --> PostgreSQL
+ChatRepository --> PostgreSQL
+MessageRepository --> PostgreSQL
+
+@enduml
