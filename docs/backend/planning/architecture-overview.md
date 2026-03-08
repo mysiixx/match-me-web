@@ -168,10 +168,12 @@ Possible Fields:
 - `sentAt`
 - `readAt` ( can be null, if not read)
 
-### 4.7 Additional Tables (if needed)
+### 4.7 Additional Tables
 
 - `dismissed_recommendations`
     - to remember user “swipe left / dismiss” decisions.
+    - fields: `id`, `userId`, `dismissedUserId`, `dismissedAt`.
+    - used only for recommendation feed filtering.
 - location related table, for Proximity-based location feature.
 
 ## 5. REST Endpoints
@@ -198,23 +200,26 @@ Only required endpoints for now. Details may add later.
 ### 5.3 Recommendations
 
 - `GET /recommendations`
+- `POST /recommendations/{targetUserId}/dismiss`
 
 Returns:
 - Maximum 10 recommended user IDs.
 - Sorted by recommendation score (highest first).
 - Only returns user IDs (additional data must be fetched separately).
+- Must exclude users already dismissed by the authenticated user.
 
 ### 5.4 Connections
 
 - `GET /connections` returns list of connections (only id-s).
+- `GET /connections/requests` – returns incoming pending connection requests
 - `POST /connections` – send connection request
-- `PATCH /connections/{id}` – accept/reject
-- `DELETE /connections/{id}` – disconnect
+- `PATCH /connections/{connectionId}` – accept/reject
+- `DELETE /connections/{connectionId}` – disconnect or remove request
 
 ### 5.5 Auth 
 
-- `POST /auth/register`
-- `POST /auth/login`
+- `POST /register`
+- `POST /login`
 
 JWT must be included in the Authorization header for protected routes:
 ```

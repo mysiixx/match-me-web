@@ -110,3 +110,21 @@ Key fields
 
 Relations
 * Many messages belong to one **Chat**
+
+---
+## DismissedRecommendation
+
+Represents a per-user dismiss decision for recommendation feed filtering.
+
+Key fields
+* `id` (PK)
+* `userId` (FK → users.userId)
+* `dismissedUserId` (FK → users.userId)
+* `dismissedAt`
+
+Constraints
+* `UNIQUE(userId, dismissedUserId)`
+
+Purpose
+* Ensures dismissed profiles are not returned again in `/recommendations`.
+* Independent from **Connection** status transitions (e.g. `REJECTED`).

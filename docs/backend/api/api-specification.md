@@ -35,6 +35,7 @@ Base principles:
 - `GET /users/{id}/bio`
   <br/><br/>
 - `GET /recommendations`
+- `POST /recommendations/{targetUserId}/dismiss`
 - `GET /connections`
 - `GET /connections/requests`
 - `POST /connections`
@@ -120,6 +121,18 @@ Clients should prepend the API base URL when requesting the image.
 
 ---
 
+### DismissedRecommendationDto
+```json
+{
+  "id": 55,
+  "userId": 9,
+  "dismissedUserId": 12,
+  "dismissedAt": "2026-03-08T11:02:00Z"
+}
+```
+
+---
+
 ### ConnectionDto
 ```json
 {
@@ -161,7 +174,7 @@ Clients should prepend the API base URL when requesting the image.
 ---
 
 ## 4. Auth Endpoints
-### POST /auth/register
+### POST /register
 
 Registers a new user.
 
@@ -195,7 +208,7 @@ Users may later change their display name through `PUT /me/profile`.
 
 ---
 
-### POST /auth/login
+### POST /login
 Authenticates a user and returns a JWT.
 
 #### Request body
@@ -317,9 +330,22 @@ Returns a maximum of 10 recommendation IDs ordered by strongest match first.
 Notes:
 * Returns only IDs.
 * Maximum 10 results.
-* Results must exclude already rejected or already connected users.
+* Results must exclude users already dismissed by the authenticated user.
+* Results must exclude already connected users.
 * Requires completed profile, otherwise `403 Forbidden`.
 * Uses `RecommendationsResponseDto`, ordered by strongest match first.
+
+### POST /recommendations/{targetUserId}/dismiss
+
+Marks a recommendation as dismissed for the authenticated user.
+
+#### Response `201 Created`
+Uses `DismissedRecommendationDto`.
+
+Notes:
+* A dismissed user must not be returned again by `GET /recommendations` for that same user.
+* If `targetUserId` does not exist, return `404 Not Found`.
+* If `targetUserId` is the authenticated user, return `400 Bad Request`.
 ---
 ## 7. Connection Endpoints
 ### GET /connections
@@ -343,8 +369,8 @@ Returns outstanding incoming connection requests for the authenticated user.
 [
   {
     "id": 7,
-    "requesterUserId": 12,
-    "targetUserId": 14,
+    "user1Id": 12,
+    "user2Id": 14,
     "status": "PENDING",
     "createdAt": "2026-03-08T10:15:00Z"
   }
