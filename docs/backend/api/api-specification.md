@@ -1,0 +1,533 @@
+# API Specification
+
+## 1. Overview
+
+This document defines the shared API contracts for the Match-Me backend.
+
+Rule:
+If an API contract changes, this document must be updated first before implementation changes are merged.
+
+Base principles:
+- The API is REST-based.
+- Authentication uses JWT.
+- JWT authentication is stateless: tokens are not stored server-side; logout is handled client-side by removing the token.
+- Endpoints must not return authentication-related data unless explicitly part of auth responses.
+- User data must not leak private information.
+- Profiles are only viewable when access rules allow it.
+
+---
+
+## 2. Authentication Rules
+
+### Public endpoints
+- `POST /register`
+- `POST /login`
+
+### Authenticated endpoints
+- `GET /me`
+- `GET /me/profile`
+- `PUT /me/profile`
+- `GET /me/bio`
+- `PUT /me/bio`
+  <br/><br/>
+- `GET /users/{id}`
+- `GET /users/{id}/profile`
+- `GET /users/{id}/bio`
+  <br/><br/>
+- `GET /recommendations`
+- `GET /connections`
+- `GET /connections/requests`
+- `POST /connections`
+- `PATCH /connections/{connectionId}`
+- `DELETE /connections/{connectionId}`
+  <br/><br/>
+- `GET /chats`
+- `POST /chats`
+- `GET /chats/{chatId}/messages`
+- `POST /chats/{chatId}/messages`
+
+### Access rules for user profile endpoints
+A user profile may only be viewed if:
+- the target user is recommended,
+- there is an outstanding connection request,
+- or the users are connected.
+
+If the target user is not found, or the requester is not allowed to view the profile, return `404 Not Found`.
+
+### Profile completion prerequisite
+Users must complete their own profile before they can:
+- get recommendations (`GET /recommendations`),
+- create a connection request (`POST /connections`).
+
+If the profile is incomplete, return `403 Forbidden`.
+
+---
+
+## 3. Common DTOs
+
+### UserSummaryDto
+```json
+{
+  "id": 12,
+  "displayName": "Mia",
+  "profilePictureUrl": "/uploads/avatars/12.jpg"
+}
+```
+>profilePictureUrl contains a relative path to the stored avatar image.
+Clients should prepend the API base URL when requesting the image.
+
+---
+
+### UserProfileDto
+```json
+{
+  "id": 12,
+  "displayName": "Mia",
+  "firstName": "Mia",
+  "lastName": "Stone",
+  "profilePictureUrl": "/uploads/avatars/12.jpg",
+  "location": "Tallinn",
+  "birthDate": "1998-04-12",
+  "aboutMe": "I enjoy live music and long walks.",
+  "archetype": "Explorer"
+}
+```
+
+---
+
+### UserBioDto
+```json
+{
+  "id": 12,
+  "archetypeVisionaryScore": 72,
+  "archetypeChallengerScore": 44,
+  "archetypeArchitectScore": 65,
+  "archetypeHarmonizerScore": 81,
+  "archetypeExplorerScore": 90,
+  "archetypeExecutorScore": 39
+}
+```
+
+---
+
+### RecommendationsResponseDto
+```json
+[
+  { "id": 12 },
+  { "id": 44 }
+]
+```
+
+---
+
+### ConnectionDto
+```json
+{
+  "id": 7,
+  "user1Id": 12,
+  "user2Id": 14,
+  "status": "PENDING",
+  "createdAt": "2026-03-08T10:15:00Z",
+  "updatedAt": "2026-03-08T10:15:00Z"
+}
+```
+
+---
+
+### ChatDto
+```json
+{
+  "id": 4,
+  "otherUserId": 12,
+  "lastMessageAt": "2026-03-08T11:00:00Z",
+  "unreadCount": 2
+}
+```
+
+---
+
+### MessageDto
+```json
+{
+  "id": 31,
+  "chatId": 4,
+  "senderId": 12,
+  "content": "Hello there!",
+  "sentAt": "2026-03-08T11:02:00Z",
+  "readAt": null
+}
+```
+
+---
+
+## 4. Auth Endpoints
+### POST /auth/register
+
+Registers a new user.
+
+#### Request body
+```json
+{
+  "email": "user@example.com",
+  "password": "plain-text-password"
+}
+```
+#### Response `201 Created`
+```json
+{
+  "id": 101,
+  "email": "user@example.com"
+}
+```
+#### Errors
+* `400 Bad Request` – invalid input
+* `409 Conflict` – email already exists
+
+#### Registration behavior
+
+When a new user registers, the system automatically generates an initial
+display name.
+
+The generated display name is a non-sensitive placeholder and must not expose
+the user's email address or other private authentication data.
+
+Users may later change their display name through `PUT /me/profile`.
+
+---
+
+### POST /auth/login
+Authenticates a user and returns a JWT.
+
+#### Request body
+```json
+{
+"email": "user@example.com",
+"password": "plain-text-password"
+}
+```
+#### Response `200 OK`
+```json
+{
+"token": "jwt-token-here"
+}
+```
+
+#### Errors
+
+* `400 Bad Request` – invalid input
+* `401 Unauthorized` – invalid credentials
+
+---
+
+## 5. User Endpoints
+### GET /users/{id}
+
+Returns public summary data for a user.
+
+#### Response `200 OK`
+```json
+{
+"id": 12,
+"displayName": "Mia",
+"profilePictureUrl": "/uploads/avatars/12.jpg"
+}
+```
+
+---
+
+### GET /users/{id}/profile
+
+Returns profile information for a user.
+
+### Response `200 OK`
+
+Uses `UserProfileDto`.
+
+---
+
+### GET /users/{id}/bio
+
+Returns bio data used for recommendations.
+
+#### Response `200 OK`
+
+Uses `UserBioDto`.
+
+---
+
+### GET /me
+
+Shortcut for the authenticated user's own summary.
+
+### GET /me/profile
+
+Returns the authenticated user's own profile.
+
+### PUT /me/profile
+
+Updates the authenticated user's profile.
+
+#### Request body
+```json
+{
+  "displayName": "Mia",
+  "firstName": "Mia",
+  "lastName": "Stone",
+  "profilePictureUrl": "/uploads/avatars/12.jpg",
+  "location": "Tallinn",
+  "birthDate": "1998-04-12",
+  "aboutMe": "I enjoy live music and long walks.",
+  "archetype": "Explorer"
+}
+```
+### GET /me/bio
+
+Returns the authenticated user's own bio.
+
+### PUT /me/bio
+
+Creates or updates the authenticated user's bio.
+
+#### Request body
+```json
+{
+  "archetypeVisionaryScore": 30,
+  "archetypeChallengerScore": 26,
+  "archetypeArchitectScore": 15,
+  "archetypeHarmonizerScore": 3,
+  "archetypeExplorerScore": 7,
+  "archetypeExecutorScore": 21
+}
+```
+---
+
+## 6. Recommendation Endpoints
+### GET /recommendations
+
+Returns a maximum of 10 recommendation IDs ordered by strongest match first.
+
+#### Response `200 OK`
+```json
+[
+  { "id": 12 },
+  { "id": 44 },
+  { "id": 19 }
+]
+```
+Notes:
+* Returns only IDs.
+* Maximum 10 results.
+* Results must exclude already rejected or already connected users.
+* Requires completed profile, otherwise `403 Forbidden`.
+* Uses `RecommendationsResponseDto`, ordered by strongest match first.
+---
+## 7. Connection Endpoints
+### GET /connections
+
+Returns connected profile IDs only.
+
+#### Response `200 OK`
+```json
+[
+  { "id": 12 },
+  { "id": 44 }
+]
+```
+
+### GET /connections/requests
+
+Returns outstanding incoming connection requests for the authenticated user.
+
+#### Response `200 OK`
+```json
+[
+  {
+    "id": 7,
+    "requesterUserId": 12,
+    "targetUserId": 14,
+    "status": "PENDING",
+    "createdAt": "2026-03-08T10:15:00Z"
+  }
+]
+```
+
+Notes:
+* Used by clients to present accept/dismiss actions.
+* Returns only `PENDING` requests.
+* Uses `ConnectionDto`.
+
+### POST /connections
+
+Creates a new connection request.
+
+#### Request body
+```json
+{
+  "targetUserId": 12
+}
+```
+#### Response `201 Created`
+```json
+{
+  "id": 7,
+  "user1Id": 12,
+  "user2Id": 14,
+  "status": "PENDING",
+  "createdAt": "2026-03-08T10:15:00Z",
+  "updatedAt": "2026-03-08T10:15:00Z"
+}
+```
+Notes:
+* Requires completed profile, otherwise `403 Forbidden`.
+
+### PATCH /connections/{connectionId}
+
+Updates connection status.
+
+#### Request body
+```json
+{
+"status": "ACCEPTED"
+}
+```
+Allowed values:
+* PENDING
+* ACCEPTED
+* REJECTED
+
+### DELETE /connections/{connectionId}
+
+Disconnects users or removes a connection request.
+
+#### Response `204 No Content`
+
+---
+
+## 8. Chat Endpoints
+### GET /chats
+
+Returns all chats for the authenticated user, ordered by most recent first.
+
+#### Response `200 OK`
+```json
+[
+{
+"id": 4,
+"otherUserId": 12,
+"lastMessageAt": "2026-03-08T11:00:00Z",
+"unreadCount": 2
+}
+]
+```
+
+### POST /chats
+
+Starts or resumes a chat between connected users.
+
+#### Request body
+```json
+{
+"targetUserId": 12
+}
+```
+
+Response `200 OK`
+
+Uses `ChatDto`.
+
+---
+
+## 9. Message Endpoints
+### GET /chats/{chatId}/messages
+
+Returns paginated message history for a chat.
+
+#### Query params
+* page – zero-based page number
+* size – page size
+
+#### Response `200 OK`
+```json
+{
+"items": [
+{
+"id": 31,
+"chatId": 4,
+"senderId": 12,
+"content": "Hello there!",
+"sentAt": "2026-03-08T11:02:00Z",
+"readAt": null
+}
+],
+"page": 0,
+"size": 20,
+"totalItems": 1,
+"totalPages": 1
+}
+```
+
+### POST /chats/{chatId}/messages
+
+Sends a new message.
+
+#### Request body
+```json
+{
+"content": "Hello there!"
+}
+```
+#### Response `201 Created`
+
+Uses `MessageDto`.
+
+---
+
+## 10. Error Responses
+### Standard error format
+```json
+{
+"timestamp": "2026-03-08T11:30:00Z",
+"status": 404,
+"error": "Not Found",
+"message": "User not found",
+"path": "/users/999"
+}
+```
+Common statuses:
+* `400 Bad Request`
+* `401 Unauthorized`
+* `403 Forbidden`
+* `404 Not Found`
+* `409 Conflict`
+* `500 Internal Server Error`
+
+---
+
+## 11. Real-Time Events
+
+Real-time chat must not rely on polling.
+
+WebSocket events:
+
+* `message.sent`
+* `message.read`
+* `chat.updated`
+* `typing.started`
+* `typing.stopped`
+* `user.online`
+* `user.offline`
+
+Required runtime behavior:
+* When a new message is received, unread notification must update for the recipient.
+* When a new message is received, chats must be reordered by most recent activity.
+* If the recipient currently has that chat open, the new message must appear immediately in the chat view.
+* Each message payload must include message timestamp (`sentAt`).
+
+Minimum event payload contracts:
+* `message.sent`: `{ chatId, message: MessageDto }`
+* `message.read`: `{ chatId, messageId, readAt }`
+* `chat.updated`: `{ chatId, lastMessageAt, unreadCount }`
+* `typing.started`: `{ chatId, userId }`
+* `typing.stopped`: `{ chatId, userId }`
+* `user.online`: `{ userId, isOnline: true }`
+* `user.offline`: `{ userId, isOnline: false }`

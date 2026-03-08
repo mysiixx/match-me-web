@@ -12,4 +12,5 @@ public class ProfileResponse {
     private String location;
     private LocalDate birthDate;
     private String aboutMe;
+    private String archetype;
 }

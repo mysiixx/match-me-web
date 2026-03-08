@@ -23,8 +23,14 @@ This plan is optimized for a team of **3 developers** working in parallel.
 
 - High-level architecture diagram (layers: Controller → Service → Repository)
 - Entity list with key fields:
-  - `User`, `UserProfile`, `UserBio`, `Location`
-  - `DismissedRecommendation`, `Connection`, `Chat`, `Message`
+  - `User`, `UserProfile`, `UserBio`, `Connection`, `Chat`, `Message`, `Location`
+>Location is currently stored as a text field in UserProfile.
+A separate Location entity may be introduced later if geographic
+matching (distance / radius search) is implemented.
+  - `DismissedRecommendation`, 
+>DismissedRecommendation is currently not implemented as a separate entity.
+  Rejected recommendations are stored through the Connection entity with status REJECTED.
+  A separate dismissed recommendation table may be introduced later if the recommendation feed requires "skip", "hide", or temporary dismissal behavior independent from connection decisions.
 - API specification (e.g. `api_specification.md`) containing:
   - Endpoint list (paths, HTTP methods, request/response DTOs)
   - Auth rules per endpoint (public / authenticated)
