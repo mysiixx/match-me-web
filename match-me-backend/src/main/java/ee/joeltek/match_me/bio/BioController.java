@@ -1,0 +1,42 @@
+package ee.joeltek.match_me.bio;
+
+import ee.joeltek.match_me.profile.UserProfileService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/bio")
+@RequiredArgsConstructor
+public class BioController {
+
+    private final BioService bioService;
+    private final BioRepository bioRepository;
+    private final UserProfileService userProfileService;
+
+    @PostMapping
+    public ResponseEntity<Map<String, String>> submitBio(
+            @Valid @RequestBody BioRequest request,
+            JwtAuthenticationToken authentication) {
+        
+        Long userId = Long.valueOf(authentication.getToken().getSubject());
+        
+        UserBio bio = bioRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Bio not found for user: " + userId));
+        
+        Archetype winningArchetype = bioService.updateBioScores(bio, request.getAnswers());
+
+        bioRepository.save(bio);
+
+        userProfileService.updateArchetype(userId, winningArchetype.name());
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Bio processed successfully!",
+                "archetype", winningArchetype.name()
+        ));
+    }
+}

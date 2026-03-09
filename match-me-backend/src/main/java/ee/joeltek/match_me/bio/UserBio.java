@@ -15,7 +15,7 @@ public class UserBio {
     @Setter
     @OneToOne(fetch = FetchType.LAZY)
     @MapsId
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "userId")
     private UserEntity user;
 
     @Getter
