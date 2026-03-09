@@ -58,7 +58,7 @@ public class UserProfile {
 
     @Getter
     @Setter
-    @Column(name = "archetype")
+    @Column
     private String archetype;
 
     public UserProfile() {
