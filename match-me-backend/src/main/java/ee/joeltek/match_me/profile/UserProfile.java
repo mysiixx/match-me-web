@@ -56,6 +56,11 @@ public class UserProfile {
     @Column(length = 500)
     private String aboutMe;
 
+    @Getter
+    @Setter
+    @Column(name = "archetype")
+    private String archetype;
+
     public UserProfile() {
     }
 

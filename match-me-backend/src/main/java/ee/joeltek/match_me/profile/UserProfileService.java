@@ -40,6 +40,14 @@ public class UserProfileService {
         dto.setLocation(profile.getLocation());
         dto.setBirthDate(profile.getBirthDate());
         dto.setAboutMe(profile.getAboutMe());
+        dto.setArchetype(profile.getArchetype());
         return dto;
+    }
+
+    public void updateArchetype(Long userId, String archetype) {
+        UserProfile profile = userProfileRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Profile not found for user: " + userId));
+        profile.setArchetype(archetype);
+        userProfileRepository.save(profile);
     }
 }
