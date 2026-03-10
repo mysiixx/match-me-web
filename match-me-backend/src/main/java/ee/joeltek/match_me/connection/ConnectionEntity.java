@@ -35,6 +35,10 @@ public class ConnectionEntity {
     private Long user2Id;
 
     @Getter
+    @Column(nullable = false)
+    private Long senderId;
+
+    @Getter
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ConnectionStatus status;
@@ -50,21 +54,22 @@ public class ConnectionEntity {
 
 
     protected ConnectionEntity() {}
-    public ConnectionEntity(Long user1Id, Long user2Id) {
+    public ConnectionEntity(Long user1Id, Long user2Id, Long senderId) {
         this.user1Id = user1Id;
         this.user2Id = user2Id;
+        this.senderId = senderId;
         this.status = ConnectionStatus.PENDING;
         this.createdAt = Instant.now();
         this.updatedAt = Instant.now();
     }
 
 
-    public void accept() {
+    public void acceptConnection() {
         this.status = ConnectionStatus.ACCEPTED;
         this.updatedAt = Instant.now();
     }
 
-    public void reject() {
+    public void rejectConnection() {
         this.status = ConnectionStatus.REJECTED;
         this.updatedAt = Instant.now();
     }

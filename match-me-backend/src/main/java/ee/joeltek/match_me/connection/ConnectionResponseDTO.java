@@ -12,6 +12,7 @@ public class ConnectionResponseDTO {
     private Long id;
     private Long user1Id;
     private Long user2Id;
+    private Long senderId;
     private ConnectionStatus status;
     private Instant createdAt;
     private Instant updatedAt;
@@ -22,6 +23,7 @@ public class ConnectionResponseDTO {
         this.id = entity.getId();
         this.user1Id = entity.getUser1Id();
         this.user2Id = entity.getUser2Id();
+        this.senderId = entity.getSenderId();
         this.status = entity.getStatus();
         this.createdAt = entity.getCreatedAt();
         this.updatedAt = entity.getUpdatedAt();
