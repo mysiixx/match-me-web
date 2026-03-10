@@ -8,9 +8,9 @@ public class UpdateProfileRequest {
     private String displayName;
     private String firstName;
     private String lastName;
-    private String profilePictureUrl;
+    //private String profilePictureUrl;
     private String location;
     private LocalDate birthDate;
     private String aboutMe;
-    private String archetype;
+    //private String archetype;
 }

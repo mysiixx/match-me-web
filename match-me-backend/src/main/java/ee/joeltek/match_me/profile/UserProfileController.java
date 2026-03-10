@@ -14,17 +14,5 @@ public class UserProfileController {
     private final UserProfileService userProfileService;
 
 
-    @GetMapping
-    public ResponseEntity<ProfileResponse> getMyProfile(JwtAuthenticationToken authentication) {
-        Long userId = Long.valueOf(authentication.getToken().getSubject());
-        ProfileResponse profile = userProfileService.getProfile(userId);
-        return ResponseEntity.ok(profile);
-    }
 
-    @PutMapping
-    public ResponseEntity<ProfileResponse> updateMyProfile(JwtAuthenticationToken authentication, @RequestBody UpdateProfileRequest request) {
-        Long userId = Long.valueOf(authentication.getToken().getSubject());
-        ProfileResponse updatedProfile = userProfileService.updateProfile(userId, request);
-        return ResponseEntity.ok(updatedProfile);
-    }
 }

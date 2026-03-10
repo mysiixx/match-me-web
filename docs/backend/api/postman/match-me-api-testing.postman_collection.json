@@ -44,6 +44,36 @@
 							"response": []
 						},
 						{
+							"name": "get /login inaccessible",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"// Validate that the response code should be 401",
+											"pm.test(\"Status code is 405\", function () {",
+											"    pm.response.to.have.status(405);",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}login",
+									"host": [
+										"{{baseUrl}}login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
 							"name": "post /register with wrong body fails",
 							"event": [
 								{
@@ -314,7 +344,117 @@
 		},
 		{
 			"name": "users",
-			"item": []
+			"item": [
+				{
+					"name": "Current user (/me)",
+					"item": [
+						{
+							"name": "get my profile info",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						},
+						{
+							"name": "update my profile",
+							"event": [
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"//generate required field values",
+											"function randomBirthDate() {",
+											"    const start = new Date(1970, 0, 1);",
+											"    const end = new Date(2005, 0, 1);",
+											"",
+											"    const date = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));",
+											"",
+											"    return date.toISOString().split(\"T\")[0];",
+											"}",
+											"",
+											"const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");",
+											"const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");",
+											"const city = pm.variables.replaceIn(\"{{$randomCity}}\");",
+											"const birthDate = pm.variables.replaceIn(\"{{$randomDatePast}}\");",
+											"",
+											"pm.collectionVariables.set(\"firstName\", firstName);",
+											"pm.collectionVariables.set(\"lastName\", lastName);",
+											"pm.collectionVariables.set(\"displayName\", firstName + \" \" + lastName);",
+											"pm.collectionVariables.set(\"location\", city);",
+											"pm.collectionVariables.set(\"birthDate\", randomBirthDate());",
+											"",
+											"pm.collectionVariables.set(",
+											"  \"aboutMe\",",
+											"  \"Professional snack tester, amateur board game strategist, and someone who believes every problem can be discussed over a cup of coffee.\"",
+											");"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								},
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"//validate response 200",
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"//validate response body (ignore archetype and profilePictureUrl)",
+											"pm.test(\"Response body is as expected\", function () {",
+											"    pm.expect(pm.response.json().aboutMe).to.eql(pm.collectionVariables.get(\"aboutMe\"));",
+											"    pm.expect(pm.response.json().birthDate).to.eql(pm.collectionVariables.get(\"birthDate\"));",
+											"    pm.expect(pm.response.json().displayName).to.eql(pm.collectionVariables.get(\"displayName\"));",
+											"    pm.expect(pm.response.json().firstName).to.eql(pm.collectionVariables.get(\"firstName\"));",
+											"    pm.expect(pm.response.json().lastName).to.eql(pm.collectionVariables.get(\"lastName\"));",
+											"    pm.expect(pm.response.json().location).to.eql(pm.collectionVariables.get(\"location\"));",
+											"});    "
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"aboutMe\": \"{{aboutMe}}\",\n    \"birthDate\": \"{{birthDate}}\",\n    \"displayName\": \"{{displayName}}\",\n    \"firstName\": \"{{firstName}}\",\n    \"lastName\": \"{{lastName}}\",\n    \"location\": \"{{location}}\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}me/profile",
+									"host": [
+										"{{baseUrl}}me"
+									],
+									"path": [
+										"profile"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
 		},
 		{
 			"name": "profile",
@@ -368,12 +508,51 @@
 		},
 		{
 			"key": "randomPassword",
-			"value": "",
-			"type": "default"
+			"value": ""
 		},
 		{
 			"key": "token",
 			"value": ""
+		},
+		{
+			"key": "aboutMe",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "archetype",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "birthDate",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "displayName",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "firstName",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "lastName",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "location",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "profilePictureUrl",
+			"value": "",
+			"type": "default"
 		}
 	]
 }
