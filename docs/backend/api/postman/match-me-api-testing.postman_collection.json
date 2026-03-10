@@ -1,0 +1,379 @@
+{
+	"info": {
+		"_postman_id": "c200c8ca-9a4d-4967-8c01-760e64a42c1a",
+		"name": "match-me-api-testing",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "49272261",
+		"_collection_link": "https://jox125-7244874.postman.co/workspace/Match-Me-API-testing~ffd5a147-ad90-44fa-b9d1-e843f9aec3c4/collection/49272261-c200c8ca-9a4d-4967-8c01-760e64a42c1a?action=share&source=collection_link&creator=49272261"
+	},
+	"item": [
+		{
+			"name": "auth",
+			"item": [
+				{
+					"name": "Independent checks",
+					"item": [
+						{
+							"name": "get /register inaccessible",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"// Validate that the response code should be 401",
+											"pm.test(\"Status code is 405\", function () {",
+											"    pm.response.to.have.status(405);",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}register",
+									"host": [
+										"{{baseUrl}}register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "post /register with wrong body fails",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"// Validate that the response code should be 400",
+											"pm.test(\"Status code is 400\", function () {",
+											"    pm.response.to.have.status(400);",
+											"});",
+											"",
+											"// Validate that the response body is empty",
+											"pm.test(\"Response is empty\", function () {",
+											"    pm.expect(pm.response.body).to.eql(undefined);",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"user\": \"New User\",\n    \"password\": \"megaPassword\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}register",
+									"host": [
+										"{{baseUrl}}register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "login with wrong credentials fails",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"// Validate that the response code should be 401",
+											"pm.test(\"Status code is 401\", function () {",
+											"    pm.response.to.have.status(401);",
+											"});",
+											"",
+											"// Validate that the response is json object",
+											"pm.test(\"Response is a json object\", function () {",
+											"    pm.expect(pm.response.json()).to.be.an('object');",
+											"});",
+											"",
+											"// Validate that the response has an arg object",
+											"pm.test(\"Response to have 'detail' object\", function () {",
+											"    pm.expect(pm.response.json()).to.have.property('detail');",
+											"});",
+											"",
+											"// Validate that the 'detail' object has the correct value",
+											"pm.test(\"Detail object has correct value\", function () {",
+											"    pm.expect(pm.response.json().detail).to.eql('Invalid credentials');",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"email\": \"wrong.email@test.com\",\n    \"password\": \"wrongPassword\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}login",
+									"host": [
+										"{{baseUrl}}login"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Auth flow",
+					"item": [
+						{
+							"name": "register new user",
+							"event": [
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"// Generate new random email",
+											"pm.collectionVariables.set('randomEmail', Math.random().toString(36).substring(7) + \"@example.com\");",
+											"// Generate random password",
+											"pm.collectionVariables.set('randomPassword', Math.random().toString(36).slice(2, 10));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								},
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"// Validate the response status code is 201",
+											"pm.test(\"Status code is 201\", function () {",
+											"    pm.response.to.have.status(201);",
+											"});",
+											"// validate response have json",
+											"pm.test(\"Response is JSON\", function () {",
+											"    pm.response.to.be.json;",
+											"});",
+											"// validate response have id and email",
+											"pm.test(\"Response has id and email\", function () {",
+											"    pm.response.to.have.jsonSchema({",
+											"        \"type\": \"object\",",
+											"        \"properties\": {",
+											"            \"id\": { \"type\": \"number\" },",
+											"            \"email\": { \"type\": \"string\" }",
+											"        },",
+											"        \"required\": [\"id\", \"email\"]",
+											"    });",
+											"});",
+											"",
+											"//validate returned email is the same",
+											"pm.test(\"Returned email is correct\", function () {",
+											"    pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get('randomEmail'));",
+											"});",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"email\": \"{{randomEmail}}\",\n    \"password\": \"{{randomPassword}}\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}register",
+									"host": [
+										"{{baseUrl}}register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "login",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"An access token is returned\", () => {",
+											"    pm.expect(pm.response.json()).to.have.property('token')",
+											"    pm.expect(pm.response.json().token).to.be.a('string')",
+											"    // Set the collection-scope \"token\" variable to the token received from the API",
+											"    // This lets us use it in other requests",
+											"    pm.collectionVariables.set('token', pm.response.json().token)",
+											"})"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"email\": \"{{randomEmail}}\",\n    \"password\": \"{{randomPassword}}\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}login",
+									"host": [
+										"{{baseUrl}}login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "get my basic info",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"//validate response to be 200",
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"//validate response have displayName and PictureUrl fields (might be nulls)",
+											"pm.test(\"Response has displayName and profilePictureUrl fields\", function () {",
+											"    pm.expect(pm.response.json().displayName).to.not.be.undefined;",
+											"    pm.expect(pm.response.json().profilePictureUrl).to.not.be.undefined;",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}me",
+									"host": [
+										"{{baseUrl}}me"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "users",
+			"item": []
+		},
+		{
+			"name": "profile",
+			"item": []
+		},
+		{
+			"name": "bio",
+			"item": []
+		},
+		{
+			"name": "recommendations",
+			"item": []
+		},
+		{
+			"name": "connections",
+			"item": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": ""
+		},
+		{
+			"key": "randomEmail",
+			"value": ""
+		},
+		{
+			"key": "randomPassword",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "token",
+			"value": ""
+		}
+	]
+}
