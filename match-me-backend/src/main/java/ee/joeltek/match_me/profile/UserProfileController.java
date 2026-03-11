@@ -20,7 +20,7 @@ public class UserProfileController {
         return ResponseEntity.ok(profile);
     }
 
-    @PutMapping("/me/profile")
+    @PatchMapping("/me/profile")
     public ResponseEntity<ProfileResponse> updateMyProfile(JwtAuthenticationToken authentication, @RequestBody UpdateProfileRequest request) {
         Long userId = Long.valueOf(authentication.getToken().getSubject());
         ProfileResponse updatedProfile = userProfileService.updateProfile(userId, request);
@@ -28,7 +28,7 @@ public class UserProfileController {
     }
 
     @GetMapping("/users/{id}/profile")
-    public ResponseEntity<ProfileResponse> getUserProfile(@PathVariable("id") Long id) {
+    public ResponseEntity<ProfileResponse> getUserProfile(@PathVariable Long id) {
         ProfileResponse profile = userProfileService.getProfile(id);
         return ResponseEntity.ok(profile);
     }
