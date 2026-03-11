@@ -56,7 +56,9 @@ public class BioService {
         distance += Math.abs(userA.getArchetypeExecutorScore() - userB.getArchetypeExecutorScore());
 
         double matchFraction = 1.0 - ((double) distance / 162.0);
-        return matchFraction * 100.0;
+        double rawPercentage = matchFraction * 100.0;
+
+        return Math.round(rawPercentage * 10.0) / 10.0;
     }
 
     private ArchetypeResult calculateResult(Archetype archetype, List<Integer> answers) {

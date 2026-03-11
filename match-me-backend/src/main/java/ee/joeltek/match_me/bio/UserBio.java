@@ -10,6 +10,7 @@ import lombok.Setter;
 public class UserBio {
 
     @Id
+    @Getter
     private Long userId;
 
     @Setter
