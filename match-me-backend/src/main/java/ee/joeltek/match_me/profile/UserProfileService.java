@@ -22,7 +22,7 @@ public class UserProfileService {
         profile.setDisplayName(request.getDisplayName());
         profile.setFirstName(request.getFirstName());
         profile.setLastName(request.getLastName());
-        profile.setProfilePictureUrl(request.getProfilePictureUrl());
+        //profile.setProfilePictureUrl(request.getProfilePictureUrl());
         profile.setLocation(request.getLocation());
         profile.setBirthDate(request.getBirthDate());
         profile.setAboutMe(request.getAboutMe());
