@@ -1,7 +1,10 @@
 package ee.joeltek.match_me.common;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -9,7 +12,11 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.server.ResponseStatusException;
+
+import ee.joeltek.match_me.connection.ConnectionStatus;
+import tools.jackson.databind.exc.InvalidFormatException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -66,8 +73,73 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail handleHttpMessageNotReadableException(HttpMessageNotReadableException ex) {
         ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problem.setTitle("Malformed JSON request");
+        problem.setDetail("The request body could not be parsed");
+
+        // Handles missing JSON body
+        if(ex.getMessage().contains("Required request body is missing")) {
+            problem.setTitle("Request body missing");
+            problem.setDetail("A request body is required");
+
+            return problem;
+        }
+        
+        Throwable cause = ex.getMostSpecificCause();
+
+        // Handles invalid fields in JSON body
+        if(cause instanceof InvalidFormatException ife) {
+            if(ife.getTargetType().isEnum()) {
+                List<String> acceptedValues = Arrays.stream(ife.getTargetType().getEnumConstants())
+                    .map(Object::toString)
+                    .filter(val -> !val.equals(ConnectionStatus.PENDING.toString()))
+                    .toList();
+
+                problem.setTitle("Invalid enum value");
+                problem.setDetail("Invalid value '" + ife.getValue() + "'. Accepted values are: " + acceptedValues);
+            }
+
+            return problem;
+        }
+        
+
+        return problem;
+    }
+
+    @ExceptionHandler(BusinessRuleException.class)
+    public ProblemDetail handleBusinessRuleException(BusinessRuleException ex) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
         problem.setTitle(ex.getClass().getSimpleName());
         problem.setDetail(ex.getMessage());
+
+        return problem;
+    }
+
+    // Handles invalid statuses when accepting or rejecting connections
+    @ExceptionHandler(InvalidStatusTransitionException.class)
+    public ProblemDetail handleInvalidStatusTransitionException(InvalidStatusTransitionException ex) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problem.setTitle(ex.getClass().getSimpleName());
+        problem.setDetail(ex.getMessage());
+
+        return problem;
+    }
+
+
+    // Handles @Valid annotation exceptions
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ProblemDetail handleMethodValidationException(HandlerMethodValidationException ex) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        
+        Map<String, Object> errors = ex.getParameterValidationResults()
+            .stream()
+            .flatMap(result -> result.getResolvableErrors().stream()
+                .map(error -> Map.entry(
+                    result.getMethodParameter().getParameterName(),
+                    error.getDefaultMessage()
+                )))
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+        problem.setProperty("errors", errors);
 
         return problem;
     }

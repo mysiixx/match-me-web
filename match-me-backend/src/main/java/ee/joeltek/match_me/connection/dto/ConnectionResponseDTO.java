@@ -1,7 +1,9 @@
-package ee.joeltek.match_me.connection;
+package ee.joeltek.match_me.connection.dto;
 
 import java.time.Instant;
 
+import ee.joeltek.match_me.connection.ConnectionEntity;
+import ee.joeltek.match_me.connection.ConnectionStatus;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -10,9 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ConnectionResponseDTO {
     private Long id;
-    private Long user1Id;
-    private Long user2Id;
     private Long senderId;
+    private Long receiverId;
     private ConnectionStatus status;
     private Instant createdAt;
     private Instant updatedAt;
@@ -21,9 +22,8 @@ public class ConnectionResponseDTO {
     // For mapping in controller
     public ConnectionResponseDTO(ConnectionEntity entity) {
         this.id = entity.getId();
-        this.user1Id = entity.getUser1Id();
-        this.user2Id = entity.getUser2Id();
         this.senderId = entity.getSenderId();
+        this.receiverId = entity.getReceiverId();
         this.status = entity.getStatus();
         this.createdAt = entity.getCreatedAt();
         this.updatedAt = entity.getUpdatedAt();

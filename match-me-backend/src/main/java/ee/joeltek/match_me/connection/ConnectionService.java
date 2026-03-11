@@ -3,7 +3,9 @@ package ee.joeltek.match_me.connection;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import ee.joeltek.match_me.common.BusinessRuleException;
 import ee.joeltek.match_me.common.InvalidOperationException;
 import ee.joeltek.match_me.common.ResourceExistsException;
 import ee.joeltek.match_me.common.ResourceNotFoundException;
@@ -22,32 +24,52 @@ public class ConnectionService {
         return connectionRepository.findAll();
     }
 
+    @Transactional
     public ConnectionEntity requestConnection(Long senderId, Long receiverId) {
         if(senderId.equals(receiverId)) throw new InvalidOperationException("You cannot connect with yourself");
         
         if(!userRepository.existsById(senderId)) throw new ResourceNotFoundException("Sender not found");
         if(!userRepository.existsById(receiverId)) throw new ResourceNotFoundException("Reciever not found");
-        
-        // Make user1Id always the lower number and user2Id higher number for validation checks
-        Long user1Id = Math.min(senderId, receiverId);
-        Long user2Id = Math.max(senderId, receiverId);
 
-        boolean connectionExists = connectionRepository.existsByUser1IdAndUser2Id(user1Id, user2Id);
+        boolean connectionExists = connectionRepository.existsBySenderIdAndReceiverId(senderId, receiverId);
         if(connectionExists) {
             throw new ResourceExistsException("Connection request already exists");
         }
 
-        ConnectionEntity connection = new ConnectionEntity(user1Id, user2Id, senderId);
+        ConnectionEntity connection = new ConnectionEntity(senderId, receiverId);
         return connectionRepository.save(connection);
     }
 
+    // Accept pending request
+    @Transactional
     public ConnectionEntity acceptConnection(Long connectionId) {
-        // TODO: Connection accept
-        return null;
+        ConnectionEntity connection = connectionRepository.findById(connectionId)
+            .orElseThrow(() -> new ResourceNotFoundException("Connection request not found"));
+
+        connection.acceptConnection();
+        return connectionRepository.save(connection);
     }
 
+    // Reject pending request
+    @Transactional
     public ConnectionEntity rejectConnection(Long connectionId) {
-        // TODO: Connection reject
-        return null;
+        ConnectionEntity connection = connectionRepository.findByIdAndStatus(connectionId, ConnectionStatus.PENDING)
+            .orElseThrow(() -> new ResourceNotFoundException("Connection request not found"));
+
+        connection.rejectConnection();
+        return connectionRepository.save(connection);
     }
+
+    // Disconnect accepted connection
+    @Transactional
+    public void disconnectConnection(Long connectionId, Long currentUserId) {
+        ConnectionEntity connection = connectionRepository.findById(connectionId)
+            .orElseThrow(() -> new ResourceNotFoundException("Connection not found"));
+
+        if(connection.getStatus() != ConnectionStatus.ACCEPTED) throw new BusinessRuleException("Connection is not accepted");
+
+        connectionRepository.delete(connection);
+    }
+
+    // TODO: ONLY USERS ASSOCIATED WITH CONNECTIONS CAN ALTER THEM
 }

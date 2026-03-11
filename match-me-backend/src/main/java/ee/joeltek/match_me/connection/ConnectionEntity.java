@@ -18,7 +18,7 @@ import lombok.Setter;
 @Entity
 @Table(
     name = "connections",
-    uniqueConstraints = @UniqueConstraint(columnNames = {"user1_Id", "user2_Id"})
+    uniqueConstraints = @UniqueConstraint(columnNames = {"sender_id", "receiver_id"})
 )
 public class ConnectionEntity {
     @Id
@@ -28,15 +28,11 @@ public class ConnectionEntity {
 
     @Getter
     @Column(nullable = false)
-    private Long user1Id;
-
-    @Getter
-    @Column(nullable = false)
-    private Long user2Id;
-
-    @Getter
-    @Column(nullable = false)
     private Long senderId;
+
+    @Getter
+    @Column(nullable = false)
+    private Long receiverId;
 
     @Getter
     @Enumerated(EnumType.STRING)
@@ -54,10 +50,9 @@ public class ConnectionEntity {
 
 
     protected ConnectionEntity() {}
-    public ConnectionEntity(Long user1Id, Long user2Id, Long senderId) {
-        this.user1Id = user1Id;
-        this.user2Id = user2Id;
+    public ConnectionEntity(Long senderId, Long receiverId) {
         this.senderId = senderId;
+        this.receiverId = receiverId;
         this.status = ConnectionStatus.PENDING;
         this.createdAt = Instant.now();
         this.updatedAt = Instant.now();
