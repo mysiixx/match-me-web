@@ -304,12 +304,14 @@ Creates or updates the authenticated user's bio.
 #### Request body
 ```json
 {
-  "archetypeVisionaryScore": 30,
-  "archetypeChallengerScore": 26,
-  "archetypeArchitectScore": 15,
-  "archetypeHarmonizerScore": 3,
-  "archetypeExplorerScore": 7,
-  "archetypeExecutorScore": 21
+  "answers": [
+    3, 8, 5,
+    8, 3, 7,
+    9, 2, 6,
+    4, 8, 2,
+    5, 9, 3,
+    7, 10, 4
+  ]
 }
 ```
 ---

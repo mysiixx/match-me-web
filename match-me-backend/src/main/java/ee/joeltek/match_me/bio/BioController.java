@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/bio")
 @RequiredArgsConstructor
 public class BioController {
 
@@ -18,25 +17,49 @@ public class BioController {
     private final BioRepository bioRepository;
     private final UserProfileService userProfileService;
 
-    @PostMapping
+    @PutMapping("/me/bio")
     public ResponseEntity<Map<String, String>> submitBio(
             @Valid @RequestBody BioRequest request,
             JwtAuthenticationToken authentication) {
-        
+
         Long userId = Long.valueOf(authentication.getToken().getSubject());
-        
         UserBio bio = bioRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Bio not found for user: " + userId));
-        
+
         Archetype winningArchetype = bioService.updateBioScores(bio, request.getAnswers());
-
         bioRepository.save(bio);
-
         userProfileService.updateArchetype(userId, winningArchetype.name());
 
         return ResponseEntity.ok(Map.of(
                 "message", "Bio processed successfully!",
                 "archetype", winningArchetype.name()
         ));
+    }
+
+    @GetMapping("/me/bio")
+    public ResponseEntity<BioResponse> getMyBio(JwtAuthenticationToken authentication) {
+        Long userId = Long.valueOf(authentication.getToken().getSubject());
+        return fetchBioResponse(userId);
+    }
+
+    @GetMapping("/users/{id}/bio")
+    public ResponseEntity<BioResponse> getUserBio(@PathVariable("id") Long id) {
+        // Here we use the ID from the URL instead of the JWT token!
+        return fetchBioResponse(id);
+    }
+
+    private ResponseEntity<BioResponse> fetchBioResponse(Long userId) {
+        UserBio bio = bioRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Bio not found for user: " + userId));
+
+        BioResponse response = new BioResponse(
+                bio.getArchetypeVisionaryScore(),
+                bio.getArchetypeChallengerScore(),
+                bio.getArchetypeArchitectScore(),
+                bio.getArchetypeHarmonizerScore(),
+                bio.getArchetypeExplorerScore(),
+                bio.getArchetypeExecutorScore()
+        );
+        return ResponseEntity.ok(response);
     }
 }
