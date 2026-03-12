@@ -21,8 +21,12 @@ public class ConnectionService {
     private final UserRepository userRepository;
 
 
-    public List<ConnectionEntity> getAllConnections() {
-        return connectionRepository.findAll();
+    public List<ConnectionEntity> getAllConnections(Long receiverId) {
+        return connectionRepository.findAllByReceiverIdAndStatus(receiverId, ConnectionStatus.ACCEPTED);
+    }
+
+    public List<ConnectionEntity> getAllPendingRequests(Long receiverId) {
+        return connectionRepository.findAllByReceiverIdAndStatus(receiverId, ConnectionStatus.PENDING);
     }
 
     @Transactional

@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class ConnectionUpdateDTO {
+public class ConnectionUpdateRequest {
     @NotNull(message = "status is required")
     ConnectionStatus status;
 }

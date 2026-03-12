@@ -6,7 +6,7 @@ import lombok.Data;
 
 
 @Data
-public class ConnectionRequestDTO {
+public class ConnectionCreateRequest {
     @Positive
     @NotNull(message = "targetUserId is required")
     Long targetUserId;
