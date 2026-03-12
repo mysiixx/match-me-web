@@ -19,13 +19,12 @@ public class UserProfileService {
     public ProfileResponse updateProfile(Long userId, UpdateProfileRequest request) {
         UserProfile profile = userProfileRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Profile not found for user: " + userId));
-        profile.setDisplayName(request.getDisplayName());
-        profile.setFirstName(request.getFirstName());
-        profile.setLastName(request.getLastName());
-        //profile.setProfilePictureUrl(request.getProfilePictureUrl());
-        profile.setLocation(request.getLocation());
-        profile.setBirthDate(request.getBirthDate());
-        profile.setAboutMe(request.getAboutMe());
+        if (request.getDisplayName() != null) profile.setDisplayName(request.getDisplayName());
+        if (request.getFirstName() != null)profile.setFirstName(request.getFirstName());
+        if (request.getLastName() != null)profile.setLastName(request.getLastName());
+        if (request.getLocation() != null)profile.setLocation(request.getLocation());
+        if (request.getBirthDate() != null)profile.setBirthDate(request.getBirthDate());
+        if (request.getAboutMe() != null)profile.setAboutMe(request.getAboutMe());
 
         UserProfile updatedProfile = userProfileRepository.save(profile);
         return mapToDto(updatedProfile);

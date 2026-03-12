@@ -26,7 +26,7 @@ Base principles:
 ### Authenticated endpoints
 - `GET /me`
 - `GET /me/profile`
-- `PUT /me/profile`
+- `PATCH /me/profile`
 - `GET /me/bio`
 - `PUT /me/bio`
   <br/><br/>
@@ -100,12 +100,12 @@ Clients should prepend the API base URL when requesting the image.
 ```json
 {
   "id": 12,
-  "archetypeVisionaryScore": 72,
-  "archetypeChallengerScore": 44,
-  "archetypeArchitectScore": 65,
-  "archetypeHarmonizerScore": 81,
-  "archetypeExplorerScore": 90,
-  "archetypeExecutorScore": 39
+  "visionaryScore": 72,
+  "challengerScore": 44,
+  "architectScore": 65,
+  "harmonizerScore": 81,
+  "explorerScore": 90,
+  "executorScore": 39
 }
 ```
 

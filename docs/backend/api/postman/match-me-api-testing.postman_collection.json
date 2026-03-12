@@ -521,7 +521,10 @@
 											"    pm.expect(pm.response.json().firstName).to.eql(pm.collectionVariables.get(\"firstName\"));",
 											"    pm.expect(pm.response.json().lastName).to.eql(pm.collectionVariables.get(\"lastName\"));",
 											"    pm.expect(pm.response.json().location).to.eql(pm.collectionVariables.get(\"location\"));    ",
-											"});    "
+											"});    ",
+											"",
+											"//save new display name ",
+											"pm.collectionVariables.set(\"displayName\", pm.response.json().displayName);"
 										],
 										"type": "text/javascript",
 										"packages": {},
@@ -544,7 +547,7 @@
 								"header": [],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n    \"displayName\": \"New Dispaly Name\"\n}",
+									"raw": "{\n    \"displayName\": \"{{$randomUserName}}\"\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -560,6 +563,14 @@
 										"profile"
 									]
 								}
+							},
+							"response": []
+						},
+						{
+							"name": "get my bio",
+							"request": {
+								"method": "GET",
+								"header": []
 							},
 							"response": []
 						}
