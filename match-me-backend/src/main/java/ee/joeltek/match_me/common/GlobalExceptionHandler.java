@@ -143,4 +143,13 @@ public class GlobalExceptionHandler {
 
         return problem;
     }
+
+    @ExceptionHandler(UnauthorizedOperationException.class)
+    ProblemDetail handleUnauthorizedOperationException(UnauthorizedOperationException ex) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.FORBIDDEN);
+        problem.setTitle("Forbidden");
+        problem.setDetail(ex.getMessage());
+
+        return problem;
+    }
 }

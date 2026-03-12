@@ -55,14 +55,17 @@ public class ConnectionController {
     @PatchMapping("/{connectionId}")
     public ResponseEntity<ConnectionResponseDTO> updateConnection(
             @PathVariable @Positive Long connectionId,
-            @Valid @RequestBody ConnectionUpdateDTO dto) {
+            @Valid @RequestBody ConnectionUpdateDTO dto,
+            JwtAuthenticationToken auth) {
+
+        Long currentUserId = Long.valueOf(auth.getToken().getSubject());
                 
         ConnectionResponseDTO response = switch(dto.getStatus()) {
             case ACCEPTED -> new ConnectionResponseDTO(
-                connectionService.acceptConnection(connectionId)
+                connectionService.acceptConnection(connectionId, currentUserId)
             );
             case REJECTED -> new ConnectionResponseDTO(
-                connectionService.rejectConnection(connectionId)
+                connectionService.rejectConnection(connectionId, currentUserId)
             );
             default -> throw new InvalidStatusTransitionException(
                 "Invalid status transition: " + dto.getStatus()
