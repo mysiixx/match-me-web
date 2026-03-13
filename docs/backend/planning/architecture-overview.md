@@ -102,8 +102,6 @@ Possible Fields (initial plan):
 - `id` (Primary Key)
 - `email` (unique, private)
 - `passwordHash`
-- `displayName` or `firstName` + `lastName`
-- `profilePictureUrl` (null / (AI generated maybe) or user submitted)
 - meta fields: `createdAt`, `updatedAt`, `isActive` etc.
 
 ### 4.2 UserProfile
@@ -113,6 +111,10 @@ Possible Fields (initial plan):
 
 Possible Fields:
 - `userId` (FK → users.id)
+- `displayName`
+- `firstName`
+- `lastName`
+- `profilePictureUrl` (backend representation of effective image Url. Priority: custom upload > archetype image > placeholder)
 - `aboutMe` (text)
 - `location` (eq city or city + country)
 - additional display-related information.

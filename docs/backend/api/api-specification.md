@@ -206,6 +206,15 @@ the user's email address or other private authentication data.
 
 Users may later change their display name through `PUT /me/profile`.
 
+A default placeholder profile image is assigned when a new user registers.
+
+For all user-facing responses, `profilePictureUrl` must represent the effective profile image resolved by the backend.
+
+Resolution priority:
+1. Custom user-uploaded profile image
+2. Archetype-based profile image, if available
+3. Default placeholder image
+
 ---
 
 ### POST /login
