@@ -34,7 +34,7 @@ public class ConnectionService {
         if(senderId.equals(receiverId)) throw new InvalidOperationException("You cannot connect with yourself");
         
         if(!userRepository.existsById(senderId)) throw new ResourceNotFoundException("Sender not found");
-        if(!userRepository.existsById(receiverId)) throw new ResourceNotFoundException("Reciever not found");
+        if(!userRepository.existsById(receiverId)) throw new ResourceNotFoundException("Receiver not found");
 
         boolean connectionExists = connectionRepository.existsBySenderIdAndReceiverId(senderId, receiverId);
         if(connectionExists) {
