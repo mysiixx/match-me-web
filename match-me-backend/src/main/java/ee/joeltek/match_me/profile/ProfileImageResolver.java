@@ -12,9 +12,9 @@ public class ProfileImageResolver {
         }
         else if (userProfile.getArchetype() != null && !userProfile.getArchetype().isBlank()) {
             String archetype = userProfile.getArchetype();
-            return "avatars/" + archetype + ".png";
+            return "/avatars/" + archetype + ".png";
         }
-        return "avatars/default.png";
+        return "/avatars/default.png";
     }
 
 }
