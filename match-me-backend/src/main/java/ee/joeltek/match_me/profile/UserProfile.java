@@ -39,7 +39,7 @@ public class UserProfile {
     @Getter
     @Setter
     @Column
-    private String profilePictureUrl;
+    private String customProfilePictureUrl;
 
     @Getter
     @Setter

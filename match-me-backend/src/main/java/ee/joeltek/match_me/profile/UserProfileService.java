@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 public class UserProfileService {
 
     private final UserProfileRepository userProfileRepository;
+    private final ProfileImageResolver profileImageResolver;
 
     public ProfileResponse getProfile(Long userId) {
         UserProfile profile = userProfileRepository.findById(userId)
@@ -35,7 +36,7 @@ public class UserProfileService {
         dto.setDisplayName(profile.getDisplayName());
         dto.setFirstName(profile.getFirstName());
         dto.setLastName(profile.getLastName());
-        dto.setProfilePictureUrl(profile.getProfilePictureUrl());
+        dto.setProfilePictureUrl(profileImageResolver.resolveProfileImageUrl(profile));
         dto.setLocation(profile.getLocation());
         dto.setBirthDate(profile.getBirthDate());
         dto.setAboutMe(profile.getAboutMe());

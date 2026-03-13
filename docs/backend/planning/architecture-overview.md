@@ -114,7 +114,7 @@ Possible Fields:
 - `displayName`
 - `firstName`
 - `lastName`
-- `profilePictureUrl` (backend representation of effective image Url. Priority: custom upload > archetype image > placeholder)
+- `customProfilePictureUrl` (Here user uploaded profile picture Url. Backend represents effective image Url via DTO-s `profilePictureurl`. Priority: custom upload > archetype image > placeholder)
 - `aboutMe` (text)
 - `location` (eq city or city + country)
 - additional display-related information.

@@ -3,6 +3,7 @@ package ee.joeltek.match_me.recommendation;
 import ee.joeltek.match_me.bio.BioRepository;
 import ee.joeltek.match_me.bio.BioService;
 import ee.joeltek.match_me.bio.UserBio;
+import ee.joeltek.match_me.profile.ProfileImageResolver;
 import ee.joeltek.match_me.profile.UserProfile;
 import ee.joeltek.match_me.profile.UserProfileRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ public class RecommendationService {
     private final BioService bioService;
     private final UserProfileRepository userProfileRepository;
     private final DismissedRecommendationRepository dismissedRepository;
+    private final ProfileImageResolver profileImageResolver;
 
     public List<RecommendationResponse> getRecommendationsForUser(Long currentUserId) {
         UserBio currentUserBio = bioRepository.findById(currentUserId)
@@ -46,7 +48,7 @@ public class RecommendationService {
                 recommendations.add(new RecommendationResponse(
                         otherProfile.getUserId(),
                         otherProfile.getDisplayName(),
-                        otherProfile.getProfilePictureUrl(),
+                        profileImageResolver.resolveProfileImageUrl(otherProfile),
                         otherProfile.getArchetype(),
                         matchPercentage
                 ));
