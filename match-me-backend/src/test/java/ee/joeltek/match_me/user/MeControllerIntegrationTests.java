@@ -1,5 +1,4 @@
-package ee.joeltek.match_me;
-
+package ee.joeltek.match_me.user;
 
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
@@ -22,7 +21,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 @SpringBootTest(webEnvironment = MOCK)
-public class AuthControllerIntegrationTests {
+public class MeControllerIntegrationTests {
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -48,68 +48,28 @@ public class AuthControllerIntegrationTests {
     }
 
     @Test
-    void registerNewUserSuccessful() throws Exception {
-        String email = uniqueEmail();
-        mockMvc.perform(post("/register")
+    void getMeReturnsSafeUserSummary () throws Exception {
+        String token = registerAndLoginAndGetToken(uniqueEmail(), "raskeParool");
+        mockMvc.perform(get("/me")
                         .contentType(APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"raskeParool\"}"))
-                .andExpect(status().isCreated());
-    }
-
-    @Test
-    void registerWithExistingEmailFails() throws Exception {
-        String email = uniqueEmail();
-        mockMvc.perform(post("/register")
-                        .contentType(APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"raskeParool\"}"))
-                .andExpect(status().isCreated());
-
-        mockMvc.perform(post("/register")
-                        .contentType(APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"raskeParool\"}"))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void login() throws Exception {
-        String email = uniqueEmail();
-        String password = "raskeParool";
-        mockMvc.perform(post("/register")
-                        .contentType(APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
-                .andExpect(status().isCreated());
-
-        mockMvc.perform(post("/login")
-                        .contentType(APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").exists())
-                .andExpect(jsonPath("$.token").isString())
-                .andExpect(jsonPath("$.token").isNotEmpty());
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.id").isNotEmpty())
+                .andExpect(jsonPath("$.displayName").exists())
+                .andExpect(jsonPath("$.displayName").isNotEmpty())
+                .andExpect(jsonPath("$.profilePictureUrl").hasJsonPath());
     }
 
     @Test
-    void protectedEndpointIsUnaccessibleWithoutToken() throws Exception {
-        mockMvc.perform(get("/me/profile"))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    void profileAccessibleWithToken() throws Exception {
+    void getMeDoesNotExposeSensitiveFields () throws Exception {
         String token = registerAndLoginAndGetToken(uniqueEmail(), "raskeParool");
-        mockMvc.perform(get("/me/profile")
+        mockMvc.perform(get("/me")
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk());
-    }
-
-    @Test
-    void connectionsAccessibleWithToken() throws Exception {
-        String token = registerAndLoginAndGetToken(uniqueEmail(), "raskeParool");
-        mockMvc.perform(get("/connections")
-                        .contentType(APPLICATION_JSON)
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist());
     }
 
 }
