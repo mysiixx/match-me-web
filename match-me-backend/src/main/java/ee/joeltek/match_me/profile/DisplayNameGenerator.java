@@ -37,7 +37,7 @@ public class DisplayNameGenerator {
             int nounIndex = (int)(Math.random() * NOUNS.length);
             int number = 100 + (int)(Math.random() * 899);
             displayName = ADJECTIVES[adjIndex] + NOUNS[nounIndex] + number;
-        } while (profileRepository.existsByDisplayName(displayName));
+        } while (profileRepository.existsByDisplayNameIgnoreCase(displayName));
         return displayName;
     }
 }
