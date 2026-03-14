@@ -102,8 +102,6 @@ Possible Fields (initial plan):
 - `id` (Primary Key)
 - `email` (unique, private)
 - `passwordHash`
-- `displayName` or `firstName` + `lastName`
-- `profilePictureUrl` (null / (AI generated maybe) or user submitted)
 - meta fields: `createdAt`, `updatedAt`, `isActive` etc.
 
 ### 4.2 UserProfile
@@ -113,23 +111,27 @@ Possible Fields (initial plan):
 
 Possible Fields:
 - `userId` (FK → users.id)
+- `displayName`
+- `firstName`
+- `lastName`
+- `customProfilePictureUrl` (Here user uploaded profile picture Url. Backend represents effective image Url via DTO-s `profilePictureurl`. Priority: custom upload > archetype image > placeholder)
 - `aboutMe` (text)
 - `location` (eq city or city + country)
-- additional display-related information.
+- `archetype` (users own archetype based on bio)
 
 ### 4.3 UserBio
 
-**Table:** `user_bios`  
+**Table:** `bios`  
 **Purpose:** data used for recommendation scoring (minimum 5 data points).
 
 Possible fields:
 - `userId` (FK → users.id)
-- `age` or `birthYear`
-- `interests` (JSON or separate table)
-- `favoriteMusic`
-- `favoriteFood`
-- `lookingFor` (description or enum)
-- `preferredLocationRadius` (for proximity-based matching)
+- `visionaryScore`
+- `challengerScore`
+- `architectScore`
+- `harmonizerScore`
+- `explorerScore`
+- `executorScore`
 
 ### 4.4 Connection
 
@@ -194,7 +196,7 @@ Only required endpoints for now. Details may add later.
 - `GET /me`
 - `GET /me/profile`
 - `GET /me/bio`
-- `PUT /me/profile`
+- `PATCH /me/profile`
 - `PUT /me/bio`
 
 ### 5.3 Recommendations
@@ -239,6 +241,8 @@ JWT must be included in the Authorization header for protected routes:
 - `/users/{id}` must return 404 if:
   - User does not exist
   - Authenticated user does not have permission to view it
+### JWT claims
+The JWT contains only the minimum claims needed by the application: subject, issuer, issuedAt, and expiresAt. The subject claim stores the user ID, which is sufficient for identifying the authenticated user in backend requests. Additional personal data such as email is intentionally not included, because JWT payloads are only signed, not encrypted, and can be decoded by clients or intermediaries. This keeps the token smaller and avoids exposing unnecessary private information.
 
 ## 7. Recommendation Algorithm (High-Level Design)
 

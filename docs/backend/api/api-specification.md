@@ -26,9 +26,9 @@ Base principles:
 ### Authenticated endpoints
 - `GET /me`
 - `GET /me/profile`
-- `PUT /me/profile`
+- `PATCH /me/profile` //partial update alowed
 - `GET /me/bio`
-- `PUT /me/bio`
+- `PUT /me/bio` //partial update not alowed
   <br/><br/>
 - `GET /users/{id}`
 - `GET /users/{id}/profile`
@@ -100,12 +100,12 @@ Clients should prepend the API base URL when requesting the image.
 ```json
 {
   "id": 12,
-  "archetypeVisionaryScore": 72,
-  "archetypeChallengerScore": 44,
-  "archetypeArchitectScore": 65,
-  "archetypeHarmonizerScore": 81,
-  "archetypeExplorerScore": 90,
-  "archetypeExecutorScore": 39
+  "visionaryScore": 72,
+  "challengerScore": 44,
+  "architectScore": 65,
+  "harmonizerScore": 81,
+  "explorerScore": 90,
+  "executorScore": 39
 }
 ```
 
@@ -204,7 +204,16 @@ display name.
 The generated display name is a non-sensitive placeholder and must not expose
 the user's email address or other private authentication data.
 
-Users may later change their display name through `PUT /me/profile`.
+Users may later change their display name through `PATCH /me/profile`.
+
+A default placeholder profile image is assigned when a new user registers.
+
+For all user-facing responses, `profilePictureUrl` must represent the effective profile image resolved by the backend.
+
+Resolution priority:
+1. Custom user-uploaded profile image
+2. Archetype-based profile image, if available
+3. Default placeholder image
 
 ---
 
@@ -276,9 +285,11 @@ Shortcut for the authenticated user's own summary.
 
 Returns the authenticated user's own profile.
 
-### PUT /me/profile
+### PATCH /me/profile
 
 Updates the authenticated user's profile.
+
+Partial update is allowed.
 
 #### Request body
 ```json
@@ -286,11 +297,9 @@ Updates the authenticated user's profile.
   "displayName": "Mia",
   "firstName": "Mia",
   "lastName": "Stone",
-  "profilePictureUrl": "/uploads/avatars/12.jpg",
   "location": "Tallinn",
   "birthDate": "1998-04-12",
-  "aboutMe": "I enjoy live music and long walks.",
-  "archetype": "Explorer"
+  "aboutMe": "I enjoy live music and long walks."
 }
 ```
 ### GET /me/bio

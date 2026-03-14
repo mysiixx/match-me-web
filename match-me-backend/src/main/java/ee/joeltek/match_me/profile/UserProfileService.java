@@ -1,31 +1,33 @@
 package ee.joeltek.match_me.profile;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
 public class UserProfileService {
 
     private final UserProfileRepository userProfileRepository;
+    private final ProfileImageResolver profileImageResolver;
 
     public ProfileResponse getProfile(Long userId) {
         UserProfile profile = userProfileRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found for user: " + userId));
+                .orElseThrow(() -> new ResponseStatusException( HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
 
         return mapToDto(profile);
     }
 
     public ProfileResponse updateProfile(Long userId, UpdateProfileRequest request) {
         UserProfile profile = userProfileRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found for user: " + userId));
-        profile.setDisplayName(request.getDisplayName());
-        profile.setFirstName(request.getFirstName());
-        profile.setLastName(request.getLastName());
-        //profile.setProfilePictureUrl(request.getProfilePictureUrl());
-        profile.setLocation(request.getLocation());
-        profile.setBirthDate(request.getBirthDate());
-        profile.setAboutMe(request.getAboutMe());
+                .orElseThrow(() -> new ResponseStatusException( HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
+        if (request.getDisplayName() != null) profile.setDisplayName(request.getDisplayName());
+        if (request.getFirstName() != null)profile.setFirstName(request.getFirstName());
+        if (request.getLastName() != null)profile.setLastName(request.getLastName());
+        if (request.getLocation() != null)profile.setLocation(request.getLocation());
+        if (request.getBirthDate() != null)profile.setBirthDate(request.getBirthDate());
+        if (request.getAboutMe() != null)profile.setAboutMe(request.getAboutMe());
 
         UserProfile updatedProfile = userProfileRepository.save(profile);
         return mapToDto(updatedProfile);
@@ -36,7 +38,7 @@ public class UserProfileService {
         dto.setDisplayName(profile.getDisplayName());
         dto.setFirstName(profile.getFirstName());
         dto.setLastName(profile.getLastName());
-        dto.setProfilePictureUrl(profile.getProfilePictureUrl());
+        dto.setProfilePictureUrl(profileImageResolver.resolveProfileImageUrl(profile));
         dto.setLocation(profile.getLocation());
         dto.setBirthDate(profile.getBirthDate());
         dto.setAboutMe(profile.getAboutMe());
@@ -46,7 +48,7 @@ public class UserProfileService {
 
     public void updateArchetype(Long userId, String archetype) {
         UserProfile profile = userProfileRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found for user: " + userId));
+                .orElseThrow(() -> new ResponseStatusException( HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
         profile.setArchetype(archetype);
         userProfileRepository.save(profile);
     }

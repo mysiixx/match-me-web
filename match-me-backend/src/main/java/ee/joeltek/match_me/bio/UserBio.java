@@ -22,32 +22,32 @@ public class UserBio {
     @Getter
     @Setter
     @Column
-    private int archetypeVisionaryScore;
+    private int visionaryScore;
 
     @Getter
     @Setter
     @Column
-    private int archetypeChallengerScore;
+    private int challengerScore;
 
     @Getter
     @Setter
     @Column
-    private int archetypeArchitectScore;
+    private int architectScore;
 
     @Getter
     @Setter
     @Column
-    private int archetypeHarmonizerScore;
+    private int harmonizerScore;
 
     @Getter
     @Setter
     @Column
-    private int archetypeExplorerScore;
+    private int explorerScore;
 
     @Getter
     @Setter
     @Column
-    private int archetypeExecutorScore;
+    private int executorScore;
 
     public UserBio() {
     }

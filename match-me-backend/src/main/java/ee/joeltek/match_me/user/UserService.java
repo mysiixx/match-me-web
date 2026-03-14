@@ -1,6 +1,8 @@
 package ee.joeltek.match_me.user;
 
 import ee.joeltek.match_me.bio.UserBio;
+import ee.joeltek.match_me.profile.DisplayNameGenerator;
+import ee.joeltek.match_me.profile.ProfileImageResolver;
 import ee.joeltek.match_me.profile.UserProfile;
 import ee.joeltek.match_me.profile.UserProfileRepository;
 
@@ -21,19 +23,24 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserProfileRepository userProfileRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ProfileImageResolver profileImageResolver;
+    private final DisplayNameGenerator displayNameGenerator;
 
     @Transactional
     public UserEntity createUser(String email, String password) {
 
         Optional<UserEntity> findUser = userRepository.findByEmail(email);
         if (findUser.isPresent()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email already exists.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists.");
         }
 
         String passwordHash = passwordEncoder.encode(password);
         UserEntity user = new UserEntity(email, passwordHash);
 
         UserProfile profile = new UserProfile();
+
+        profile.setDisplayName(displayNameGenerator.generateUniqueDisplayName());
+
         UserBio bio = new UserBio();
 
         user.setProfile(profile);
@@ -53,6 +60,6 @@ public class UserService {
                 .orElseThrow(() ->
                         new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found"));
 
-        return new UserResponse(user.getUserId(), profile.getDisplayName(), profile.getProfilePictureUrl());
+        return new UserResponse(user.getUserId(), profile.getDisplayName(), profileImageResolver.resolveProfileImageUrl(profile));
     }
 }
