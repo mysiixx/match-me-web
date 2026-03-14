@@ -257,10 +257,7 @@
 									"listen": "prerequest",
 									"script": {
 										"exec": [
-											"// Generate new random email",
-											"pm.collectionVariables.set('randomEmail', Math.random().toString(36).substring(7) + \"@example.com\");",
-											"// Generate random password",
-											"pm.collectionVariables.set('randomPassword', Math.random().toString(36).slice(2, 10));"
+											""
 										],
 										"type": "text/javascript",
 										"packages": {},
@@ -271,31 +268,18 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"// Validate the response status code is 201",
-											"pm.test(\"Status code is 201\", function () {",
-											"    pm.response.to.have.status(201);",
+											"// Validate the response status code is 409",
+											"pm.test(\"Status code is 409\", function () {",
+											"    pm.response.to.have.status(409);",
 											"});",
 											"// validate response have json",
 											"pm.test(\"Response is JSON\", function () {",
 											"    pm.response.to.be.json;",
 											"});",
-											"// validate response have id and email",
-											"pm.test(\"Response has id and email\", function () {",
-											"    pm.response.to.have.jsonSchema({",
-											"        \"type\": \"object\",",
-											"        \"properties\": {",
-											"            \"id\": { \"type\": \"number\" },",
-											"            \"email\": { \"type\": \"string\" }",
-											"        },",
-											"        \"required\": [\"id\", \"email\"]",
-											"    });",
-											"});",
-											"",
-											"//validate returned email is the same",
-											"pm.test(\"Returned email is correct\", function () {",
-											"    pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get('randomEmail'));",
-											"});",
-											""
+											"//validate no email, passwordHash or trace returned",
+											"pm.test(\"No sensitive data returned\", function () {",
+											"    pm.expect(pm.response.json()).to.not.have.any.keys(\"email\", \"passwordHash\", \"trace\");",
+											"});"
 										],
 										"type": "text/javascript",
 										"packages": {},
@@ -320,7 +304,8 @@
 									"host": [
 										"{{baseUrl}}register"
 									]
-								}
+								},
+								"description": "reqired atleast once make POST register new user before this test."
 							},
 							"response": []
 						},

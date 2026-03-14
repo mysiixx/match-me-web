@@ -84,4 +84,16 @@ public class MeControllerIntegrationTests {
                 .andExpect(jsonPath("$.trace").doesNotExist());
     }
 
+    @Test
+    void getNotExistingUserProfileReturns404() throws Exception {
+        String token = registerAndLoginAndGetToken(uniqueEmail(), "raskeParool");
+        mockMvc.perform(get("/users/999999/profile")
+                        .contentType(APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.trace").doesNotExist());
+    }
+
 }
