@@ -98,7 +98,7 @@ Uses mocked authentication in tests if needed.
 - Implement Profile service interface (without full logic at first if needed).
 - Implement endpoints:
   - `GET /me/profile`
-  - `PUT /me/profile`
+  - `PATCH /me/profile`
 - Authentication for now can use:
   - SecurityPrincipal abstraction (e.g. `CurrentUser` helper)
   - or mocked user in tests

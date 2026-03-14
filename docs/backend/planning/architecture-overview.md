@@ -117,21 +117,21 @@ Possible Fields:
 - `customProfilePictureUrl` (Here user uploaded profile picture Url. Backend represents effective image Url via DTO-s `profilePictureurl`. Priority: custom upload > archetype image > placeholder)
 - `aboutMe` (text)
 - `location` (eq city or city + country)
-- additional display-related information.
+- `archetype` (users own archetype based on bio)
 
 ### 4.3 UserBio
 
-**Table:** `user_bios`  
+**Table:** `bios`  
 **Purpose:** data used for recommendation scoring (minimum 5 data points).
 
 Possible fields:
 - `userId` (FK → users.id)
-- `age` or `birthYear`
-- `interests` (JSON or separate table)
-- `favoriteMusic`
-- `favoriteFood`
-- `lookingFor` (description or enum)
-- `preferredLocationRadius` (for proximity-based matching)
+- `visionaryScore`
+- `challengerScore`
+- `architectScore`
+- `harmonizerScore`
+- `explorerScore`
+- `executorScore`
 
 ### 4.4 Connection
 
@@ -196,7 +196,7 @@ Only required endpoints for now. Details may add later.
 - `GET /me`
 - `GET /me/profile`
 - `GET /me/bio`
-- `PUT /me/profile`
+- `PATCH /me/profile`
 - `PUT /me/bio`
 
 ### 5.3 Recommendations

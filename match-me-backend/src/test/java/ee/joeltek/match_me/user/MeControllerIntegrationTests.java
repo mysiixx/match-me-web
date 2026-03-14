@@ -23,6 +23,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = MOCK)
 public class MeControllerIntegrationTests {
 
+    private record RegisteredUser(Long id, String token) {}
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -30,11 +32,12 @@ public class MeControllerIntegrationTests {
         return "user-" + UUID.randomUUID() + "@email.com";
     }
 
-    private String registerAndLoginAndGetToken(String email, String password) throws Exception {
-        mockMvc.perform(post("/register")
+    private RegisteredUser registerAndLogin(String email, String password) throws Exception {
+        MvcResult registerResult = mockMvc.perform(post("/register")
                         .contentType(APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andReturn();
 
         MvcResult loginResult = mockMvc.perform(post("/login")
                         .contentType(APPLICATION_JSON)
@@ -44,15 +47,18 @@ public class MeControllerIntegrationTests {
                 .andExpect(jsonPath("$.token").isNotEmpty())
                 .andReturn();
 
-        return JsonPath.read(loginResult.getResponse().getContentAsString(), "$.token");
+        Long userId = Long.valueOf(JsonPath.read(registerResult.getResponse().getContentAsString(), "$.id").toString());
+        String token = JsonPath.read(loginResult.getResponse().getContentAsString(), "$.token");
+
+        return new RegisteredUser(userId, token);
     }
 
     @Test
     void getMeReturnsSafeUserSummary () throws Exception {
-        String token = registerAndLoginAndGetToken(uniqueEmail(), "raskeParool");
+        RegisteredUser user = registerAndLogin(uniqueEmail(), "raskeParool");
         mockMvc.perform(get("/me")
                         .contentType(APPLICATION_JSON)
-                        .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + user.token()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.id").isNotEmpty())
@@ -63,10 +69,10 @@ public class MeControllerIntegrationTests {
 
     @Test
     void getMeDoesNotExposeSensitiveFields () throws Exception {
-        String token = registerAndLoginAndGetToken(uniqueEmail(), "raskeParool");
+        RegisteredUser user = registerAndLogin(uniqueEmail(), "raskeParool");
         mockMvc.perform(get("/me")
                         .contentType(APPLICATION_JSON)
-                        .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + user.token()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").doesNotExist())
                 .andExpect(jsonPath("$.passwordHash").doesNotExist());
@@ -86,14 +92,29 @@ public class MeControllerIntegrationTests {
 
     @Test
     void getNotExistingUserProfileReturns404() throws Exception {
-        String token = registerAndLoginAndGetToken(uniqueEmail(), "raskeParool");
+        RegisteredUser user = registerAndLogin(uniqueEmail(), "raskeParool");
         mockMvc.perform(get("/users/999999/profile")
                         .contentType(APPLICATION_JSON)
-                        .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + user.token()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.email").doesNotExist())
                 .andExpect(jsonPath("$.passwordHash").doesNotExist())
                 .andExpect(jsonPath("$.trace").doesNotExist());
+    }
+
+    @Test
+    void getUserByIdReturnsSafeUserSummary() throws Exception {
+        RegisteredUser user = registerAndLogin(uniqueEmail(), "raskeParool");
+        mockMvc.perform(get("/users/" + user.id())
+                        .contentType(APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + user.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(user.id()))
+                .andExpect(jsonPath("$.displayName").exists())
+                .andExpect(jsonPath("$.displayName").isNotEmpty())
+                .andExpect(jsonPath("$.profilePictureUrl").hasJsonPath())
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist());
     }
 
 }

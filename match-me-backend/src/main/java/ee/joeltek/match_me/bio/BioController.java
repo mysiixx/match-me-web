@@ -55,12 +55,12 @@ public class BioController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bio not found for user: " + userId));
 
         BioResponse response = new BioResponse(
-                bio.getArchetypeVisionaryScore(),
-                bio.getArchetypeChallengerScore(),
-                bio.getArchetypeArchitectScore(),
-                bio.getArchetypeHarmonizerScore(),
-                bio.getArchetypeExplorerScore(),
-                bio.getArchetypeExecutorScore()
+                bio.getVisionaryScore(),
+                bio.getChallengerScore(),
+                bio.getArchitectScore(),
+                bio.getHarmonizerScore(),
+                bio.getExplorerScore(),
+                bio.getExecutorScore()
         );
         return ResponseEntity.ok(response);
     }

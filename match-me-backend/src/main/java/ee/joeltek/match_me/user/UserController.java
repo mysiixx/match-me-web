@@ -13,9 +13,15 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService userService;
+
     @GetMapping("/me")
     public UserResponse getMe(JwtAuthenticationToken authentication) {
         Long userId = Long.valueOf(authentication.getToken().getSubject());
         return userService.getById(userId);
+    }
+
+    @GetMapping("/users/{id}")
+    public UserResponse getUserById(@PathVariable Long id) {
+        return userService.getById(id);
     }
 }

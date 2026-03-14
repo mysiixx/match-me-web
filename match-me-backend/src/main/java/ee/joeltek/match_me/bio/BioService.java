@@ -33,12 +33,12 @@ public class BioService {
 
         for (ArchetypeResult res : results) {
             switch (res.archetype()) {
-                case VISIONARY -> bio.setArchetypeVisionaryScore(res.score());
-                case CHALLENGER -> bio.setArchetypeChallengerScore(res.score());
-                case ARCHITECT -> bio.setArchetypeArchitectScore(res.score());
-                case HARMONIZER -> bio.setArchetypeHarmonizerScore(res.score());
-                case EXPLORER -> bio.setArchetypeExplorerScore(res.score());
-                case EXECUTOR -> bio.setArchetypeExecutorScore(res.score());
+                case VISIONARY -> bio.setVisionaryScore(res.score());
+                case CHALLENGER -> bio.setChallengerScore(res.score());
+                case ARCHITECT -> bio.setArchitectScore(res.score());
+                case HARMONIZER -> bio.setHarmonizerScore(res.score());
+                case EXPLORER -> bio.setExplorerScore(res.score());
+                case EXECUTOR -> bio.setExecutorScore(res.score());
             }
         }
 
@@ -48,12 +48,12 @@ public class BioService {
     public double calculateMatchPercentage(UserBio userA, UserBio userB) {
         int distance = 0;
 
-        distance += Math.abs(userA.getArchetypeVisionaryScore() - userB.getArchetypeVisionaryScore());
-        distance += Math.abs(userA.getArchetypeChallengerScore() - userB.getArchetypeChallengerScore());
-        distance += Math.abs(userA.getArchetypeArchitectScore() - userB.getArchetypeArchitectScore());
-        distance += Math.abs(userA.getArchetypeHarmonizerScore() - userB.getArchetypeHarmonizerScore());
-        distance += Math.abs(userA.getArchetypeExplorerScore() - userB.getArchetypeExplorerScore());
-        distance += Math.abs(userA.getArchetypeExecutorScore() - userB.getArchetypeExecutorScore());
+        distance += Math.abs(userA.getVisionaryScore() - userB.getVisionaryScore());
+        distance += Math.abs(userA.getChallengerScore() - userB.getChallengerScore());
+        distance += Math.abs(userA.getArchitectScore() - userB.getArchitectScore());
+        distance += Math.abs(userA.getHarmonizerScore() - userB.getHarmonizerScore());
+        distance += Math.abs(userA.getExplorerScore() - userB.getExplorerScore());
+        distance += Math.abs(userA.getExecutorScore() - userB.getExecutorScore());
 
         double matchFraction = 1.0 - ((double) distance / 162.0);
         double rawPercentage = matchFraction * 100.0;
