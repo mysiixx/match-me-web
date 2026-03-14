@@ -14,7 +14,7 @@ public class ProfileImageResolver {
             String archetype = userProfile.getArchetype();
             return "/avatars/" + archetype + ".png";
         }
-        return "/avatars/default.png";
+        return "/avatars/DEFAULT.png";
     }
 
 }

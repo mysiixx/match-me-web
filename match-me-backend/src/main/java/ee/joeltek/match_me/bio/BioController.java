@@ -3,9 +3,11 @@ package ee.joeltek.match_me.bio;
 import ee.joeltek.match_me.profile.UserProfileService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 
@@ -24,7 +26,7 @@ public class BioController {
 
         Long userId = Long.valueOf(authentication.getToken().getSubject());
         UserBio bio = bioRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Bio not found for user: " + userId));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bio not found for user: " + userId));
 
         Archetype winningArchetype = bioService.updateBioScores(bio, request.getAnswers());
         bioRepository.save(bio);
@@ -50,7 +52,7 @@ public class BioController {
 
     private ResponseEntity<BioResponse> fetchBioResponse(Long userId) {
         UserBio bio = bioRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Bio not found for user: " + userId));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bio not found for user: " + userId));
 
         BioResponse response = new BioResponse(
                 bio.getArchetypeVisionaryScore(),
