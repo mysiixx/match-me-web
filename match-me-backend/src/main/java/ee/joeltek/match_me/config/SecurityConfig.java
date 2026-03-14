@@ -3,6 +3,8 @@ package ee.joeltek.match_me.config;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import ee.joeltek.match_me.common.CustomAccessDeniedHandler;
+import ee.joeltek.match_me.common.CustomAuthenticationEntryPoint;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
@@ -31,13 +33,18 @@ public class SecurityConfig {
     private final RSAPublicKey publicKey;
     private final RSAPrivateKey privateKey;
 
+
     public SecurityConfig(RSAPublicKey publicKey, RSAPrivateKey privateKey) {
         this.publicKey = publicKey;
         this.privateKey = privateKey;
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            CustomAuthenticationEntryPoint authenticationEntryPoint,
+            CustomAccessDeniedHandler accessDeniedHandler
+    ) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
 
@@ -49,32 +56,8 @@ public class SecurityConfig {
 
                 )
                 .oauth2ResourceServer(config -> config
-                        .authenticationEntryPoint((request, response, authException) -> {
-                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                            response.setContentType("application/json");
-                            response.setCharacterEncoding("UTF-8");
-
-                            response.getWriter().write("""
-                            {
-                              "status": 401,
-                              "error": "Unauthorized",
-                              "message": "Missing, invalid, or expired authentication token"
-                            }
-                            """);
-                        })
-                        .accessDeniedHandler((request, response, accessDeniedException) -> {
-                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                            response.setContentType("application/json");
-                            response.setCharacterEncoding("UTF-8");
-
-                            response.getWriter().write("""
-                        {
-                          "status": 403,
-                          "error": "Forbidden",
-                          "message": "You do not have permission to access this resource"
-                        }
-                        """);
-                        })
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
                         .jwt(jwt -> jwt.decoder(jwtDecoder()))
                 );
 
