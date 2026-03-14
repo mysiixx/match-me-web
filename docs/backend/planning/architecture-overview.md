@@ -241,6 +241,8 @@ JWT must be included in the Authorization header for protected routes:
 - `/users/{id}` must return 404 if:
   - User does not exist
   - Authenticated user does not have permission to view it
+### JWT claims
+The JWT contains only the minimum claims needed by the application: subject, issuer, issuedAt, and expiresAt. The subject claim stores the user ID, which is sufficient for identifying the authenticated user in backend requests. Additional personal data such as email is intentionally not included, because JWT payloads are only signed, not encrypted, and can be decoded by clients or intermediaries. This keeps the token smaller and avoids exposing unnecessary private information.
 
 ## 7. Recommendation Algorithm (High-Level Design)
 
