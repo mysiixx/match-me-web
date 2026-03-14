@@ -1,5 +1,7 @@
 package ee.joeltek.match_me.common;
 
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -9,49 +11,64 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.MethodNotAllowedException;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.util.HashMap;
 import java.util.Map;
 
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
 
+    private final ProblemDetailFactory problemFactory;
+
     @ExceptionHandler(ResponseStatusException.class)
-    public ProblemDetail handleResponseStatusException(ResponseStatusException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(ex.getStatusCode(), ex.getReason());
-        problem.setTitle("Request failed");
+    public ProblemDetail handleResponseStatusException(
+            ResponseStatusException ex,
+            HttpServletRequest request
+    ) {
+        String detail = (ex.getReason() != null && !ex.getReason().isBlank())
+                ? ex.getReason()
+                : "The request failed";
+
+        ProblemDetail problem = problemFactory.create(
+                HttpStatus.valueOf(ex.getStatusCode().value()),
+                "Request failed",
+                detail,
+                request.getRequestURI()
+        );
         return problem;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleValidationException(MethodArgumentNotValidException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setTitle("Validation failed");
-        problem.setDetail("One or more fields are invalid.");
-
-        Map<String, String> errors = new HashMap<>();
-        ex.getBindingResult().getFieldErrors().forEach(error ->
-                errors.put(error.getField(), error.getDefaultMessage())
+    public ProblemDetail handleValidationException(
+            MethodArgumentNotValidException ex,
+            HttpServletRequest request
+    ) {
+        ProblemDetail problem = problemFactory.create(
+                HttpStatus.BAD_REQUEST,
+                "Validation failed",
+                "One or more fields are invalid.",
+                request.getRequestURI()
         );
 
-        problem.setProperty("errors", errors);
         return problem;
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ProblemDetail handleMethodNotSupportedException(HttpRequestMethodNotSupportedException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.METHOD_NOT_ALLOWED);
-        problem.setTitle("Unsupported method");
-        problem.setDetail("HTTP method '%s' is not supported for this endpoint."
-                .formatted(ex.getMethod()));
-        if (ex.getSupportedHttpMethods() != null) {
-            problem.setProperty(
-                    "allowedMethods",
-                    ex.getSupportedHttpMethods().stream()
-                            .map(HttpMethod::name)
-                            .toList()
-            );
-        }
+    public ProblemDetail handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException ex,
+            HttpServletRequest request
+    ) {
+        ProblemDetail problem = problemFactory.create(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "Method Not Allowed",
+                "HTTP method '" + request.getMethod() + "' is not supported for this endpoint.",
+                request.getRequestURI()
+        );
+
+        problem.setProperty("allowedMethods", ex.getSupportedMethods());
+
         return problem;
     }
 }

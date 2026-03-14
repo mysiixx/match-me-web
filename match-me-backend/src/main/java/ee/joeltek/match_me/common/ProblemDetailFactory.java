@@ -15,7 +15,6 @@ public class ProblemDetailFactory {
         problem.setTitle(title);
         problem.setInstance(URI.create(path));
         problem.setProperty("timestamp", OffsetDateTime.now());
-        problem.setProperty("path", path);
 
         return problem;
     }
