@@ -1,7 +1,9 @@
 package ee.joeltek.match_me.profile;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -12,14 +14,14 @@ public class UserProfileService {
 
     public ProfileResponse getProfile(Long userId) {
         UserProfile profile = userProfileRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found for user: " + userId));
+                .orElseThrow(() -> new ResponseStatusException( HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
 
         return mapToDto(profile);
     }
 
     public ProfileResponse updateProfile(Long userId, UpdateProfileRequest request) {
         UserProfile profile = userProfileRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found for user: " + userId));
+                .orElseThrow(() -> new ResponseStatusException( HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
         if (request.getDisplayName() != null) profile.setDisplayName(request.getDisplayName());
         if (request.getFirstName() != null)profile.setFirstName(request.getFirstName());
         if (request.getLastName() != null)profile.setLastName(request.getLastName());
@@ -46,7 +48,7 @@ public class UserProfileService {
 
     public void updateArchetype(Long userId, String archetype) {
         UserProfile profile = userProfileRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Profile not found for user: " + userId));
+                .orElseThrow(() -> new ResponseStatusException( HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
         profile.setArchetype(archetype);
         userProfileRepository.save(profile);
     }

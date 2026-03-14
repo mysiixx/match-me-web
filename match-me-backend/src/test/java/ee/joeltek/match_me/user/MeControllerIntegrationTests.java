@@ -72,4 +72,16 @@ public class MeControllerIntegrationTests {
                 .andExpect(jsonPath("$.passwordHash").doesNotExist());
     }
 
+    @Test
+    void getMeWithoutTokenReturns401 () throws Exception {
+
+        mockMvc.perform(get("/me")
+                .contentType(APPLICATION_JSON))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.trace").doesNotExist());
+    }
+
 }

@@ -20,7 +20,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"// Validate that the response code should be 401",
+											"// Validate that the response code should be 405",
 											"pm.test(\"Status code is 405\", function () {",
 											"    pm.response.to.have.status(405);",
 											"});"
@@ -251,19 +251,51 @@
 							"response": []
 						},
 						{
-							"name": "login",
+							"name": "register with existing email fails",
 							"event": [
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"// Generate new random email",
+											"pm.collectionVariables.set('randomEmail', Math.random().toString(36).substring(7) + \"@example.com\");",
+											"// Generate random password",
+											"pm.collectionVariables.set('randomPassword', Math.random().toString(36).slice(2, 10));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								},
 								{
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"An access token is returned\", () => {",
-											"    pm.expect(pm.response.json()).to.have.property('token')",
-											"    pm.expect(pm.response.json().token).to.be.a('string')",
-											"    // Set the collection-scope \"token\" variable to the token received from the API",
-											"    // This lets us use it in other requests",
-											"    pm.collectionVariables.set('token', pm.response.json().token)",
-											"})"
+											"// Validate the response status code is 201",
+											"pm.test(\"Status code is 201\", function () {",
+											"    pm.response.to.have.status(201);",
+											"});",
+											"// validate response have json",
+											"pm.test(\"Response is JSON\", function () {",
+											"    pm.response.to.be.json;",
+											"});",
+											"// validate response have id and email",
+											"pm.test(\"Response has id and email\", function () {",
+											"    pm.response.to.have.jsonSchema({",
+											"        \"type\": \"object\",",
+											"        \"properties\": {",
+											"            \"id\": { \"type\": \"number\" },",
+											"            \"email\": { \"type\": \"string\" }",
+											"        },",
+											"        \"required\": [\"id\", \"email\"]",
+											"    });",
+											"});",
+											"",
+											"//validate returned email is the same",
+											"pm.test(\"Returned email is correct\", function () {",
+											"    pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get('randomEmail'));",
+											"});",
+											""
 										],
 										"type": "text/javascript",
 										"packages": {},
@@ -277,6 +309,209 @@
 								"body": {
 									"mode": "raw",
 									"raw": "{\n    \"email\": \"{{randomEmail}}\",\n    \"password\": \"{{randomPassword}}\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}register",
+									"host": [
+										"{{baseUrl}}register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "login",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"An access token is returned\", () => {",
+											"    pm.expect(pm.response.json()).to.have.property('token')",
+											"    pm.expect(pm.response.json().token).to.be.a('string')",
+											"    // Set the collection-scope \"token\" variable to the token received from the API",
+											"    // This lets us use it in other requests",
+											"    pm.collectionVariables.set('token', pm.response.json().token)",
+											"})",
+											"//validate no email returned",
+											"pm.test(\"No email is returned\", () => {",
+											"    pm.expect(pm.response.json()).to.not.have.property('email')",
+											"})",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"email\": \"{{randomEmail}}\",\n    \"password\": \"{{randomPassword}}\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}login",
+									"host": [
+										"{{baseUrl}}login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "login with wrong email fails",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"//validate response 401",
+											"pm.test(\"Status code is 401\", function () {",
+											"    pm.response.to.have.status(401);",
+											"});",
+											"//validate no token in response",
+											"pm.test(\"Response body does not contain token property\", function () {",
+											"    pm.expect(pm.response.json()).to.not.have.property(\"token\");",
+											"});",
+											"//validate no stack trace property in response body",
+											"pm.test(\"Response body does not contain trace property\", function () {",
+											"    pm.expect(pm.response.json()).to.not.have.property(\"trace\");",
+											"});",
+											"//validate no stack trace text in responses",
+											"pm.test(\"Response does not contain stack trace text\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"java.lang.\");",
+											"    pm.expect(pm.response.text()).to.not.match(/\\bat\\s+[\\w.$]+\\(.*:\\d+\\)/);",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"email\": \"unknown.user@example.com\",\n    \"password\": \"{{randomPassword}}\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}login",
+									"host": [
+										"{{baseUrl}}login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "login with wrong password fails",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"//validate response 401",
+											"pm.test(\"Status code is 401\", function () {",
+											"    pm.response.to.have.status(401);",
+											"});",
+											"//validate no token in response",
+											"pm.test(\"Response body does not contain token property\", function () {",
+											"    pm.expect(pm.response.json()).to.not.have.property(\"token\");",
+											"});",
+											"//validate no stack trace property in response body",
+											"pm.test(\"Response body does not contain trace property\", function () {",
+											"    pm.expect(pm.response.json()).to.not.have.property(\"trace\");",
+											"});",
+											"//validate no stack trace text in responses",
+											"pm.test(\"Response does not contain stack trace text\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"java.lang.\");",
+											"    pm.expect(pm.response.text()).to.not.match(/\\bat\\s+[\\w.$]+\\(.*:\\d+\\)/);",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"email\": \"{{randomEmail}}\",\n    \"password\": \"valeParool\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}login",
+									"host": [
+										"{{baseUrl}}login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "login with malformed body returns 400",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"//validate response 400",
+											"pm.test(\"Status code is 400\", function () {",
+											"    pm.response.to.have.status(400);",
+											"});",
+											"//validate no token in response",
+											"pm.test(\"Response body does not contain token property\", function () {",
+											"    pm.expect(pm.response.json()).to.not.have.property(\"token\");",
+											"});",
+											"//validate no stack trace property in response body",
+											"pm.test(\"Response body does not contain trace property\", function () {",
+											"    pm.expect(pm.response.json()).to.not.have.property(\"trace\");",
+											"});",
+											"//validate no stack trace text in responses",
+											"pm.test(\"Response does not contain stack trace text\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"java.lang.\");",
+											"    pm.expect(pm.response.text()).to.not.match(/\\bat\\s+[\\w.$]+\\(.*:\\d+\\)/);",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -308,6 +543,11 @@
 											"pm.test(\"Response has displayName and profilePictureUrl fields\", function () {",
 											"    pm.expect(pm.response.json().displayName).to.not.be.undefined;",
 											"    pm.expect(pm.response.json().profilePictureUrl).to.not.be.undefined;",
+											"});",
+											"",
+											"//validate no email returned",
+											"pm.test(\"Response does not have email field\", function () {",
+											"    pm.expect(pm.response.json()).to.not.have.property('email');",
 											"});"
 										],
 										"type": "text/javascript",
@@ -326,6 +566,52 @@
 											"type": "string"
 										}
 									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}me",
+									"host": [
+										"{{baseUrl}}me"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "get my basic info without token gets 401",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"//validate response to be 401",
+											"pm.test(\"Status code is 401\", function () {",
+											"    pm.response.to.have.status(401);",
+											"});",
+											"//validate no token in response",
+											"pm.test(\"Response body does not contain token property\", function () {",
+											"    pm.expect(pm.response.json()).to.not.have.property(\"token\");",
+											"});",
+											"//validate no stack trace property in response body",
+											"pm.test(\"Response body does not contain trace property\", function () {",
+											"    pm.expect(pm.response.json()).to.not.have.property(\"trace\");",
+											"});",
+											"//validate no stack trace text in responses",
+											"pm.test(\"Response does not contain stack trace text\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"java.lang.\");",
+											"    pm.expect(pm.response.text()).to.not.match(/\\bat\\s+[\\w.$]+\\(.*:\\d+\\)/);",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
 								},
 								"method": "GET",
 								"header": [],
@@ -568,9 +854,59 @@
 						},
 						{
 							"name": "get my bio",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"//validate response 200 status code ",
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"//validate response body has all fields",
+											"pm.test(\"Response body has all fields\", function () {",
+											"    pm.response.to.have.jsonSchema({",
+											"        \"type\": \"object\",",
+											"        \"properties\": {",
+											"            \"visionaryScore\": { \"type\": \"number\" },",
+											"            \"challengerScore\": { \"type\": \"number\" },",
+											"            \"architectScore\": { \"type\": \"number\" },",
+											"            \"harmonizerScore\": { \"type\": \"number\" },",
+											"            \"explorerScore\": { \"type\": \"number\" },",
+											"            \"executorScore\": { \"type\": \"number\" }",
+											"        }",
+											"    });",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
 							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
 								"method": "GET",
-								"header": []
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}me/bio",
+									"host": [
+										"{{baseUrl}}me"
+									],
+									"path": [
+										"bio"
+									]
+								}
 							},
 							"response": []
 						}
@@ -608,12 +944,160 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "get test picture",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}uploads/avatars/test.png",
+							"host": [
+								"{{baseUrl}}uploads"
+							],
+							"path": [
+								"avatars",
+								"test.png"
+							]
+						}
+					},
+					"response": []
 				}
 			]
 		},
 		{
 			"name": "bio",
-			"item": []
+			"item": [
+				{
+					"name": "get bio",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"//validate 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"//validate response body has correct fields",
+									"pm.test(\"Response body has correct fields\", function () {",
+									"    pm.response.to.have.jsonSchema({",
+									"        \"type\": \"object\",",
+									"        \"properties\": {",
+									"            \"visionaryScore\": { \"type\": \"number\" },",
+									"            \"challengerScore\": { \"type\": \"number\" },",
+									"            \"architectScore\": { \"type\": \"number\" },",
+									"            \"harmonizerScore\": { \"type\": \"number\" },",
+									"            \"explorerScore\": { \"type\": \"number\" },",
+									"            \"executorScore\": { \"type\": \"number\" }",
+									"        }",
+									"    })",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}users/1/bio",
+							"host": [
+								"{{baseUrl}}users"
+							],
+							"path": [
+								"1",
+								"bio"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "create/update bio",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"//validate response status 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"//validate response body has correct keys",
+									"pm.test(\"Response body has correct keys\", function () {",
+									"    pm.response.to.have.jsonBody({",
+									"        \"message\": \"string\",",
+									"        \"archetype\": \"string\"",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"answers\": [\n    3, 8, 5,\n    8, 3, 7,\n    9, 2, 6,\n    4, 8, 2,\n    5, 9, 3,\n    7, 10, 4\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}me/bio",
+							"host": [
+								"{{baseUrl}}me"
+							],
+							"path": [
+								"bio"
+							]
+						}
+					},
+					"response": []
+				}
+			]
 		},
 		{
 			"name": "recommendations",
