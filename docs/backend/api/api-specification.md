@@ -173,6 +173,56 @@ Clients should prepend the API base URL when requesting the image.
 
 ---
 
+## 3.1 WebSocket / STOMP Contract
+
+Real-time chat notifications use STOMP over WebSocket.
+
+### Connection
+
+- WebSocket handshake endpoint: `/ws/chat`
+- Frontend client library: `@stomp/stompjs`
+- STOMP application destination prefix: `/app`
+- STOMP broker destination prefix: `/topic`
+
+### Authentication
+
+- WebSocket connections are allowed only for authenticated users.
+- The frontend must send the JWT in the STOMP `CONNECT` frame headers.
+- The backend must resolve the JWT into the authenticated user context before processing STOMP messages or subscriptions.
+
+### Scope of WebSocket in Iteration 3
+
+- Chat messages are created via REST, not via STOMP.
+- `POST /chats/{chatId}/messages` persists the message.
+- After a message is persisted, the backend broadcasts the new message to subscribers over WebSocket.
+- WebSocket is also used for transient events such as typing indicators.
+
+### Subscription destinations
+
+- Chat message stream: `/topic/chats/{chatId}`
+
+### Application destinations
+
+- Typing events: `/app/chats/{chatId}/typing`
+
+### WebSocket event payloads
+
+#### Message broadcast
+
+Uses the same structure as `MessageDto`.
+
+#### TypingEventDto
+
+```json
+{
+  "chatId": 4,
+  "senderId": 12,
+  "typing": true
+}
+```
+
+---
+
 ## 4. Auth Endpoints
 ### POST /register
 
@@ -523,11 +573,19 @@ Uses `MessageDto`.
 ### Standard error format
 ```json
 {
-"timestamp": "2026-03-08T11:30:00Z",
-"status": 404,
-"error": "Not Found",
-"message": "User not found",
-"path": "/users/999"
+  "detail": "One or more fields are invalid.",
+  "instance": "/login",
+  "status": 400,
+  "title": "Validation Failed",
+  "timestamp": "2026-03-15T14:53:04.083520282+02:00",
+  "errors": {
+    "password": [
+      "Password is required"
+    ],
+    "email": [
+      "Email is required"
+    ]
+  }
 }
 ```
 Common statuses:
