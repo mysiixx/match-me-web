@@ -21,7 +21,16 @@ public class UserController {
     }
 
     @GetMapping("/users/{id}")
-    public UserResponse getUserById(@PathVariable Long id) {
+    public UserResponse getUserById(@PathVariable Long id, JwtAuthenticationToken authentication) {
+        Long requesterUserId = Long.valueOf(authentication.getToken().getSubject());
+
+        //Boolean requestPermitted =
+                //Is target in recommended list
+
+
+
+
+
         return userService.getById(id);
     }
 }
