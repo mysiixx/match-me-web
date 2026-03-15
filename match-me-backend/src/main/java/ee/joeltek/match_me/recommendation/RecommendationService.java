@@ -56,6 +56,10 @@ public class RecommendationService {
         }
 
         recommendations.sort(Comparator.comparingDouble(RecommendationResponse::getMatchPercentage).reversed());
+
+        //Save recommendations to database
+
+
         return recommendations;
     }
 
