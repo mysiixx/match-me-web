@@ -114,7 +114,7 @@ Possible Fields:
 - `displayName`
 - `firstName`
 - `lastName`
-- `customProfilePictureUrl` (Here user uploaded profile picture Url. Backend represents effective image Url via DTO-s `profilePictureurl`. Priority: custom upload > archetype image > placeholder)
+- `customProfilePictureUrl` (user uploaded profile picture Url. Backend represents effective image Url via DTO-s `profilePictureurl`. Priority: custom upload > archetype image > placeholder)
 - `aboutMe` (text)
 - `location` (eq city or city + country)
 - `archetype` (users own archetype based on bio)
@@ -140,8 +140,8 @@ Possible fields:
 
 Possible Fields:
 - `id`
-- `userAId`
-- `userBId`
+- `user1Id`
+- `user2Id`
 - `status` (PENDING, ACCEPTED, REJECTED, BLOCKED)
 - `createdAt`, `updatedAt`
 
@@ -152,8 +152,7 @@ Possible Fields:
 
 Possible Fields:
 - `id`
-- `userAId`
-- `userBId`
+- `connectionId`
 - `lastMessageAt`
 - `createdAt`
 
@@ -225,7 +224,7 @@ Returns:
 
 JWT must be included in the Authorization header for protected routes:
 ```
-  Authorization: Bearer<token>
+  Authorization: Bearer <token>
 ```
 ## 6. Authentication & Security
 
@@ -242,7 +241,13 @@ JWT must be included in the Authorization header for protected routes:
   - User does not exist
   - Authenticated user does not have permission to view it
 ### JWT claims
-The JWT contains only the minimum claims needed by the application: subject, issuer, issuedAt, and expiresAt. The subject claim stores the user ID, which is sufficient for identifying the authenticated user in backend requests. Additional personal data such as email is intentionally not included, because JWT payloads are only signed, not encrypted, and can be decoded by clients or intermediaries. This keeps the token smaller and avoids exposing unnecessary private information.
+The JWT contains only the minimum claims needed by the application: 
+subject, issuer, issuedAt, and expiresAt. The subject claim stores the 
+user ID, which is sufficient for identifying the authenticated user in 
+backend requests. Additional personal data such as email is intentionally 
+not included, because JWT payloads are only signed, not encrypted, 
+and can be decoded by clients or intermediaries. This keeps the token 
+smaller and avoids exposing unnecessary private information.
 
 ## 7. Recommendation Algorithm (High-Level Design)
 
