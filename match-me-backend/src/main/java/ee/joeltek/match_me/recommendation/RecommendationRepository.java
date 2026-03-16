@@ -11,4 +11,5 @@ public interface RecommendationRepository extends JpaRepository<Recommendation, 
     List<Recommendation> findAllByOwnerUserIdOrderByRankOrderAsc(Long ownerUserId);
     boolean existsByOwnerUserIdAndRecommendedUserId(Long ownerUserId, Long recommendedUserId);
     void deleteAllByOwnerUserId(Long ownerUserId);
+    boolean existsByOwnerUserId(Long ownerUserId);
 }

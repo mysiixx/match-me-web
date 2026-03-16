@@ -6,9 +6,5 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class RecommendationResponse {
-    private Long userId;
-    private String displayName;
-    private String profilePictureUrl;
-    private String archetype;
-    private double matchPercentage;
+    private Long id;
 }
