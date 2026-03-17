@@ -14,8 +14,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import ee.joeltek.match_me.connection.ConnectionStatus;
+import jakarta.servlet.http.HttpServletRequest;
 import tools.jackson.databind.exc.InvalidFormatException;
 
 @RestControllerAdvice
@@ -114,21 +116,11 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
-    // Handles invalid statuses when accepting or rejecting connections
-    @ExceptionHandler(InvalidStatusTransitionException.class)
-    public ProblemDetail handleInvalidStatusTransitionException(InvalidStatusTransitionException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setTitle(ex.getClass().getSimpleName());
-        problem.setDetail(ex.getMessage());
-
-        return problem;
-    }
-
-
     // Handles @Valid annotation exceptions
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ProblemDetail handleMethodValidationException(HandlerMethodValidationException ex) {
         ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problem.setDetail("Validation failure");
         
         Map<String, Object> errors = ex.getParameterValidationResults()
             .stream()
@@ -149,6 +141,17 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.FORBIDDEN);
         problem.setTitle("Forbidden");
         problem.setDetail(ex.getMessage());
+
+        return problem;
+    }
+
+    // Handles non existent endpoints
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ProblemDetail handleNoResourceFound(NoResourceFoundException ex, HttpServletRequest request) {
+
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
+        problem.setTitle("Endpoint not found");
+        problem.setDetail("The requested endpoint does not exist");
 
         return problem;
     }
