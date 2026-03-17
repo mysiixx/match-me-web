@@ -2,6 +2,7 @@ package ee.joeltek.match_me.connection;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,6 +11,8 @@ import ee.joeltek.match_me.common.InvalidOperationException;
 import ee.joeltek.match_me.common.ResourceExistsException;
 import ee.joeltek.match_me.common.ResourceNotFoundException;
 import ee.joeltek.match_me.common.UnauthorizedOperationException;
+import ee.joeltek.match_me.profile.UserProfile;
+import ee.joeltek.match_me.profile.UserProfileRepository;
 import ee.joeltek.match_me.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -19,31 +22,40 @@ import lombok.RequiredArgsConstructor;
 public class ConnectionService {
     private final ConnectionRepository connectionRepository;
     private final UserRepository userRepository;
+    private final UserProfileRepository profileRepository;
 
     public List<ConnectionEntity> getAllAccepted(Long userId) {
         return connectionRepository.findAllAcceptedForUser(ConnectionStatus.ACCEPTED, userId);
     }
-
+    
     public List<ConnectionEntity> getAllPendingRequests(Long receiverId) {
         return connectionRepository.findAllByReceiverIdAndStatus(receiverId, ConnectionStatus.PENDING);
     }
-
+    
     @Transactional
     public ConnectionEntity requestConnection(Long senderId, Long receiverId) {
-        if(senderId.equals(receiverId)) throw new InvalidOperationException("You cannot connect with yourself");
-        
         if(!userRepository.existsById(senderId)) throw new ResourceNotFoundException("Sender not found");
         if(!userRepository.existsById(receiverId)) throw new ResourceNotFoundException("Receiver not found");
+        
+        UserProfile sProfile = profileRepository.findById(senderId)
+            .orElseThrow(() -> new ResourceNotFoundException("Sender profile not found"));
+        if(!isCompleteProfile(sProfile)) throw new BusinessRuleException(HttpStatus.FORBIDDEN, "Sender profile must be complete");
 
+        UserProfile rProfile = profileRepository.findById(receiverId)
+            .orElseThrow(() -> new ResourceNotFoundException("Receiver profile not found"));
+        if(!isCompleteProfile(rProfile)) throw new BusinessRuleException(HttpStatus.FORBIDDEN, "Receiver profile must be complete");
+
+        if(senderId.equals(receiverId)) throw new InvalidOperationException("You cannot connect with yourself");        
+        
         boolean connectionExists = connectionRepository.existsBySenderIdAndReceiverId(senderId, receiverId);
         if(connectionExists) {
             throw new ResourceExistsException("Connection request already exists");
         }
-
+        
         ConnectionEntity connection = new ConnectionEntity(senderId, receiverId);
         return connectionRepository.save(connection);
     }
-
+    
     // Accept pending request
     @Transactional
     public ConnectionEntity acceptConnection(Long connectionId, Long currentUserId) {
@@ -82,5 +94,13 @@ public class ConnectionService {
         connectionRepository.delete(connection);
     }
 
-    // TODO: 403 IF UNCOMPLETED PROFILE REQUESTS A CONNECTION
+    private boolean isCompleteProfile(UserProfile profile) {
+        return profile.getDisplayName() != null
+                && profile.getFirstName() != null
+                && profile.getLastName() != null
+                && profile.getAboutMe() != null
+                && profile.getArchetype() != null
+                && profile.getBirthDate() != null
+                && profile.getLocation() != null;
+    }
 }

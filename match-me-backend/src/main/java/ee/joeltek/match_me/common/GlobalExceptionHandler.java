@@ -138,7 +138,7 @@ public class GlobalExceptionHandler {
         HttpServletRequest request
     ) {
         return problemFactory.create(
-            HttpStatus.BAD_REQUEST,
+            ex.getStatus(),
             "Bad Request",
             ex.getMessage(),
             request.getRequestURI()
