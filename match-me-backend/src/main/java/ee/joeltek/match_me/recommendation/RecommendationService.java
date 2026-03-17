@@ -3,12 +3,11 @@ package ee.joeltek.match_me.recommendation;
 import ee.joeltek.match_me.bio.BioRepository;
 import ee.joeltek.match_me.bio.BioService;
 import ee.joeltek.match_me.bio.UserBio;
-import ee.joeltek.match_me.profile.ProfileImageResolver;
-import ee.joeltek.match_me.profile.UserProfile;
-import ee.joeltek.match_me.profile.UserProfileRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -19,49 +18,86 @@ public class RecommendationService {
 
     private final BioRepository bioRepository;
     private final BioService bioService;
-    private final UserProfileRepository userProfileRepository;
     private final DismissedRecommendationRepository dismissedRepository;
-    private final ProfileImageResolver profileImageResolver;
+    private final RecommendationRepository recommendationRepository;
+    record RecommendationCandidate(Long userId, double score) {
+    }
 
+    @Transactional
     public List<RecommendationResponse> getRecommendationsForUser(Long currentUserId) {
-        UserBio currentUserBio = bioRepository.findById(currentUserId)
-                .orElseThrow(() -> new RuntimeException("Bio not found for user: " + currentUserId));
 
-        List<UserBio> allOtherBios = bioRepository.findAllByUserIdNot(currentUserId);
+        List<RecommendationCandidate> candidates = buildAndPersistRecommendations(currentUserId);
+        List<RecommendationResponse> recommendations = new ArrayList<>();
+        //update recommendations response
+        for ( RecommendationCandidate candidate: candidates) {
+            RecommendationResponse recommendation = new RecommendationResponse(candidate.userId());
+            recommendations.add(recommendation);
+        }
+        return recommendations;
+    }
 
-        List<Long> dismissedUserIds = dismissedRepository.findAllByUserId(currentUserId)
+    @Transactional
+    public void dismissRecommendation(Long userId, Long targetUserId) {
+        if (!dismissedRepository.existsByUserIdAndDismissedUserId(userId, targetUserId)) {
+            dismissedRepository.save(new DismissedRecommendation(userId, targetUserId));
+            buildAndPersistRecommendations(userId);
+        }
+    }
+
+    List<RecommendationCandidate> buildAndPersistRecommendations (Long userId) {
+        UserBio currentUserBio = bioRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Bio not found for user: " + userId));
+
+        List<UserBio> allOtherBios = bioRepository.findAllByUserIdNot(userId);
+
+        List<Long> dismissedUserIds = dismissedRepository.findAllByUserId(userId)
                 .stream()
                 .map(DismissedRecommendation::getDismissedUserId)
                 .toList();
 
-        List<RecommendationResponse> recommendations = new ArrayList<>();
+        List<RecommendationCandidate> candidates = new ArrayList<>();
 
         for (UserBio otherBio : allOtherBios) {
+            //skip users in dismissed list
             if (dismissedUserIds.contains(otherBio.getUserId())) {
                 continue;
             }
-
+            //calculate match
             double matchPercentage = bioService.calculateMatchPercentage(currentUserBio, otherBio);
-            UserProfile otherProfile = userProfileRepository.findById(otherBio.getUserId()).orElse(null);
-
-            if (otherProfile != null) {
-                recommendations.add(new RecommendationResponse(
-                        otherProfile.getUserId(),
-                        otherProfile.getDisplayName(),
-                        profileImageResolver.resolveProfileImageUrl(otherProfile),
-                        otherProfile.getArchetype(),
-                        matchPercentage
-                ));
-            }
+            //collect all to list
+            RecommendationCandidate candidate = new RecommendationCandidate(otherBio.getUserId(), matchPercentage);
+            candidates.add(candidate);
         }
 
-        recommendations.sort(Comparator.comparingDouble(RecommendationResponse::getMatchPercentage).reversed());
-        return recommendations;
+        //sort and pick max 10 candidates
+        candidates = candidates.stream()
+                .sorted(Comparator.comparingDouble(RecommendationCandidate::score).reversed())
+                .limit(10)
+                .toList();
+
+        //Save recommendations to database
+        //1. delete old records if exists
+        recommendationRepository.deleteAllByOwnerUserId(userId);
+        recommendationRepository.flush();
+
+        //2.save
+        List<Recommendation> recommendationList = new ArrayList<>();
+        Instant generatedAt = Instant.now();
+        for (int i = 0; i < candidates.size(); i++){
+            RecommendationCandidate currentCandidate = candidates.get(i);
+            Recommendation currentRecommendation = new Recommendation();
+
+            currentRecommendation.setOwnerUserId(userId);
+            currentRecommendation.setRecommendedUserId(currentCandidate.userId());
+            currentRecommendation.setScore(currentCandidate.score());
+            currentRecommendation.setRankOrder(i + 1);
+            currentRecommendation.setGeneratedAt(generatedAt);
+
+            recommendationList.add(currentRecommendation);
+        }
+        recommendationRepository.saveAll(recommendationList);
+
+        return candidates;
     }
 
-    public void dismissRecommendation(Long userId, Long targetUserId) {
-        if (!dismissedRepository.existsByUserIdAndDismissedUserId(userId, targetUserId)) {
-            dismissedRepository.save(new DismissedRecommendation(userId, targetUserId));
-        }
-    }
 }
