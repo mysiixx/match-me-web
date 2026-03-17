@@ -20,9 +20,8 @@ public class ConnectionService {
     private final ConnectionRepository connectionRepository;
     private final UserRepository userRepository;
 
-
-    public List<ConnectionEntity> getAllConnections(Long receiverId) {
-        return connectionRepository.findAllByReceiverIdAndStatus(receiverId, ConnectionStatus.ACCEPTED);
+    public List<ConnectionEntity> getAllAccepted(Long userId) {
+        return connectionRepository.findAllAcceptedForUser(ConnectionStatus.ACCEPTED, userId);
     }
 
     public List<ConnectionEntity> getAllPendingRequests(Long receiverId) {

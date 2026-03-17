@@ -15,13 +15,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ee.joeltek.match_me.common.InvalidStatusTransitionException;
+import ee.joeltek.match_me.common.BusinessRuleException;
+import ee.joeltek.match_me.connection.dto.ConnectionCreateRequest;
 import ee.joeltek.match_me.connection.dto.ConnectionIdResponse;
 import ee.joeltek.match_me.connection.dto.ConnectionPendingResponse;
-import ee.joeltek.match_me.connection.dto.ConnectionCreateRequest;
 import ee.joeltek.match_me.connection.dto.ConnectionResponse;
 import ee.joeltek.match_me.connection.dto.ConnectionUpdateRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 
@@ -32,13 +33,13 @@ import lombok.RequiredArgsConstructor;
 @CrossOrigin
 public class ConnectionController {
     private final ConnectionService connectionService;
-    
+
     @GetMapping
-    public ResponseEntity<List<ConnectionIdResponse>> getAllConnections(JwtAuthenticationToken auth) {
+    public ResponseEntity<List<ConnectionIdResponse>> getAllAccepted(JwtAuthenticationToken auth) {
         Long currentUserId = Long.valueOf(auth.getToken().getSubject());
 
         return ResponseEntity.ok(
-            connectionService.getAllConnections(currentUserId)
+            connectionService.getAllAccepted(currentUserId)
                 .stream()
                 .map(ConnectionIdResponse::new)
                 .toList()
@@ -85,7 +86,7 @@ public class ConnectionController {
             case REJECTED -> new ConnectionResponse(
                 connectionService.rejectConnection(connectionId, currentUserId)
             );
-            default -> throw new InvalidStatusTransitionException(
+            default -> throw new BusinessRuleException(
                 "Invalid status transition: " + dto.getStatus()
             );
         };
@@ -95,7 +96,7 @@ public class ConnectionController {
 
     // Disconnect accepted connection
     @DeleteMapping("/{connectionId}")
-    public ResponseEntity<Void> disconnectConnection(@PathVariable @Positive Long connectionId, JwtAuthenticationToken auth) {
+    public ResponseEntity<Void> disconnectConnection(@PathVariable @Positive @NotNull Long connectionId, JwtAuthenticationToken auth) {
         Long currentUserId = Long.valueOf(auth.getToken().getSubject());
 
         connectionService.disconnectConnection(connectionId, currentUserId);
