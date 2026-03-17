@@ -41,12 +41,12 @@ Stores the archetype personality test results.
 
 Key fields
 * `userId` (PK, FK → users.userId)
-* `archetypeVisionaryScore`
-* `archetypeChallengerScore`
-* `archetypeArchitectScore`
-* `archetypeHarmonizerScore`
-* `archetypeExplorerScore`
-* `archetypeExecutorScore`
+* `visionaryScore`
+* `challengerScore`
+* `architectScore`
+* `harmonizerScore`
+* `explorerScore`
+* `executorScore`
 
 Relations
 * One-to-one with **User**
@@ -85,12 +85,9 @@ Represents a chat conversation between two connected users.
 
 Key fields
 * `chatId` (PK)
-* `user1Id` (FK → users.userId)
-* `user2Id` (FK → users.userId)
+* `connectionId` (FK → connection.connectionId)
 * `createdAt`
 
-Constraints
-* `UNIQUE(user1Id, user2Id)`
 
 Relations
 * One-to-many with **Message**

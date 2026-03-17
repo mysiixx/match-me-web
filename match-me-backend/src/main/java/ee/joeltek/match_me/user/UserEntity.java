@@ -1,5 +1,6 @@
 package ee.joeltek.match_me.user;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import ee.joeltek.match_me.bio.UserBio;
 import ee.joeltek.match_me.profile.UserProfile;
 import jakarta.persistence.*;
@@ -21,11 +22,13 @@ public class UserEntity {
     @Getter
     @Setter
     @Column(nullable = false, unique = true)
+    @JsonIgnore //additional rule to prevent e-mail leaking
     private String email;
 
     @Getter
     @Setter
     @Column(nullable = false)
+    @JsonIgnore //additional rule to prevent passwordHash leaking
     private String passwordHash;
 
     @Getter

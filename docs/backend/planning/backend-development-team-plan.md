@@ -98,7 +98,7 @@ Uses mocked authentication in tests if needed.
 - Implement Profile service interface (without full logic at first if needed).
 - Implement endpoints:
   - `GET /me/profile`
-  - `PUT /me/profile`
+  - `PATCH /me/profile`
 - Authentication for now can use:
   - SecurityPrincipal abstraction (e.g. `CurrentUser` helper)
   - or mocked user in tests
@@ -212,6 +212,11 @@ Uses mocked authentication in tests if needed.
 - Configure Spring WebSocket + STOMP.
 - Add security for WebSocket:
   - only authenticated users can connect.
+- Use WebSocket handshake endpoint: `/ws/chat`.
+- Use STOMP prefixes:
+  - application: `/app`
+  - broker: `/topic`
+- Support JWT authentication from STOMP `CONNECT` headers.
 - Define message payload DTOs:
   - `ChatMessageDto`, `TypingEventDto`, etc.
 - Provide shared utilities:
@@ -239,6 +244,11 @@ Uses mocked authentication in tests if needed.
   - Topic structure (e.g. `/topic/chats/{chatId}`).
 - When REST `POST /chats/{id}/messages` saves a message:
   - also send WS event to subscribers.
+- Frontend uses `@stomp/stompjs` for WebSocket/STOMP communication.
+- In the first Iteration 3 version, message creation remains REST-only.
+- STOMP is used for:
+  - broadcasting persisted messages
+  - typing started/stopped events
 - Implement typing indicator:
   - send “typing started/stopped” events to chat partner.
 - Optional:

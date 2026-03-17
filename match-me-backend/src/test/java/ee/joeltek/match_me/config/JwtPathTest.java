@@ -1,4 +1,4 @@
-package ee.joeltek.match_me;
+package ee.joeltek.match_me.config;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;

@@ -26,9 +26,9 @@ Base principles:
 ### Authenticated endpoints
 - `GET /me`
 - `GET /me/profile`
-- `PUT /me/profile`
+- `PATCH /me/profile` //partial update alowed
 - `GET /me/bio`
-- `PUT /me/bio`
+- `PUT /me/bio` //partial update not alowed
   <br/><br/>
 - `GET /users/{id}`
 - `GET /users/{id}/profile`
@@ -100,12 +100,12 @@ Clients should prepend the API base URL when requesting the image.
 ```json
 {
   "id": 12,
-  "archetypeVisionaryScore": 72,
-  "archetypeChallengerScore": 44,
-  "archetypeArchitectScore": 65,
-  "archetypeHarmonizerScore": 81,
-  "archetypeExplorerScore": 90,
-  "archetypeExecutorScore": 39
+  "visionaryScore": 72,
+  "challengerScore": 44,
+  "architectScore": 65,
+  "harmonizerScore": 81,
+  "explorerScore": 90,
+  "executorScore": 39
 }
 ```
 
@@ -173,6 +173,56 @@ Clients should prepend the API base URL when requesting the image.
 
 ---
 
+## 3.1 WebSocket / STOMP Contract
+
+Real-time chat notifications use STOMP over WebSocket.
+
+### Connection
+
+- WebSocket handshake endpoint: `/ws/chat`
+- Frontend client library: `@stomp/stompjs`
+- STOMP application destination prefix: `/app`
+- STOMP broker destination prefix: `/topic`
+
+### Authentication
+
+- WebSocket connections are allowed only for authenticated users.
+- The frontend must send the JWT in the STOMP `CONNECT` frame headers.
+- The backend must resolve the JWT into the authenticated user context before processing STOMP messages or subscriptions.
+
+### Scope of WebSocket in Iteration 3
+
+- Chat messages are created via REST, not via STOMP.
+- `POST /chats/{chatId}/messages` persists the message.
+- After a message is persisted, the backend broadcasts the new message to subscribers over WebSocket.
+- WebSocket is also used for transient events such as typing indicators.
+
+### Subscription destinations
+
+- Chat message stream: `/topic/chats/{chatId}`
+
+### Application destinations
+
+- Typing events: `/app/chats/{chatId}/typing`
+
+### WebSocket event payloads
+
+#### Message broadcast
+
+Uses the same structure as `MessageDto`.
+
+#### TypingEventDto
+
+```json
+{
+  "chatId": 4,
+  "senderId": 12,
+  "typing": true
+}
+```
+
+---
+
 ## 4. Auth Endpoints
 ### POST /register
 
@@ -204,7 +254,16 @@ display name.
 The generated display name is a non-sensitive placeholder and must not expose
 the user's email address or other private authentication data.
 
-Users may later change their display name through `PUT /me/profile`.
+Users may later change their display name through `PATCH /me/profile`.
+
+A default placeholder profile image is assigned when a new user registers.
+
+For all user-facing responses, `profilePictureUrl` must represent the effective profile image resolved by the backend.
+
+Resolution priority:
+1. Custom user-uploaded profile image
+2. Archetype-based profile image, if available
+3. Default placeholder image
 
 ---
 
@@ -276,9 +335,11 @@ Shortcut for the authenticated user's own summary.
 
 Returns the authenticated user's own profile.
 
-### PUT /me/profile
+### PATCH /me/profile
 
 Updates the authenticated user's profile.
+
+Partial update is allowed.
 
 #### Request body
 ```json
@@ -286,11 +347,9 @@ Updates the authenticated user's profile.
   "displayName": "Mia",
   "firstName": "Mia",
   "lastName": "Stone",
-  "profilePictureUrl": "/uploads/avatars/12.jpg",
   "location": "Tallinn",
   "birthDate": "1998-04-12",
-  "aboutMe": "I enjoy live music and long walks.",
-  "archetype": "Explorer"
+  "aboutMe": "I enjoy live music and long walks."
 }
 ```
 ### GET /me/bio
@@ -304,12 +363,14 @@ Creates or updates the authenticated user's bio.
 #### Request body
 ```json
 {
-  "archetypeVisionaryScore": 30,
-  "archetypeChallengerScore": 26,
-  "archetypeArchitectScore": 15,
-  "archetypeHarmonizerScore": 3,
-  "archetypeExplorerScore": 7,
-  "archetypeExecutorScore": 21
+  "answers": [
+    3, 8, 5,
+    8, 3, 7,
+    9, 2, 6,
+    4, 8, 2,
+    5, 9, 3,
+    7, 10, 4
+  ]
 }
 ```
 ---
@@ -538,11 +599,19 @@ Uses `MessageDto`.
 ### Standard error format
 ```json
 {
-"timestamp": "2026-03-08T11:30:00Z",
-"status": 404,
-"error": "Not Found",
-"message": "User not found",
-"path": "/users/999"
+  "detail": "One or more fields are invalid.",
+  "instance": "/login",
+  "status": 400,
+  "title": "Validation Failed",
+  "timestamp": "2026-03-15T14:53:04.083520282+02:00",
+  "errors": {
+    "password": [
+      "Password is required"
+    ],
+    "email": [
+      "Email is required"
+    ]
+  }
 }
 ```
 Common statuses:

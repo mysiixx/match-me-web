@@ -42,7 +42,6 @@ public class JwtKeyConfig {
                 .replaceAll("\\s+", "");
         byte[] decoded = Base64.getDecoder().decode(publicKeyString);
         KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-
         return (RSAPublicKey) keyFactory.generatePublic(new X509EncodedKeySpec(decoded));
     }
 

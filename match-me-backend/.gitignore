@@ -4,10 +4,6 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### Added this here, so the JWT-key path will not be overwritten ###
-
-application.properties
-
 ### STS ###
 .apt_generated
 .classpath

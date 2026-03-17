@@ -1,7 +1,7 @@
 package ee.joeltek.match_me.auth;
 
 import ee.joeltek.match_me.user.UserEntity;
-import ee.joeltek.match_me.user.dto.UserResponse;
+import ee.joeltek.match_me.user.dto.RegisterUserResponse;
 import ee.joeltek.match_me.user.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,16 +21,16 @@ public class AuthController {
     private final UserService userService;
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> createNewUser(@Valid @RequestBody RegisterRequest request){
+    public ResponseEntity<RegisterUserResponse> createNewUser(@Valid @RequestBody RegisterRequest request){
         UserEntity newUser = userService.createUser(request.getEmail(), request.getPassword());
-        UserResponse response = new UserResponse(
+        RegisterUserResponse response = new RegisterUserResponse(
                 newUser.getUserId(),
                 newUser.getEmail()
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     @PostMapping("/login")
-    public ResponseEntity<Map<String, String>> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest request) {
         var token = this.tokenService.login(request.getEmail(), request.getPassword());
 
         return ResponseEntity.ok(Map.of("token", token));

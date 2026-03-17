@@ -1,14 +1,17 @@
 package ee.joeltek.match_me.common;
 
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -18,74 +21,173 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import ee.joeltek.match_me.connection.ConnectionStatus;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.exc.InvalidFormatException;
 
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
 
+    private final ProblemDetailFactory problemFactory;
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(ResponseStatusException.class)
-    public ProblemDetail handleResponseStatusException(ResponseStatusException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(ex.getStatusCode(), ex.getReason());
-        problem.setTitle("Request failed");
+    public ProblemDetail handleResponseStatusException(
+            ResponseStatusException ex,
+            HttpServletRequest request
+    ) {
+        String detail = (ex.getReason() != null && !ex.getReason().isBlank())
+                ? ex.getReason()
+                : "The request failed";
+
+        ProblemDetail problem = problemFactory.create(
+                HttpStatus.valueOf(ex.getStatusCode().value()),
+                "Request Failed",
+                detail,
+                request.getRequestURI()
+        );
         return problem;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleValidationException(MethodArgumentNotValidException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setTitle("Validation failed");
-        problem.setDetail("One or more fields are invalid.");
-
-        Map<String, String> errors = new HashMap<>();
-        ex.getBindingResult().getFieldErrors().forEach(error ->
-                errors.put(error.getField(), error.getDefaultMessage())
+    public ProblemDetail handleValidationException(
+            MethodArgumentNotValidException ex,
+            HttpServletRequest request
+    ) {
+        Map<String, List<String>> fieldErrors = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .collect(Collectors.groupingBy(
+                        FieldError::getField,
+                        Collectors.mapping(
+                                FieldError::getDefaultMessage,
+                                Collectors.toList()
+                        )
+                ));
+        ProblemDetail problem = problemFactory.create(
+                HttpStatus.BAD_REQUEST,
+                "Validation Failed",
+                "One or more fields are invalid.",
+                request.getRequestURI()
         );
+        if (!fieldErrors.isEmpty()) problem.setProperty("errors", fieldErrors);
 
-        problem.setProperty("errors", errors);
         return problem;
     }
 
     @ExceptionHandler(ResourceExistsException.class)
-    public ProblemDetail handleResourceExistsException(ResourceExistsException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
-        problem.setTitle(ex.getClass().getSimpleName());
-        problem.setDetail(ex.getMessage());
-
-        return problem;
+    public ProblemDetail handleResourceExistsException(
+        ResourceExistsException ex,
+        HttpServletRequest request
+    ) {
+        return problemFactory.create(
+            HttpStatus.CONFLICT,
+            "Conflict",
+            ex.getMessage(),
+            request.getRequestURI()
+        );
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ProblemDetail handleResourceNotFoundException(ResourceNotFoundException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
-        problem.setTitle(ex.getClass().getSimpleName());
-        problem.setDetail(ex.getMessage());
-
-        return problem;
+    public ProblemDetail handleResourceNotFoundException(
+        ResourceNotFoundException ex,
+        HttpServletRequest request
+    ) {
+        return problemFactory.create(
+            HttpStatus.NOT_FOUND,
+            "Not Found",
+            ex.getMessage(),
+            request.getRequestURI()
+        );
     }
 
     @ExceptionHandler(InvalidOperationException.class)
-    public ProblemDetail handleInvalidOperationException(InvalidOperationException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setTitle(ex.getClass().getSimpleName());
-        problem.setDetail(ex.getMessage());
+    public ProblemDetail handleInvalidOperationException(
+        InvalidOperationException ex,
+        HttpServletRequest request
+    ) {
+        return problemFactory.create(
+            HttpStatus.BAD_REQUEST,
+            "Bad Request",
+            "Invalid Operation",
+            request.getRequestURI(),
+            ex.getMessage()
+        );
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ProblemDetail handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException ex,
+            HttpServletRequest request
+    ) {
+        ProblemDetail problem = problemFactory.create(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "Method Not Allowed",
+                "HTTP method '" + request.getMethod() + "' is not supported for this endpoint.",
+                request.getRequestURI()
+        );
+
+        problem.setProperty("allowedMethods", ex.getSupportedMethods());
 
         return problem;
     }
 
+    @ExceptionHandler(BusinessRuleException.class)
+    public ProblemDetail handleBusinessRuleException(
+        BusinessRuleException ex,
+        HttpServletRequest request
+    ) {
+        return problemFactory.create(
+            HttpStatus.BAD_REQUEST,
+            "Bad Request",
+            ex.getMessage(),
+            request.getRequestURI()
+        );
+    }
+
+    // Handles @Valid annotations
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ProblemDetail handleMethodValidationException(
+        HandlerMethodValidationException ex,
+        HttpServletRequest request
+    ) {
+        Map<String, Object> errors = ex.getParameterValidationResults()
+            .stream()
+            .flatMap(result -> result.getResolvableErrors().stream()
+                .map(error -> Map.entry(
+                    result.getMethodParameter().getParameterName(),
+                    error.getDefaultMessage()
+                )))
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+
+        return problemFactory.create(
+            HttpStatus.BAD_REQUEST,
+            "Bad Request",
+            "Validation Failure",
+            request.getRequestURI(),
+            errors
+        );
+    }
+
+    @ExceptionHandler(UnauthorizedOperationException.class)
+    ProblemDetail handleUnauthorizedOperationException(
+        UnauthorizedOperationException ex,
+        HttpServletRequest request
+    ) {
+        return problemFactory.create(
+            HttpStatus.FORBIDDEN,
+            "Forbidden",
+            ex.getMessage(),
+            request.getRequestURI()
+        );
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ProblemDetail handleHttpMessageNotReadableException(HttpMessageNotReadableException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setTitle("Malformed JSON request");
-        problem.setDetail("The request body could not be parsed");
-
-        // Handles missing JSON body
-        if(ex.getMessage().contains("Required request body is missing")) {
-            problem.setTitle("Request body missing");
-            problem.setDetail("A request body is required");
-
-            return problem;
-        }
-        
+    public ProblemDetail handleHttpMessageNotReadable(
+            HttpMessageNotReadableException ex,
+            HttpServletRequest request
+    ) {
         Throwable cause = ex.getMostSpecificCause();
 
         // Handles invalid fields in JSON body
@@ -96,63 +198,64 @@ public class GlobalExceptionHandler {
                     .filter(val -> !val.equals(ConnectionStatus.PENDING.toString()))
                     .toList();
 
-                problem.setTitle("Invalid enum value");
-                problem.setDetail("Invalid value '" + ife.getValue() + "'. Accepted values are: " + acceptedValues);
+                return problemFactory.create(
+                    HttpStatus.BAD_REQUEST,
+                    "Bad Request",
+                    "Request body is missing or malformed",
+                    request.getRequestURI(),
+                    "Invalid value '" + ife.getValue() + "'. Accepted values are: " + acceptedValues
+                );
             }
-
-            return problem;
         }
-        
 
-        return problem;
+        // Fallback
+        return problemFactory.create(
+                HttpStatus.BAD_REQUEST,
+                "Bad Request",
+                "Request body is missing or malformed",
+                request.getRequestURI()
+        );
     }
 
-    @ExceptionHandler(BusinessRuleException.class)
-    public ProblemDetail handleBusinessRuleException(BusinessRuleException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setTitle(ex.getClass().getSimpleName());
-        problem.setDetail(ex.getMessage());
-
-        return problem;
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail handleIllegalArgumentException(
+            IllegalArgumentException ex,
+            HttpServletRequest request
+    ) {
+        return problemFactory.create(
+                HttpStatus.BAD_REQUEST,
+                "Bad Request",
+                ex.getMessage() == null || ex.getMessage().isBlank() ? "Request body is missing or malformed" : ex.getMessage(),
+                request.getRequestURI()
+        );
     }
 
-    // Handles @Valid annotation exceptions
-    @ExceptionHandler(HandlerMethodValidationException.class)
-    public ProblemDetail handleMethodValidationException(HandlerMethodValidationException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setDetail("Validation failure");
-        
-        Map<String, Object> errors = ex.getParameterValidationResults()
-            .stream()
-            .flatMap(result -> result.getResolvableErrors().stream()
-                .map(error -> Map.entry(
-                    result.getMethodParameter().getParameterName(),
-                    error.getDefaultMessage()
-                )))
-            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-
-        problem.setProperty("errors", errors);
-
-        return problem;
-    }
-
-    @ExceptionHandler(UnauthorizedOperationException.class)
-    ProblemDetail handleUnauthorizedOperationException(UnauthorizedOperationException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.FORBIDDEN);
-        problem.setTitle("Forbidden");
-        problem.setDetail(ex.getMessage());
-
-        return problem;
-    }
-
-    // Handles non existent endpoints
     @ExceptionHandler(NoResourceFoundException.class)
-    public ProblemDetail handleNoResourceFound(NoResourceFoundException ex, HttpServletRequest request) {
+    public ProblemDetail handleNoResourceFoundException(
+            NoResourceFoundException ex,
+            HttpServletRequest request
+    ) {
+        return problemFactory.create(
+                HttpStatus.NOT_FOUND,
+                "Not Found",
+                "Requested resource was not found",
+                request.getRequestURI()
+        );
+    }
 
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
-        problem.setTitle("Endpoint not found");
-        problem.setDetail("The requested endpoint does not exist");
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleAllOtherExceptions(
+            Exception ex,
+            HttpServletRequest request
+    ) {
+        log.error("Unhandled exception for request {}", request.getRequestURI(), ex);
 
-        return problem;
+        return problemFactory.create(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Internal Server Error",
+                "An unexpected error occurred.",
+                request.getRequestURI()
+        );
+
     }
 }
