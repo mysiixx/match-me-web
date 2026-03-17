@@ -391,22 +391,25 @@ Returns a maximum of 10 recommendation IDs ordered by strongest match first.
 Notes:
 * Returns only IDs.
 * Maximum 10 results.
+* Results are ordered by strongest match first.
 * Results must exclude users already dismissed by the authenticated user.
 * Results must exclude already connected users.
 * Requires completed profile, otherwise `403 Forbidden`.
+* Refreshes the authenticated user's stored recommendation snapshot before returning the response.
 * Uses `RecommendationsResponseDto`, ordered by strongest match first.
 
 ### POST /recommendations/{targetUserId}/dismiss
 
 Marks a recommendation as dismissed for the authenticated user.
 
-#### Response `201 Created`
-Uses `DismissedRecommendationDto`.
-
+#### Response `204 No Content`
 Notes:
+* Creates a dismiss record for the authenticated user if one does not already exist.
+* After dismissal, the authenticated user's stored recommendation snapshot is refreshed.
 * A dismissed user must not be returned again by `GET /recommendations` for that same user.
 * If `targetUserId` does not exist, return `404 Not Found`.
 * If `targetUserId` is the authenticated user, return `400 Bad Request`.
+
 ---
 ## 7. Connection Endpoints
 ### GET /connections

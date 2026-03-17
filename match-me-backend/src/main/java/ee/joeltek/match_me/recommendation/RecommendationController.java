@@ -40,6 +40,6 @@ public class RecommendationController {
 
         recommendationService.dismissRecommendation(userId, targetUserId);
 
-        return ResponseEntity.created(URI.create("recommendations/" + targetUserId + "/dismiss")).build();
+        return ResponseEntity.noContent().build();
     }
 }

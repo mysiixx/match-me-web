@@ -69,7 +69,7 @@ public class RecommendationService {
             candidates.add(candidate);
         }
 
-        //sort and pick 10 candidates
+        //sort and pick max 10 candidates
         candidates = candidates.stream()
                 .sorted(Comparator.comparingDouble(RecommendationCandidate::score).reversed())
                 .limit(10)
