@@ -62,22 +62,20 @@ Represents a relationship request between two users.
 
 Key fields
 * `connectionId` (PK)
-* `user1Id` (FK → users.userId)
-* `user2Id` (FK → users.userId)
+* `senderId` (FK → users.userId)
+* `receiverId` (FK → users.userId)
 * `status` (ENUM: PENDING, ACCEPTED, REJECTED)
 * `createdAt`
+* `updatedAt`
 
 Constraints
 
-`UNIQUE(user1Id, user2Id)`
+`UNIQUE(sender_id, receiver_id)`
 
 Rule
 
-User pairs must always be stored in a consistent order to prevent duplicates.
-```text
-user1Id = min(idA, idB)
-user2Id = max(idA, idB)
-```
+User pairs are always stored in a consistent order to prevent duplicates.
+
 ---
 ## Chat
 

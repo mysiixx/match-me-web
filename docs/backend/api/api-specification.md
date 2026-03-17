@@ -133,7 +133,21 @@ Clients should prepend the API base URL when requesting the image.
 
 ---
 
-### ConnectionDto
+### ConnectionResponse
+```json
+{
+  "id": 7,
+  "senderId": 12,
+  "receiverId": 14,
+  "status": "ACCEPTED",
+  "createdAt": "2026-03-08T10:15:00Z",
+  "updatedAt": "2026-03-08T10:15:00Z"
+}
+```
+
+---
+
+### ConnectionPendingResponse
 ```json
 {
   "id": 7,
@@ -141,7 +155,15 @@ Clients should prepend the API base URL when requesting the image.
   "receiverId": 14,
   "status": "PENDING",
   "createdAt": "2026-03-08T10:15:00Z",
-  "updatedAt": "2026-03-08T10:15:00Z"
+}
+```
+
+---
+
+### ConnectionIdResponse
+```json
+{
+  "id": 7
 }
 ```
 
@@ -417,9 +439,7 @@ Returns accepted connections with connectionId and profile IDs.
 ```json
 [
   {
-    "id": 5,
-    "senderId": 12,
-    "receiverId": 14
+    "id": 5
   }
 ]
 ```
