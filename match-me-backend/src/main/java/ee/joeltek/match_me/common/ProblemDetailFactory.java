@@ -18,4 +18,14 @@ public class ProblemDetailFactory {
 
         return problem;
     }
+
+    public <T> ProblemDetail create(HttpStatus status, String title, String detail, String path, T messages) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+        problem.setTitle(title);
+        problem.setInstance(URI.create(path));
+        problem.setProperty("errors", messages);
+        problem.setProperty("timestamp", OffsetDateTime.now());
+
+        return problem;
+    }
 }

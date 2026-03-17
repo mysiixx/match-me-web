@@ -38,6 +38,7 @@ public class UserService {
         UserEntity user = new UserEntity(email, passwordHash);
 
         UserProfile profile = new UserProfile();
+        profile.setUser(user);
 
         profile.setDisplayName(displayNameGenerator.generateUniqueDisplayName());
 

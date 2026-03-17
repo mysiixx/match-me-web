@@ -133,15 +133,37 @@ Clients should prepend the API base URL when requesting the image.
 
 ---
 
-### ConnectionDto
+### ConnectionResponse
 ```json
 {
   "id": 7,
-  "user1Id": 12,
-  "user2Id": 14,
-  "status": "PENDING",
+  "senderId": 12,
+  "receiverId": 14,
+  "status": "ACCEPTED",
   "createdAt": "2026-03-08T10:15:00Z",
   "updatedAt": "2026-03-08T10:15:00Z"
+}
+```
+
+---
+
+### ConnectionPendingResponse
+```json
+{
+  "id": 7,
+  "senderId": 12,
+  "receiverId": 14,
+  "status": "PENDING",
+  "createdAt": "2026-03-08T10:15:00Z",
+}
+```
+
+---
+
+### ConnectionIdResponse
+```json
+{
+  "id": 7
 }
 ```
 
@@ -411,15 +433,22 @@ Notes:
 ## 7. Connection Endpoints
 ### GET /connections
 
-Returns connected profile IDs only.
+Returns accepted connections with connectionId and profile IDs.
 
 #### Response `200 OK`
 ```json
 [
-  { "id": 12 },
-  { "id": 44 }
+  {
+    "id": 5
+  }
 ]
 ```
+
+Notes:
+* Used by clients to present active connections.
+* Returns only `ACCEPTED` requests.
+* Uses `ConnectionIdResponse`.
+
 
 ### GET /connections/requests
 
@@ -430,8 +459,8 @@ Returns outstanding incoming connection requests for the authenticated user.
 [
   {
     "id": 7,
-    "user1Id": 12,
-    "user2Id": 14,
+    "senderId": 12,
+    "receiverId": 14,
     "status": "PENDING",
     "createdAt": "2026-03-08T10:15:00Z"
   }
@@ -441,7 +470,7 @@ Returns outstanding incoming connection requests for the authenticated user.
 Notes:
 * Used by clients to present accept/dismiss actions.
 * Returns only `PENDING` requests.
-* Uses `ConnectionDto`.
+* Uses `ConnectionPendingResponse`.
 
 ### POST /connections
 
@@ -450,15 +479,15 @@ Creates a new connection request.
 #### Request body
 ```json
 {
-  "targetUserId": 12
+  "targetUserId": 14
 }
 ```
 #### Response `201 Created`
 ```json
 {
   "id": 7,
-  "user1Id": 12,
-  "user2Id": 14,
+  "senderId": 12,
+  "receiverId": 14,
   "status": "PENDING",
   "createdAt": "2026-03-08T10:15:00Z",
   "updatedAt": "2026-03-08T10:15:00Z"
@@ -466,6 +495,8 @@ Creates a new connection request.
 ```
 Notes:
 * Requires completed profile, otherwise `403 Forbidden`.
+* Requests use `ConnectionCreateRequest`
+* Response uses `ConnectionResponse`
 
 ### PATCH /connections/{connectionId}
 
@@ -474,13 +505,28 @@ Updates connection status.
 #### Request body
 ```json
 {
-"status": "ACCEPTED"
+  "status": "ACCEPTED"
 }
 ```
 Allowed values:
-* PENDING
 * ACCEPTED
 * REJECTED
+
+#### Response `200 OK`
+```json
+{
+  "id": 7,
+  "senderId": 12,
+  "receiverId": 14,
+  "status": "PENDING",
+  "createdAt": "2026-03-08T10:15:00Z",
+  "updatedAt": "2026-03-08T10:15:00Z"
+}
+```
+
+Notes:
+* Requests use `ConnectionUpdateRequest`
+* Response uses `ConnectionResponse`
 
 ### DELETE /connections/{connectionId}
 

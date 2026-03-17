@@ -1,7 +1,10 @@
 package ee.joeltek.match_me.common;
 
-import jakarta.servlet.http.HttpServletRequest;
-import lombok.RequiredArgsConstructor;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -12,13 +15,14 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.util.List;
-import java.util.Map;
-
-import java.util.stream.Collectors;
+import ee.joeltek.match_me.connection.ConnectionStatus;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import tools.jackson.databind.exc.InvalidFormatException;
 
 @RestControllerAdvice
 @RequiredArgsConstructor
@@ -71,6 +75,46 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(ResourceExistsException.class)
+    public ProblemDetail handleResourceExistsException(
+        ResourceExistsException ex,
+        HttpServletRequest request
+    ) {
+        return problemFactory.create(
+            HttpStatus.CONFLICT,
+            "Conflict",
+            ex.getMessage(),
+            request.getRequestURI()
+        );
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ProblemDetail handleResourceNotFoundException(
+        ResourceNotFoundException ex,
+        HttpServletRequest request
+    ) {
+        return problemFactory.create(
+            HttpStatus.NOT_FOUND,
+            "Not Found",
+            ex.getMessage(),
+            request.getRequestURI()
+        );
+    }
+
+    @ExceptionHandler(InvalidOperationException.class)
+    public ProblemDetail handleInvalidOperationException(
+        InvalidOperationException ex,
+        HttpServletRequest request
+    ) {
+        return problemFactory.create(
+            HttpStatus.BAD_REQUEST,
+            "Bad Request",
+            "Invalid Operation",
+            request.getRequestURI(),
+            ex.getMessage()
+        );
+    }
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ProblemDetail handleMethodNotSupported(
             HttpRequestMethodNotSupportedException ex,
@@ -88,11 +132,83 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(BusinessRuleException.class)
+    public ProblemDetail handleBusinessRuleException(
+        BusinessRuleException ex,
+        HttpServletRequest request
+    ) {
+        return problemFactory.create(
+            ex.getStatus(),
+            "Bad Request",
+            ex.getMessage(),
+            request.getRequestURI()
+        );
+    }
+
+    // Handles @Valid annotations
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ProblemDetail handleMethodValidationException(
+        HandlerMethodValidationException ex,
+        HttpServletRequest request
+    ) {
+        Map<String, Object> errors = ex.getParameterValidationResults()
+            .stream()
+            .flatMap(result -> result.getResolvableErrors().stream()
+                .map(error -> Map.entry(
+                    result.getMethodParameter().getParameterName(),
+                    error.getDefaultMessage()
+                )))
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+
+        return problemFactory.create(
+            HttpStatus.BAD_REQUEST,
+            "Bad Request",
+            "Validation Failure",
+            request.getRequestURI(),
+            errors
+        );
+    }
+
+    @ExceptionHandler(UnauthorizedOperationException.class)
+    ProblemDetail handleUnauthorizedOperationException(
+        UnauthorizedOperationException ex,
+        HttpServletRequest request
+    ) {
+        return problemFactory.create(
+            HttpStatus.FORBIDDEN,
+            "Forbidden",
+            ex.getMessage(),
+            request.getRequestURI()
+        );
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail handleHttpMessageNotReadable(
             HttpMessageNotReadableException ex,
             HttpServletRequest request
     ) {
+        Throwable cause = ex.getMostSpecificCause();
+
+        // Handles invalid fields in JSON body
+        if(cause instanceof InvalidFormatException ife) {
+            if(ife.getTargetType().isEnum()) {
+                List<String> acceptedValues = Arrays.stream(ife.getTargetType().getEnumConstants())
+                    .map(Object::toString)
+                    .filter(val -> !val.equals(ConnectionStatus.PENDING.toString()))
+                    .toList();
+
+                return problemFactory.create(
+                    HttpStatus.BAD_REQUEST,
+                    "Bad Request",
+                    "Request body is missing or malformed",
+                    request.getRequestURI(),
+                    "Invalid value '" + ife.getValue() + "'. Accepted values are: " + acceptedValues
+                );
+            }
+        }
+
+        // Fallback
         return problemFactory.create(
                 HttpStatus.BAD_REQUEST,
                 "Bad Request",
@@ -142,5 +258,4 @@ public class GlobalExceptionHandler {
         );
 
     }
-
 }
