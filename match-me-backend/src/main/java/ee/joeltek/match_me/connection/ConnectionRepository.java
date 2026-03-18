@@ -23,4 +23,6 @@ public interface ConnectionRepository extends JpaRepository<ConnectionEntity, Lo
         @Param("status") ConnectionStatus status,
         @Param("userId") Long userId
     );
+
+    boolean existsBySenderIdAndReceiverIdAndStatus(Long senderId, Long receiverId, ConnectionStatus status);
 }

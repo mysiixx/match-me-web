@@ -47,7 +47,7 @@ public class ConnectionService {
 
         if(senderId.equals(receiverId)) throw new InvalidOperationException("You cannot connect with yourself");        
         
-        boolean connectionExists = connectionRepository.existsBySenderIdAndReceiverId(senderId, receiverId);
+        boolean connectionExists = connectionRepository.existsBySenderIdAndReceiverId(senderId, receiverId) || connectionRepository.existsBySenderIdAndReceiverId( receiverId, senderId);
         if(connectionExists) {
             throw new ResourceExistsException("Connection request already exists");
         }
@@ -102,5 +102,13 @@ public class ConnectionService {
                 && profile.getArchetype() != null
                 && profile.getBirthDate() != null
                 && profile.getLocation() != null;
+    }
+
+    public boolean hasOutstandingConnectionRequest(Long requesterUserId, Long targetUserId){
+        return connectionRepository.existsBySenderIdAndReceiverIdAndStatus(requesterUserId, targetUserId, ConnectionStatus.PENDING) || connectionRepository.existsBySenderIdAndReceiverIdAndStatus( targetUserId, requesterUserId, ConnectionStatus.PENDING );
+    }
+
+    public boolean isConnected(Long requesterUserId, Long targetUserId){
+        return connectionRepository.existsBySenderIdAndReceiverIdAndStatus(requesterUserId, targetUserId, ConnectionStatus.ACCEPTED) || connectionRepository.existsBySenderIdAndReceiverIdAndStatus( targetUserId, requesterUserId, ConnectionStatus.ACCEPTED );
     }
 }

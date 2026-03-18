@@ -100,4 +100,8 @@ public class RecommendationService {
         return candidates;
     }
 
+    public boolean isRecommended( Long requesterUserId, Long targetUserId) {
+        return recommendationRepository.existsByOwnerUserIdAndRecommendedUserId(requesterUserId, targetUserId);
+    }
+
 }
