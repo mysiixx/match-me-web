@@ -1,5 +1,6 @@
 package ee.joeltek.match_me.profile;
 
+import ee.joeltek.match_me.common.ResourceExistsException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,7 +23,11 @@ public class UserProfileService {
     public ProfileResponse updateProfile(Long userId, UpdateProfileRequest request) {
         UserProfile profile = userProfileRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException( HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
-        if (request.getDisplayName() != null) profile.setDisplayName(request.getDisplayName());
+        if (request.getDisplayName() != null) {
+            if (userProfileRepository.existsByDisplayNameIgnoreCase(request.getDisplayName()) &&
+                    !request.getDisplayName().equalsIgnoreCase(profile.getDisplayName())) throw new ResourceExistsException("Display name already exists");
+            profile.setDisplayName(request.getDisplayName());
+        }
         if (request.getFirstName() != null)profile.setFirstName(request.getFirstName());
         if (request.getLastName() != null)profile.setLastName(request.getLastName());
         if (request.getLocation() != null)profile.setLocation(request.getLocation());
