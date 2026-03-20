@@ -1095,7 +1095,7 @@
           "name": "Tests (run this folder)",
           "item": [
             {
-              "name": "Setup",
+              "name": "request flow",
               "item": [
                 {
                   "name": "init users (runs scripts only)",
@@ -1117,6 +1117,62 @@
                           "    });\r",
                           "};\r",
                           "\r",
+                          "const buildProfileData = () => {\r",
+                          "    const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");\r",
+                          "    const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");\r",
+                          "    const city = pm.variables.replaceIn(\"{{$randomCity}}\");\r",
+                          "\r",
+                          "    const start = new Date(1970, 0, 1);\r",
+                          "    const end = new Date(2005, 0, 1);\r",
+                          "    const birthDate = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()))\r",
+                          "        .toISOString().split(\"T\")[0];\r",
+                          "\r",
+                          "    // Save\r",
+                          "    pm.collectionVariables.set(\"firstName\", firstName);\r",
+                          "    pm.collectionVariables.set(\"lastName\", lastName);\r",
+                          "    pm.collectionVariables.set(\"displayName\", firstName + \" \" + lastName);\r",
+                          "    pm.collectionVariables.set(\"location\", city);\r",
+                          "    pm.collectionVariables.set(\"birthDate\", birthDate);\r",
+                          "\r",
+                          "    return {\r",
+                          "        firstName,\r",
+                          "        lastName,\r",
+                          "        displayName: `${firstName} ${lastName}`,\r",
+                          "        location: city,\r",
+                          "        birthDate,\r",
+                          "        aboutMe: \"Professional snack tester, amateur board game strategist, and someone who believes every problem can be discussed over a cup of coffee.\"\r",
+                          "    };\r",
+                          "};\r",
+                          "\r",
+                          "const fillBio = async (user, answers) => {\r",
+                          "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");\r",
+                          "    const token = pm.collectionVariables.get(`${user}Token`);\r",
+                          "    const authHeader = { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` };\r",
+                          "\r",
+                          "    const bio = await sendRequest({\r",
+                          "        url: baseUrl + \"me/bio\",\r",
+                          "        method: \"PUT\",\r",
+                          "        header: authHeader,\r",
+                          "        body: { mode: \"raw\", raw: JSON.stringify(answers) }\r",
+                          "    });\r",
+                          "    if (bio.code !== 200) throw new Error(`Bio fill ${user} failed: ${bio.code}`);\r",
+                          "};\r",
+                          "\r",
+                          "const fillProfile = async (user) => {\r",
+                          "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");\r",
+                          "    const token = pm.collectionVariables.get(`${user}Token`);\r",
+                          "    const authHeader = { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` };\r",
+                          "\r",
+                          "    const profileData = buildProfileData();\r",
+                          "    const profile = await sendRequest({\r",
+                          "        url: baseUrl + \"me/profile\",\r",
+                          "        method: \"PATCH\",\r",
+                          "        header: authHeader,\r",
+                          "        body: { mode: \"raw\", raw: JSON.stringify(profileData) }\r",
+                          "    });\r",
+                          "    if (profile.code !== 200) throw new Error(`Profile fill ${user} failed: ${profile.code}`);\r",
+                          "};\r",
+                          "\r",
                           "const registerAndLogin = async (user) => {\r",
                           "    // Register user\r",
                           "    const email = Math.random().toString(36).substring(7) + \"@example.com\";\r",
@@ -1131,7 +1187,7 @@
                           "            raw: JSON.stringify({ email, password })\r",
                           "        }\r",
                           "    });\r",
-                          "    pm.test(`Register ${user} status 201`, () => pm.expect(register.code).to.equal(201));\r",
+                          "    if (register.code !== 201) throw new Error(`Register ${user} failed: ${register.code}`);\r",
                           "\r",
                           "    // Login user\r",
                           "    const login = await sendRequest({\r",
@@ -1143,24 +1199,77 @@
                           "            raw: JSON.stringify({ email, password })\r",
                           "        }\r",
                           "    });\r",
-                          "    pm.test(`Login ${user} status 200`, () => pm.expect(login.code).to.equal(200));\r",
+                          "    if (login.code !== 200) throw new Error(`Login ${user} failed: ${login.code}`);\r",
                           "\r",
                           "    const { id } = register.json();\r",
                           "    const { token } = login.json();\r",
+                          "    \r",
                           "    pm.collectionVariables.set(`${user}Id`, id);\r",
                           "    pm.collectionVariables.set(`${user}Email`, email);\r",
                           "    pm.collectionVariables.set(`${user}Passwd`, password);\r",
                           "    pm.collectionVariables.set(`${user}Token`, token);\r",
+                          "\r",
+                          "    return { id, token };\r",
                           "};\r",
                           "\r",
                           "(async () => {\r",
-                          "    try {\r",
-                          "        await registerAndLogin(\"testUser1\");\r",
-                          "        await registerAndLogin(\"testUser2\");\r",
-                          "    } catch (err) {\r",
-                          "        console.error(\"User setup failed: \", err);\r",
+                          "    await registerAndLogin(\"testUser1\");\r",
+                          "    await registerAndLogin(\"testUser2\");\r",
+                          "\r",
+                          "    const bio1 = {\r",
+                          "        \"answers\": [\r",
+                          "            3, 8, 5,\r",
+                          "            8, 3, 7,\r",
+                          "            9, 2, 6,\r",
+                          "            4, 8, 2,\r",
+                          "            5, 9, 3,\r",
+                          "            7, 10, 4\r",
+                          "        ]\r",
                           "    }\r",
-                          "})();"
+                          "\r",
+                          "    const bio2 = {\r",
+                          "        \"answers\": [\r",
+                          "            3, 8, 5,\r",
+                          "            8, 3, 7,\r",
+                          "            9, 2, 6,\r",
+                          "            4, 8, 2,\r",
+                          "            5, 9, 3,\r",
+                          "            7, 10, 4\r",
+                          "        ]\r",
+                          "    }\r",
+                          "\r",
+                          "    await fillBio(\"testUser1\", bio1);\r",
+                          "    await fillBio(\"testUser2\", bio2);\r",
+                          "\r",
+                          "    await fillProfile(\"testUser1\");\r",
+                          "    await fillProfile(\"testUser2\");\r",
+                          "    \r",
+                          "    const loadRecommendations = await sendRequest({\r",
+                          "        url: pm.collectionVariables.get(\"baseUrl\") + \"recommendations\",\r",
+                          "        method: \"GET\",\r",
+                          "        header: {\r",
+                          "            \"Authorization\": `Bearer ${pm.collectionVariables.get(\"testUser1Token\")}`,\r",
+                          "            \"Content-Type\": \"application/json\"\r",
+                          "        }\r",
+                          "    });\r",
+                          "    if(loadRecommendations.length < 1) throw new Error(\"No recommendations loaded\");\r",
+                          "})().catch(err => {\r",
+                          "    console.error(\"Setup failed:\", err.message);\r",
+                          "    throw err;\r",
+                          "});"
+                        ],
+                        "type": "text/javascript",
+                        "packages": {},
+                        "requests": {}
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"This test is only needed for running scripts in runner\", function () {\r",
+                          "    pm.expect(pm.response.code).to.eql(404);\r",
+                          "});"
                         ],
                         "type": "text/javascript",
                         "packages": {},
@@ -1169,9 +1278,6 @@
                     }
                   ],
                   "request": {
-                    "auth": {
-                      "type": "noauth"
-                    },
                     "method": "GET",
                     "header": [],
                     "url": {
@@ -1179,383 +1285,10 @@
                       "host": [
                         "{{baseUrl}}"
                       ]
-                    },
-                    "description": "Returns 401 Unauthorized but works because it runs requests in auth flow folder"
-                  },
-                  "response": []
-                },
-                {
-                  "name": "complete bio1",
-                  "event": [
-                    {
-                      "listen": "prerequest",
-                      "script": {
-                        "exec": [
-                          "pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser1Token\"));",
-                          ""
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    },
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "//validate response status 200",
-                          "pm.test(\"Status code is 200\", function () {",
-                          "    pm.response.to.have.status(200);",
-                          "});",
-                          "//validate response body has correct keys",
-                          "pm.test(\"Response body has correct keys\", function () {",
-                          "    pm.response.to.have.jsonBody({",
-                          "        \"message\": \"string\",",
-                          "        \"archetype\": \"string\"",
-                          "    });",
-                          "});"
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    }
-                  ],
-                  "request": {
-                    "method": "PUT",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\r\n    \"answers\": [\r\n        3, 8, 5,\r\n        8, 3, 7,\r\n        9, 2, 6,\r\n        4, 8, 2,\r\n        5, 9, 3,\r\n        7, 10, 4\r\n    ]\r\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}me/bio",
-                      "host": [
-                        "{{baseUrl}}me"
-                      ],
-                      "path": [
-                        "bio"
-                      ]
                     }
                   },
                   "response": []
                 },
-                {
-                  "name": "complete profile1",
-                  "event": [
-                    {
-                      "listen": "prerequest",
-                      "script": {
-                        "exec": [
-                          "pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser1Token\"));",
-                          "",
-                          "//generate required field values",
-                          "function randomBirthDate() {",
-                          "    const start = new Date(1970, 0, 1);",
-                          "    const end = new Date(2005, 0, 1);",
-                          "",
-                          "    const date = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));",
-                          "",
-                          "    return date.toISOString().split(\"T\")[0];",
-                          "}",
-                          "",
-                          "const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");",
-                          "const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");",
-                          "const city = pm.variables.replaceIn(\"{{$randomCity}}\");",
-                          "const birthDate = pm.variables.replaceIn(\"{{$randomDatePast}}\");",
-                          "",
-                          "pm.collectionVariables.set(\"firstName\", firstName);",
-                          "pm.collectionVariables.set(\"lastName\", lastName);",
-                          "pm.collectionVariables.set(\"displayName\", firstName + \" \" + lastName);",
-                          "pm.collectionVariables.set(\"location\", city);",
-                          "pm.collectionVariables.set(\"birthDate\", randomBirthDate());",
-                          "",
-                          "pm.collectionVariables.set(",
-                          "  \"aboutMe\",",
-                          "  \"Professional snack tester, amateur board game strategist, and someone who believes every problem can be discussed over a cup of coffee.\"",
-                          ");",
-                          ""
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    },
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "//validate response 200",
-                          "pm.test(\"Status code is 200\", function () {",
-                          "    pm.response.to.have.status(200);",
-                          "});",
-                          "//validate response body (ignore archetype and profilePictureUrl)",
-                          "pm.test(\"Response body is as expected\", function () {",
-                          "    pm.expect(pm.response.json().aboutMe).to.eql(pm.collectionVariables.get(\"aboutMe\"));",
-                          "    pm.expect(pm.response.json().birthDate).to.eql(pm.collectionVariables.get(\"birthDate\"));",
-                          "    pm.expect(pm.response.json().displayName).to.eql(pm.collectionVariables.get(\"displayName\"));",
-                          "    pm.expect(pm.response.json().firstName).to.eql(pm.collectionVariables.get(\"firstName\"));",
-                          "    pm.expect(pm.response.json().lastName).to.eql(pm.collectionVariables.get(\"lastName\"));",
-                          "    pm.expect(pm.response.json().location).to.eql(pm.collectionVariables.get(\"location\"));",
-                          "});    "
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    }
-                  ],
-                  "request": {
-                    "method": "PATCH",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n    \"aboutMe\": \"{{aboutMe}}\",\n    \"birthDate\": \"{{birthDate}}\",\n    \"displayName\": \"{{displayName}}\",\n    \"firstName\": \"{{firstName}}\",\n    \"lastName\": \"{{lastName}}\",\n    \"location\": \"{{location}}\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}me/profile",
-                      "host": [
-                        "{{baseUrl}}me"
-                      ],
-                      "path": [
-                        "profile"
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "complete bio2",
-                  "event": [
-                    {
-                      "listen": "prerequest",
-                      "script": {
-                        "exec": [
-                          "pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser2Token\"));",
-                          ""
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    },
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "//validate response status 200",
-                          "pm.test(\"Status code is 200\", function () {",
-                          "    pm.response.to.have.status(200);",
-                          "});",
-                          "//validate response body has correct keys",
-                          "pm.test(\"Response body has correct keys\", function () {",
-                          "    pm.response.to.have.jsonBody({",
-                          "        \"message\": \"string\",",
-                          "        \"archetype\": \"string\"",
-                          "    });",
-                          "});"
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    }
-                  ],
-                  "request": {
-                    "method": "PUT",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\r\n    \"answers\": [\r\n        3, 8, 5,\r\n        8, 3, 7,\r\n        9, 2, 6,\r\n        4, 8, 2,\r\n        5, 9, 3,\r\n        7, 10, 4\r\n    ]\r\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}me/bio",
-                      "host": [
-                        "{{baseUrl}}me"
-                      ],
-                      "path": [
-                        "bio"
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "complete profile2",
-                  "event": [
-                    {
-                      "listen": "prerequest",
-                      "script": {
-                        "exec": [
-                          "pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser2Token\"));",
-                          "",
-                          "//generate required field values",
-                          "function randomBirthDate() {",
-                          "    const start = new Date(1970, 0, 1);",
-                          "    const end = new Date(2005, 0, 1);",
-                          "",
-                          "    const date = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));",
-                          "",
-                          "    return date.toISOString().split(\"T\")[0];",
-                          "}",
-                          "",
-                          "const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");",
-                          "const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");",
-                          "const city = pm.variables.replaceIn(\"{{$randomCity}}\");",
-                          "const birthDate = pm.variables.replaceIn(\"{{$randomDatePast}}\");",
-                          "",
-                          "pm.collectionVariables.set(\"firstName\", firstName);",
-                          "pm.collectionVariables.set(\"lastName\", lastName);",
-                          "pm.collectionVariables.set(\"displayName\", firstName + \" \" + lastName);",
-                          "pm.collectionVariables.set(\"location\", city);",
-                          "pm.collectionVariables.set(\"birthDate\", randomBirthDate());",
-                          "",
-                          "pm.collectionVariables.set(",
-                          "  \"aboutMe\",",
-                          "  \"Professional snack tester, amateur board game strategist, and someone who believes every problem can be discussed over a cup of coffee.\"",
-                          ");",
-                          ""
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    },
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "//validate response 200",
-                          "pm.test(\"Status code is 200\", function () {",
-                          "    pm.response.to.have.status(200);",
-                          "});",
-                          "//validate response body (ignore archetype and profilePictureUrl)",
-                          "pm.test(\"Response body is as expected\", function () {",
-                          "    pm.expect(pm.response.json().aboutMe).to.eql(pm.collectionVariables.get(\"aboutMe\"));",
-                          "    pm.expect(pm.response.json().birthDate).to.eql(pm.collectionVariables.get(\"birthDate\"));",
-                          "    pm.expect(pm.response.json().displayName).to.eql(pm.collectionVariables.get(\"displayName\"));",
-                          "    pm.expect(pm.response.json().firstName).to.eql(pm.collectionVariables.get(\"firstName\"));",
-                          "    pm.expect(pm.response.json().lastName).to.eql(pm.collectionVariables.get(\"lastName\"));",
-                          "    pm.expect(pm.response.json().location).to.eql(pm.collectionVariables.get(\"location\"));",
-                          "});    ",
-                          "",
-                          "const sendRequest = (req) => { ",
-                          "    return new Promise((resolve, reject) => {",
-                          "        pm.sendRequest(req, (err, res) => {",
-                          "            if(err) {",
-                          "                console.log(err);",
-                          "                return reject(err);",
-                          "            }",
-                          "",
-                          "            resolve(res);",
-                          "        });",
-                          "    });",
-                          "};",
-                          "",
-                          "(async () => {",
-                          "    const answers = [",
-                          "        3, 4, 5,",
-                          "        2, 3, 7,",
-                          "        5, 2, 6,",
-                          "        4, 1, 2,",
-                          "        5, 9, 3,",
-                          "        7, 1, 4",
-                          "    ]",
-                          "    const bioRes = await sendRequest({",
-                          "        url: pm.collectionVariables.get(\"baseUrl\") + \"me/bio\",",
-                          "        method: \"PUT\",",
-                          "        header: {",
-                          "            \"Authorization\": `Bearer ${pm.collectionVariables.get(\"testUser2Token\")}`,",
-                          "            \"Content-Type\": \"application/json\"",
-                          "        },",
-                          "        body: {",
-                          "            mode: \"raw\",",
-                          "            raw: JSON.stringify({ answers })",
-                          "        }",
-                          "    });",
-                          "",
-                          "    const json = bioRes.json();",
-                          "    pm.test(\"Status code is 200\", () => pm.expect(bioRes.code).to.equal(200));",
-                          "    pm.test(\"Response body has correct keys\", function () {",
-                          "        pm.expect(json).to.have.property(\"message\").that.is.a(\"string\");",
-                          "        pm.expect(json).to.have.property(\"archetype\").that.is.a(\"string\");",
-                          "    });",
-                          "})();"
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    }
-                  ],
-                  "request": {
-                    "method": "PATCH",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n    \"aboutMe\": \"{{aboutMe}}\",\n    \"birthDate\": \"{{birthDate}}\",\n    \"displayName\": \"{{displayName}}\",\n    \"firstName\": \"{{firstName}}\",\n    \"lastName\": \"{{lastName}}\",\n    \"location\": \"{{location}}\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}me/profile",
-                      "host": [
-                        "{{baseUrl}}me"
-                      ],
-                      "path": [
-                        "profile"
-                      ]
-                    }
-                  },
-                  "response": []
-                }
-              ],
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "packages": {},
-                    "requests": {},
-                    "exec": [
-                      ""
-                    ]
-                  }
-                },
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "packages": {},
-                    "requests": {},
-                    "exec": [
-                      ""
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "name": "Request flow",
-              "item": [
                 {
                   "name": "request",
                   "event": [
@@ -1954,6 +1687,64 @@
                     }
                   },
                   "response": []
+                },
+                {
+                  "name": "delete not accepted",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Status code is 400\", () => {\r",
+                          "    pm.response.to.have.status(400);\r",
+                          "});\r",
+                          "\r",
+                          "pm.test(\"Response is JSON\", () => {\r",
+                          "    pm.response.to.be.json;\r",
+                          "});\r",
+                          "\r",
+                          "const data = pm.response.json();\r",
+                          "const connectionId = pm.collectionVariables.get(\"testConnectionId\");\r",
+                          "\r",
+                          "pm.test(\"Response body matches expected\", () => {\r",
+                          "    pm.expect(data).to.have.property(\"instance\").that.is.a(\"string\");\r",
+                          "    pm.expect(data).to.have.property(\"status\").that.is.a(\"number\");\r",
+                          "    pm.expect(data).to.have.property(\"title\").that.is.a(\"string\");\r",
+                          "    pm.expect(data).to.have.property(\"detail\").that.is.a(\"string\");\r",
+                          "\r",
+                          "    pm.expect(data.instance).to.equal(`/connections/${connectionId}`);\r",
+                          "    pm.expect(data.status).to.equal(400);\r",
+                          "    pm.expect(data.title).to.not.be.empty;\r",
+                          "    pm.expect(data.detail).to.not.be.empty;\r",
+                          "});"
+                        ],
+                        "type": "text/javascript",
+                        "packages": {},
+                        "requests": {}
+                      }
+                    },
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "packages": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}connections/{{testConnectionId}}",
+                      "host": [
+                        "{{baseUrl}}connections"
+                      ],
+                      "path": [
+                        "{{testConnectionId}}"
+                      ]
+                    }
+                  },
+                  "response": []
                 }
               ],
               "event": [
@@ -1982,7 +1773,1057 @@
               ]
             },
             {
-              "name": "Invalid tests",
+              "name": "profiles not complete",
+              "item": [
+                {
+                  "name": "receiver",
+                  "item": [
+                    {
+                      "name": "receiver profile not complete",
+                      "event": [
+                        {
+                          "listen": "test",
+                          "script": {
+                            "exec": [
+                              "pm.test(\"Status code is 403\", () => {",
+                              "    pm.response.to.have.status(403);",
+                              "});",
+                              "",
+                              "pm.test(\"Response is JSON\", () => {",
+                              "    pm.response.to.be.json;",
+                              "});",
+                              "",
+                              "const data = pm.response.json();",
+                              "",
+                              "pm.test(\"Response body matches expected structure\", () => {",
+                              "    pm.expect(data).to.be.an(\"object\");",
+                              "",
+                              "    pm.expect(data).to.have.property(\"instance\").that.is.a(\"string\");",
+                              "    pm.expect(data).to.have.property(\"status\").that.is.a(\"number\");",
+                              "    pm.expect(data).to.have.property(\"title\").that.is.a(\"string\");",
+                              "    pm.expect(data).to.have.property(\"detail\").that.is.a(\"string\");",
+                              "",
+                              "    pm.expect(data.instance).to.eql(\"/connections\");",
+                              "    pm.expect(data.status).to.eql(403);",
+                              "    pm.expect(data.title).to.not.be.empty;",
+                              "    pm.expect(data.detail).to.not.be.empty;",
+                              "});",
+                              ""
+                            ],
+                            "type": "text/javascript",
+                            "packages": {},
+                            "requests": {}
+                          }
+                        },
+                        {
+                          "listen": "prerequest",
+                          "script": {
+                            "exec": [
+                              "(async () => {\r",
+                              "    pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser1Token\"));\r",
+                              "})();"
+                            ],
+                            "type": "text/javascript",
+                            "packages": {},
+                            "requests": {}
+                          }
+                        }
+                      ],
+                      "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\r\n    \"targetUserId\": {{testUser2Id}}\r\n}",
+                          "options": {
+                            "raw": {
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}connections",
+                          "host": [
+                            "{{baseUrl}}connections"
+                          ]
+                        }
+                      },
+                      "response": []
+                    }
+                  ],
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "packages": {},
+                        "requests": {},
+                        "exec": [
+                          "const sendRequest = (req) => { \r",
+                          "    return new Promise((resolve, reject) => {\r",
+                          "        pm.sendRequest(req, (err, res) => {\r",
+                          "            if(err) {\r",
+                          "                console.log(err);\r",
+                          "                return reject(err);\r",
+                          "            }\r",
+                          "\r",
+                          "            resolve(res);\r",
+                          "        });\r",
+                          "    });\r",
+                          "};\r",
+                          "\r",
+                          "const buildProfileData = () => {\r",
+                          "    const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");\r",
+                          "    const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");\r",
+                          "    const city = pm.variables.replaceIn(\"{{$randomCity}}\");\r",
+                          "\r",
+                          "    const start = new Date(1970, 0, 1);\r",
+                          "    const end = new Date(2005, 0, 1);\r",
+                          "    const birthDate = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()))\r",
+                          "        .toISOString().split(\"T\")[0];\r",
+                          "\r",
+                          "    // Save\r",
+                          "    pm.collectionVariables.set(\"firstName\", firstName);\r",
+                          "    pm.collectionVariables.set(\"lastName\", lastName);\r",
+                          "    pm.collectionVariables.set(\"displayName\", firstName + \" \" + lastName);\r",
+                          "    pm.collectionVariables.set(\"location\", city);\r",
+                          "    pm.collectionVariables.set(\"birthDate\", birthDate);\r",
+                          "\r",
+                          "    return {\r",
+                          "        firstName,\r",
+                          "        lastName,\r",
+                          "        displayName: `${firstName} ${lastName}`,\r",
+                          "        location: city,\r",
+                          "        birthDate,\r",
+                          "        aboutMe: \"Professional snack tester, amateur board game strategist, and someone who believes every problem can be discussed over a cup of coffee.\"\r",
+                          "    };\r",
+                          "};\r",
+                          "\r",
+                          "const fillBio = async (user, answers) => {\r",
+                          "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");\r",
+                          "    const token = pm.collectionVariables.get(`${user}Token`);\r",
+                          "    const authHeader = { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` };\r",
+                          "\r",
+                          "    const bio = await sendRequest({\r",
+                          "        url: baseUrl + \"me/bio\",\r",
+                          "        method: \"PUT\",\r",
+                          "        header: authHeader,\r",
+                          "        body: { mode: \"raw\", raw: JSON.stringify(answers) }\r",
+                          "    });\r",
+                          "    if (bio.code !== 200) throw new Error(`Bio fill ${user} failed: ${bio.code}`);\r",
+                          "};\r",
+                          "\r",
+                          "const fillProfile = async (user) => {\r",
+                          "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");\r",
+                          "    const token = pm.collectionVariables.get(`${user}Token`);\r",
+                          "    const authHeader = { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` };\r",
+                          "\r",
+                          "    const profileData = buildProfileData();\r",
+                          "    const profile = await sendRequest({\r",
+                          "        url: baseUrl + \"me/profile\",\r",
+                          "        method: \"PATCH\",\r",
+                          "        header: authHeader,\r",
+                          "        body: { mode: \"raw\", raw: JSON.stringify(profileData) }\r",
+                          "    });\r",
+                          "    if (profile.code !== 200) throw new Error(`Profile fill ${user} failed: ${profile.code}`);\r",
+                          "};\r",
+                          "\r",
+                          "\r",
+                          "\r",
+                          "\r",
+                          "(async () => {\r",
+                          "    const bio1 = {\r",
+                          "        \"answers\": [\r",
+                          "            3, 8, 5,\r",
+                          "            8, 3, 7,\r",
+                          "            9, 2, 6,\r",
+                          "            4, 8, 2,\r",
+                          "            5, 9, 3,\r",
+                          "            7, 10, 4\r",
+                          "        ]\r",
+                          "    }\r",
+                          "\r",
+                          "    await fillBio(\"testUser1\", bio1);\r",
+                          "    await fillProfile(\"testUser1\");\r",
+                          "    \r",
+                          "    const loadRecommendations = await sendRequest({\r",
+                          "        url: pm.collectionVariables.get(\"baseUrl\") + \"recommendations\",\r",
+                          "        method: \"GET\",\r",
+                          "        header: {\r",
+                          "            \"Authorization\": `Bearer ${pm.collectionVariables.get(\"testUser1Token\")}`,\r",
+                          "            \"Content-Type\": \"application/json\"\r",
+                          "        }\r",
+                          "    });\r",
+                          "    if(loadRecommendations.length < 1) throw new Error(\"No recommendations loaded\");\r",
+                          "})();"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "packages": {},
+                        "requests": {},
+                        "exec": [
+                          ""
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "sender",
+                  "item": [
+                    {
+                      "name": "sender profile not complete",
+                      "event": [
+                        {
+                          "listen": "test",
+                          "script": {
+                            "exec": [
+                              "pm.test(\"Status code is 403\", () => {",
+                              "    pm.response.to.have.status(403);",
+                              "});",
+                              "",
+                              "pm.test(\"Response is JSON\", () => {",
+                              "    pm.response.to.be.json;",
+                              "});",
+                              "",
+                              "const data = pm.response.json();",
+                              "",
+                              "pm.test(\"Response body matches expected structure\", () => {",
+                              "    pm.expect(data).to.be.an(\"object\");",
+                              "",
+                              "    pm.expect(data).to.have.property(\"instance\").that.is.a(\"string\");",
+                              "    pm.expect(data).to.have.property(\"status\").that.is.a(\"number\");",
+                              "    pm.expect(data).to.have.property(\"title\").that.is.a(\"string\");",
+                              "    pm.expect(data).to.have.property(\"detail\").that.is.a(\"string\");",
+                              "",
+                              "    pm.expect(data.instance).to.eql(\"/connections\");",
+                              "    pm.expect(data.status).to.eql(403);",
+                              "    pm.expect(data.title).to.not.be.empty;",
+                              "    pm.expect(data.detail).to.not.be.empty;",
+                              "});",
+                              ""
+                            ],
+                            "type": "text/javascript",
+                            "packages": {},
+                            "requests": {}
+                          }
+                        },
+                        {
+                          "listen": "prerequest",
+                          "script": {
+                            "exec": [
+                              "(async () => {\r",
+                              "    pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser1Token\"));\r",
+                              "})();"
+                            ],
+                            "type": "text/javascript",
+                            "packages": {},
+                            "requests": {}
+                          }
+                        }
+                      ],
+                      "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\r\n    \"targetUserId\": {{testUser2Id}}\r\n}",
+                          "options": {
+                            "raw": {
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}connections",
+                          "host": [
+                            "{{baseUrl}}connections"
+                          ]
+                        }
+                      },
+                      "response": []
+                    }
+                  ],
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "packages": {},
+                        "requests": {},
+                        "exec": [
+                          "const sendRequest = (req) => { \r",
+                          "    return new Promise((resolve, reject) => {\r",
+                          "        pm.sendRequest(req, (err, res) => {\r",
+                          "            if(err) {\r",
+                          "                console.log(err);\r",
+                          "                return reject(err);\r",
+                          "            }\r",
+                          "\r",
+                          "            resolve(res);\r",
+                          "        });\r",
+                          "    });\r",
+                          "};\r",
+                          "\r",
+                          "const buildProfileData = () => {\r",
+                          "    const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");\r",
+                          "    const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");\r",
+                          "    const city = pm.variables.replaceIn(\"{{$randomCity}}\");\r",
+                          "\r",
+                          "    const start = new Date(1970, 0, 1);\r",
+                          "    const end = new Date(2005, 0, 1);\r",
+                          "    const birthDate = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()))\r",
+                          "        .toISOString().split(\"T\")[0];\r",
+                          "\r",
+                          "    // Save\r",
+                          "    pm.collectionVariables.set(\"firstName\", firstName);\r",
+                          "    pm.collectionVariables.set(\"lastName\", lastName);\r",
+                          "    pm.collectionVariables.set(\"displayName\", firstName + \" \" + lastName);\r",
+                          "    pm.collectionVariables.set(\"location\", city);\r",
+                          "    pm.collectionVariables.set(\"birthDate\", birthDate);\r",
+                          "\r",
+                          "    return {\r",
+                          "        firstName,\r",
+                          "        lastName,\r",
+                          "        displayName: `${firstName} ${lastName}`,\r",
+                          "        location: city,\r",
+                          "        birthDate,\r",
+                          "        aboutMe: \"Professional snack tester, amateur board game strategist, and someone who believes every problem can be discussed over a cup of coffee.\"\r",
+                          "    };\r",
+                          "};\r",
+                          "\r",
+                          "const fillBio = async (user, answers) => {\r",
+                          "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");\r",
+                          "    const token = pm.collectionVariables.get(`${user}Token`);\r",
+                          "    const authHeader = { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` };\r",
+                          "\r",
+                          "    const bio = await sendRequest({\r",
+                          "        url: baseUrl + \"me/bio\",\r",
+                          "        method: \"PUT\",\r",
+                          "        header: authHeader,\r",
+                          "        body: { mode: \"raw\", raw: JSON.stringify(answers) }\r",
+                          "    });\r",
+                          "    if (bio.code !== 200) throw new Error(`Bio fill ${user} failed: ${bio.code}`);\r",
+                          "};\r",
+                          "\r",
+                          "const fillProfile = async (user) => {\r",
+                          "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");\r",
+                          "    const token = pm.collectionVariables.get(`${user}Token`);\r",
+                          "    const authHeader = { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` };\r",
+                          "\r",
+                          "    const profileData = buildProfileData();\r",
+                          "    const profile = await sendRequest({\r",
+                          "        url: baseUrl + \"me/profile\",\r",
+                          "        method: \"PATCH\",\r",
+                          "        header: authHeader,\r",
+                          "        body: { mode: \"raw\", raw: JSON.stringify(profileData) }\r",
+                          "    });\r",
+                          "    if (profile.code !== 200) throw new Error(`Profile fill ${user} failed: ${profile.code}`);\r",
+                          "};\r",
+                          "\r",
+                          "(async () => {\r",
+                          "    const bio2 = {\r",
+                          "        \"answers\": [\r",
+                          "            3, 8, 5,\r",
+                          "            8, 3, 7,\r",
+                          "            9, 2, 6,\r",
+                          "            4, 8, 2,\r",
+                          "            5, 9, 3,\r",
+                          "            7, 10, 4\r",
+                          "        ]\r",
+                          "    }\r",
+                          "\r",
+                          "    await fillBio(\"testUser2\", bio2);\r",
+                          "    await fillProfile(\"testUser2\");\r",
+                          "    \r",
+                          "    const loadRecommendations = await sendRequest({\r",
+                          "        url: pm.collectionVariables.get(\"baseUrl\") + \"recommendations\",\r",
+                          "        method: \"GET\",\r",
+                          "        header: {\r",
+                          "            \"Authorization\": `Bearer ${pm.collectionVariables.get(\"testUser2Token\")}`,\r",
+                          "            \"Content-Type\": \"application/json\"\r",
+                          "        }\r",
+                          "    });\r",
+                          "    if(loadRecommendations.length < 1) throw new Error(\"No recommendations loaded\");\r",
+                          "})();\r",
+                          ""
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "packages": {},
+                        "requests": {},
+                        "exec": [
+                          ""
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {},
+                    "exec": [
+                      "const sendRequest = (req) => { \r",
+                      "    return new Promise((resolve, reject) => {\r",
+                      "        pm.sendRequest(req, (err, res) => {\r",
+                      "            if(err) {\r",
+                      "                console.log(err);\r",
+                      "                return reject(err);\r",
+                      "            }\r",
+                      "\r",
+                      "            resolve(res);\r",
+                      "        });\r",
+                      "    });\r",
+                      "};\r",
+                      "\r",
+                      "const registerAndLogin = async (user) => {\r",
+                      "    // Register user\r",
+                      "    const email = Math.random().toString(36).substring(7) + \"@example.com\";\r",
+                      "    const password = Math.random().toString(36).slice(2, 10);\r",
+                      "\r",
+                      "    const register = await sendRequest({\r",
+                      "        url: pm.collectionVariables.get(\"baseUrl\") + \"register\",\r",
+                      "        method: \"POST\",\r",
+                      "        header: { \"Content-Type\": \"application/json\" },\r",
+                      "        body: {\r",
+                      "            mode: \"raw\",\r",
+                      "            raw: JSON.stringify({ email, password })\r",
+                      "        }\r",
+                      "    });\r",
+                      "    if (register.code !== 201) throw new Error(`Register ${user} failed: ${register.code}`);\r",
+                      "\r",
+                      "    // Login user\r",
+                      "    const login = await sendRequest({\r",
+                      "        url: pm.collectionVariables.get(\"baseUrl\") + \"login\",\r",
+                      "        method: \"POST\",\r",
+                      "        header: { \"Content-Type\": \"application/json\" },\r",
+                      "        body: {\r",
+                      "            mode: \"raw\",\r",
+                      "            raw: JSON.stringify({ email, password })\r",
+                      "        }\r",
+                      "    });\r",
+                      "    if (login.code !== 200) throw new Error(`Login ${user} failed: ${login.code}`);\r",
+                      "\r",
+                      "    const { id } = register.json();\r",
+                      "    const { token } = login.json();\r",
+                      "    \r",
+                      "    pm.collectionVariables.set(`${user}Id`, id);\r",
+                      "    pm.collectionVariables.set(`${user}Email`, email);\r",
+                      "    pm.collectionVariables.set(`${user}Passwd`, password);\r",
+                      "    pm.collectionVariables.set(`${user}Token`, token);\r",
+                      "\r",
+                      "    return { id, token };\r",
+                      "};\r",
+                      "\r",
+                      "(async () => {\r",
+                      "    await registerAndLogin(\"testUser1\");\r",
+                      "    await registerAndLogin(\"testUser2\");\r",
+                      "})().catch(err => {\r",
+                      "    console.error(\"Setup failed:\", err.message);\r",
+                      "    throw err;\r",
+                      "});"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {},
+                    "exec": [
+                      ""
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "profile not recommended",
+              "item": [
+                {
+                  "name": "profile not recommended",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Status code is 403\", () => {",
+                          "    pm.response.to.have.status(403);",
+                          "});",
+                          "",
+                          "pm.test(\"Response is JSON\", () => {",
+                          "    pm.response.to.be.json;",
+                          "});",
+                          "",
+                          "const data = pm.response.json();",
+                          "",
+                          "pm.test(\"Response body matches expected structure\", () => {",
+                          "    pm.expect(data).to.be.an(\"object\");",
+                          "",
+                          "    pm.expect(data).to.have.property(\"instance\").that.is.a(\"string\");",
+                          "    pm.expect(data).to.have.property(\"status\").that.is.a(\"number\");",
+                          "    pm.expect(data).to.have.property(\"title\").that.is.a(\"string\");",
+                          "    pm.expect(data).to.have.property(\"detail\").that.is.a(\"string\");",
+                          "",
+                          "    pm.expect(data.instance).to.eql(\"/connections\");",
+                          "    pm.expect(data.status).to.eql(403);",
+                          "    pm.expect(data.title).to.not.be.empty;",
+                          "    pm.expect(data.detail).to.not.be.empty;",
+                          "});",
+                          ""
+                        ],
+                        "type": "text/javascript",
+                        "packages": {},
+                        "requests": {}
+                      }
+                    },
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser1Token\"));"
+                        ],
+                        "type": "text/javascript",
+                        "packages": {},
+                        "requests": {}
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n    \"targetUserId\": {{testUser2Id}}\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}connections",
+                      "host": [
+                        "{{baseUrl}}connections"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ],
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {},
+                    "exec": [
+                      "const sendRequest = (req) => { \r",
+                      "    return new Promise((resolve, reject) => {\r",
+                      "        pm.sendRequest(req, (err, res) => {\r",
+                      "            if(err) {\r",
+                      "                console.log(err);\r",
+                      "                return reject(err);\r",
+                      "            }\r",
+                      "\r",
+                      "            resolve(res);\r",
+                      "        });\r",
+                      "    });\r",
+                      "};\r",
+                      "\r",
+                      "const buildProfileData = () => {\r",
+                      "    const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");\r",
+                      "    const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");\r",
+                      "    const city = pm.variables.replaceIn(\"{{$randomCity}}\");\r",
+                      "\r",
+                      "    const start = new Date(1970, 0, 1);\r",
+                      "    const end = new Date(2005, 0, 1);\r",
+                      "    const birthDate = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()))\r",
+                      "        .toISOString().split(\"T\")[0];\r",
+                      "\r",
+                      "    // Save\r",
+                      "    pm.collectionVariables.set(\"firstName\", firstName);\r",
+                      "    pm.collectionVariables.set(\"lastName\", lastName);\r",
+                      "    pm.collectionVariables.set(\"displayName\", firstName + \" \" + lastName);\r",
+                      "    pm.collectionVariables.set(\"location\", city);\r",
+                      "    pm.collectionVariables.set(\"birthDate\", birthDate);\r",
+                      "\r",
+                      "    return {\r",
+                      "        firstName,\r",
+                      "        lastName,\r",
+                      "        displayName: `${firstName} ${lastName}`,\r",
+                      "        location: city,\r",
+                      "        birthDate,\r",
+                      "        aboutMe: \"Professional snack tester, amateur board game strategist, and someone who believes every problem can be discussed over a cup of coffee.\"\r",
+                      "    };\r",
+                      "};\r",
+                      "\r",
+                      "const fillBio = async (user, answers) => {\r",
+                      "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");\r",
+                      "    const token = pm.collectionVariables.get(`${user}Token`);\r",
+                      "    const authHeader = { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` };\r",
+                      "\r",
+                      "    const bio = await sendRequest({\r",
+                      "        url: baseUrl + \"me/bio\",\r",
+                      "        method: \"PUT\",\r",
+                      "        header: authHeader,\r",
+                      "        body: { mode: \"raw\", raw: JSON.stringify(answers) }\r",
+                      "    });\r",
+                      "    if (bio.code !== 200) throw new Error(`Bio fill ${user} failed: ${bio.code}`);\r",
+                      "};\r",
+                      "\r",
+                      "const fillProfile = async (user) => {\r",
+                      "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");\r",
+                      "    const token = pm.collectionVariables.get(`${user}Token`);\r",
+                      "    const authHeader = { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` };\r",
+                      "\r",
+                      "    const profileData = buildProfileData();\r",
+                      "    const profile = await sendRequest({\r",
+                      "        url: baseUrl + \"me/profile\",\r",
+                      "        method: \"PATCH\",\r",
+                      "        header: authHeader,\r",
+                      "        body: { mode: \"raw\", raw: JSON.stringify(profileData) }\r",
+                      "    });\r",
+                      "    if (profile.code !== 200) throw new Error(`Profile fill ${user} failed: ${profile.code}`);\r",
+                      "};\r",
+                      "\r",
+                      "const registerAndLogin = async (user) => {\r",
+                      "    // Register user\r",
+                      "    const email = Math.random().toString(36).substring(7) + \"@example.com\";\r",
+                      "    const password = Math.random().toString(36).slice(2, 10);\r",
+                      "\r",
+                      "    const register = await sendRequest({\r",
+                      "        url: pm.collectionVariables.get(\"baseUrl\") + \"register\",\r",
+                      "        method: \"POST\",\r",
+                      "        header: { \"Content-Type\": \"application/json\" },\r",
+                      "        body: {\r",
+                      "            mode: \"raw\",\r",
+                      "            raw: JSON.stringify({ email, password })\r",
+                      "        }\r",
+                      "    });\r",
+                      "    if (register.code !== 201) throw new Error(`Register ${user} failed: ${register.code}`);\r",
+                      "\r",
+                      "    // Login user\r",
+                      "    const login = await sendRequest({\r",
+                      "        url: pm.collectionVariables.get(\"baseUrl\") + \"login\",\r",
+                      "        method: \"POST\",\r",
+                      "        header: { \"Content-Type\": \"application/json\" },\r",
+                      "        body: {\r",
+                      "            mode: \"raw\",\r",
+                      "            raw: JSON.stringify({ email, password })\r",
+                      "        }\r",
+                      "    });\r",
+                      "    if (login.code !== 200) throw new Error(`Login ${user} failed: ${login.code}`);\r",
+                      "\r",
+                      "    const { id } = register.json();\r",
+                      "    const { token } = login.json();\r",
+                      "    \r",
+                      "    pm.collectionVariables.set(`${user}Id`, id);\r",
+                      "    pm.collectionVariables.set(`${user}Email`, email);\r",
+                      "    pm.collectionVariables.set(`${user}Passwd`, password);\r",
+                      "    pm.collectionVariables.set(`${user}Token`, token);\r",
+                      "\r",
+                      "    return { id, token };\r",
+                      "};\r",
+                      "\r",
+                      "(async () => {\r",
+                      "    await registerAndLogin(\"testUser1\");\r",
+                      "    await registerAndLogin(\"testUser2\");\r",
+                      "\r",
+                      "    const bio1 = {\r",
+                      "        \"answers\": [\r",
+                      "            9, 9, 9,\r",
+                      "            9, 9, 9,\r",
+                      "            9, 9, 9,\r",
+                      "            9, 9, 9,\r",
+                      "            9, 9, 9,\r",
+                      "            9, 9, 9\r",
+                      "        ]\r",
+                      "    }\r",
+                      "\r",
+                      "    const bio2 = {\r",
+                      "        \"answers\": [\r",
+                      "            1, 1, 1,\r",
+                      "            1, 1, 1,\r",
+                      "            1, 1, 1,\r",
+                      "            1, 1, 1,\r",
+                      "            1, 1, 1,\r",
+                      "            1, 1, 1\r",
+                      "        ]\r",
+                      "    }\r",
+                      "\r",
+                      "    await fillBio(\"testUser1\", bio1);\r",
+                      "    await fillBio(\"testUser2\", bio2);\r",
+                      "\r",
+                      "    await fillProfile(\"testUser1\");\r",
+                      "    await fillProfile(\"testUser2\");\r",
+                      "})().catch(err => {\r",
+                      "    console.error(\"Setup failed:\", err.message);\r",
+                      "    throw err;\r",
+                      "});"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {},
+                    "exec": [
+                      ""
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "delete not part of connection",
+              "item": [
+                {
+                  "name": "delete not part of connection",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "const sendRequest = (req) => { ",
+                          "    return new Promise((resolve, reject) => {",
+                          "        pm.sendRequest(req, (err, res) => {",
+                          "            if(err) {",
+                          "                console.log(err);",
+                          "                return reject(err);",
+                          "            }",
+                          "",
+                          "            resolve(res);",
+                          "        });",
+                          "    });",
+                          "};",
+                          "",
+                          "// Creates random user",
+                          "(async () => {",
+                          "    try {",
+                          "        // Register new random user",
+                          "        const email = Math.random().toString(36).substring(7) + \"@example.com\";",
+                          "        const password = Math.random().toString(36).slice(2, 10);",
+                          "",
+                          "        const registerRes = await sendRequest({",
+                          "            url: pm.collectionVariables.get(\"baseUrl\") + \"register\",",
+                          "            method: \"POST\",",
+                          "            header: { \"Content-Type\": \"application/json\" },",
+                          "            body: {",
+                          "                mode: \"raw\",",
+                          "                raw: JSON.stringify({ email, password })",
+                          "            }",
+                          "        });",
+                          "        pm.test(\"Register status 201\", () => pm.expect(registerRes.code).to.equal(201));",
+                          "",
+                          "        // Login as the new user",
+                          "        const loginRes = await sendRequest({",
+                          "            url: pm.collectionVariables.get(\"baseUrl\") + \"login\",",
+                          "            method: \"POST\",",
+                          "            header: { \"Content-Type\": \"application/json\" },",
+                          "            body: {",
+                          "                mode: \"raw\",",
+                          "                raw: JSON.stringify({ email, password })",
+                          "            }",
+                          "        });",
+                          "",
+                          "        pm.test(\"Login status 200\", () => pm.expect(loginRes.code).to.equal(200));",
+                          "        const token = loginRes.json().token;",
+                          "        pm.collectionVariables.set(\"token\", token);",
+                          "                ",
+                          "    } catch (err) {",
+                          "        throw new Error(err);",
+                          "    }",
+                          "})();"
+                        ],
+                        "type": "text/javascript",
+                        "packages": {},
+                        "requests": {}
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test(\"Status code is 403\", () => {\r",
+                          "    pm.response.to.have.status(403);\r",
+                          "});\r",
+                          "\r",
+                          "pm.test(\"Response is JSON\", () => {\r",
+                          "    pm.response.to.be.json;\r",
+                          "});\r",
+                          "\r",
+                          "const data = pm.response.json();\r",
+                          "const connectionId = pm.collectionVariables.get(\"testConnectionId\");\r",
+                          "\r",
+                          "pm.test(\"Response body matches expected\", () => {\r",
+                          "    pm.expect(data).to.have.property(\"instance\").that.is.a(\"string\");\r",
+                          "    pm.expect(data).to.have.property(\"status\").that.is.a(\"number\");\r",
+                          "    pm.expect(data).to.have.property(\"title\").that.is.a(\"string\");\r",
+                          "    pm.expect(data).to.have.property(\"detail\").that.is.a(\"string\");\r",
+                          "\r",
+                          "    pm.expect(data.instance).to.equal(`/connections/${connectionId}`);\r",
+                          "    pm.expect(data.status).to.equal(403);\r",
+                          "    pm.expect(data.title).to.not.be.empty;\r",
+                          "    pm.expect(data.detail).to.not.be.empty;\r",
+                          "});"
+                        ],
+                        "type": "text/javascript",
+                        "packages": {},
+                        "requests": {}
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}connections/{{testConnectionId}}",
+                      "host": [
+                        "{{baseUrl}}connections"
+                      ],
+                      "path": [
+                        "{{testConnectionId}}"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ],
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {},
+                    "exec": [
+                      "const sendRequest = (req) => { \r",
+                      "    return new Promise((resolve, reject) => {\r",
+                      "        pm.sendRequest(req, (err, res) => {\r",
+                      "            if(err) {\r",
+                      "                console.log(err);\r",
+                      "                return reject(err);\r",
+                      "            }\r",
+                      "\r",
+                      "            resolve(res);\r",
+                      "        });\r",
+                      "    });\r",
+                      "};\r",
+                      "\r",
+                      "const sendConnection = async (currentUser, targetUser) => {\r",
+                      "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");\r",
+                      "    const token = pm.collectionVariables.get(`${currentUser}Token`);\r",
+                      "    const targetUserId = pm.collectionVariables.get(`${targetUser}Id`);\r",
+                      "\r",
+                      "    const response = await sendRequest({\r",
+                      "        url: baseUrl + \"connections\",\r",
+                      "        method: \"POST\",\r",
+                      "        header: { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` },\r",
+                      "        body: {\r",
+                      "            mode: \"raw\",\r",
+                      "            raw: JSON.stringify({ targetUserId })\r",
+                      "        }\r",
+                      "    });\r",
+                      "    if (response.code !== 201) throw new Error(`Send connection failed: ${response.code}`);\r",
+                      "\r",
+                      "    const { id } = response.json();\r",
+                      "    pm.collectionVariables.set(\"testConnectionId\", id);\r",
+                      "};\r",
+                      "\r",
+                      "const acceptConnection = async (receiver) => {\r",
+                      "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");\r",
+                      "    const token = pm.collectionVariables.get(`${receiver}Token`);\r",
+                      "    const connectionId = pm.collectionVariables.get(\"testConnectionId\");\r",
+                      "    const authHeader = { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` };\r",
+                      "\r",
+                      "    const response = await sendRequest({\r",
+                      "        url: baseUrl + `connections/${connectionId}`,\r",
+                      "        method: \"PATCH\",\r",
+                      "        header: authHeader,\r",
+                      "        body: { mode: \"raw\", raw: JSON.stringify({ status: \"ACCEPTED\" })}\r",
+                      "    });\r",
+                      "    if (response.code !== 200) throw new Error(`Accept connection failed: ${response.code}`);\r",
+                      "};\r",
+                      "\r",
+                      "const buildProfileData = () => {\r",
+                      "    const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");\r",
+                      "    const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");\r",
+                      "    const city = pm.variables.replaceIn(\"{{$randomCity}}\");\r",
+                      "\r",
+                      "    const start = new Date(1970, 0, 1);\r",
+                      "    const end = new Date(2005, 0, 1);\r",
+                      "    const birthDate = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()))\r",
+                      "        .toISOString().split(\"T\")[0];\r",
+                      "\r",
+                      "    // Save\r",
+                      "    pm.collectionVariables.set(\"firstName\", firstName);\r",
+                      "    pm.collectionVariables.set(\"lastName\", lastName);\r",
+                      "    pm.collectionVariables.set(\"displayName\", firstName + \" \" + lastName);\r",
+                      "    pm.collectionVariables.set(\"location\", city);\r",
+                      "    pm.collectionVariables.set(\"birthDate\", birthDate);\r",
+                      "\r",
+                      "    return {\r",
+                      "        firstName,\r",
+                      "        lastName,\r",
+                      "        displayName: `${firstName} ${lastName}`,\r",
+                      "        location: city,\r",
+                      "        birthDate,\r",
+                      "        aboutMe: \"Professional snack tester, amateur board game strategist, and someone who believes every problem can be discussed over a cup of coffee.\"\r",
+                      "    };\r",
+                      "};\r",
+                      "\r",
+                      "const fillBio = async (user, answers) => {\r",
+                      "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");\r",
+                      "    const token = pm.collectionVariables.get(`${user}Token`);\r",
+                      "    const authHeader = { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` };\r",
+                      "\r",
+                      "    const bio = await sendRequest({\r",
+                      "        url: baseUrl + \"me/bio\",\r",
+                      "        method: \"PUT\",\r",
+                      "        header: authHeader,\r",
+                      "        body: { mode: \"raw\", raw: JSON.stringify(answers) }\r",
+                      "    });\r",
+                      "    if (bio.code !== 200) throw new Error(`Bio fill ${user} failed: ${bio.code}`);\r",
+                      "};\r",
+                      "\r",
+                      "const fillProfile = async (user) => {\r",
+                      "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");\r",
+                      "    const token = pm.collectionVariables.get(`${user}Token`);\r",
+                      "    const authHeader = { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` };\r",
+                      "\r",
+                      "    const profileData = buildProfileData();\r",
+                      "    const profile = await sendRequest({\r",
+                      "        url: baseUrl + \"me/profile\",\r",
+                      "        method: \"PATCH\",\r",
+                      "        header: authHeader,\r",
+                      "        body: { mode: \"raw\", raw: JSON.stringify(profileData) }\r",
+                      "    });\r",
+                      "    if (profile.code !== 200) throw new Error(`Profile fill ${user} failed: ${profile.code}`);\r",
+                      "};\r",
+                      "\r",
+                      "const registerAndLogin = async (user) => {\r",
+                      "    // Register user\r",
+                      "    const email = Math.random().toString(36).substring(7) + \"@example.com\";\r",
+                      "    const password = Math.random().toString(36).slice(2, 10);\r",
+                      "\r",
+                      "    const register = await sendRequest({\r",
+                      "        url: pm.collectionVariables.get(\"baseUrl\") + \"register\",\r",
+                      "        method: \"POST\",\r",
+                      "        header: { \"Content-Type\": \"application/json\" },\r",
+                      "        body: {\r",
+                      "            mode: \"raw\",\r",
+                      "            raw: JSON.stringify({ email, password })\r",
+                      "        }\r",
+                      "    });\r",
+                      "    if (register.code !== 201) throw new Error(`Register ${user} failed: ${register.code}`);\r",
+                      "\r",
+                      "    // Login user\r",
+                      "    const login = await sendRequest({\r",
+                      "        url: pm.collectionVariables.get(\"baseUrl\") + \"login\",\r",
+                      "        method: \"POST\",\r",
+                      "        header: { \"Content-Type\": \"application/json\" },\r",
+                      "        body: {\r",
+                      "            mode: \"raw\",\r",
+                      "            raw: JSON.stringify({ email, password })\r",
+                      "        }\r",
+                      "    });\r",
+                      "    if (login.code !== 200) throw new Error(`Login ${user} failed: ${login.code}`);\r",
+                      "\r",
+                      "    const { id } = register.json();\r",
+                      "    const { token } = login.json();\r",
+                      "    \r",
+                      "    pm.collectionVariables.set(`${user}Id`, id);\r",
+                      "    pm.collectionVariables.set(`${user}Email`, email);\r",
+                      "    pm.collectionVariables.set(`${user}Passwd`, password);\r",
+                      "    pm.collectionVariables.set(`${user}Token`, token);\r",
+                      "\r",
+                      "    return { id, token };\r",
+                      "};\r",
+                      "\r",
+                      "(async () => {\r",
+                      "    await registerAndLogin(\"testUser1\");\r",
+                      "    await registerAndLogin(\"testUser2\");\r",
+                      "\r",
+                      "    const bio1 = {\r",
+                      "        \"answers\": [\r",
+                      "            3, 8, 5,\r",
+                      "            8, 3, 7,\r",
+                      "            9, 2, 6,\r",
+                      "            4, 8, 2,\r",
+                      "            5, 9, 3,\r",
+                      "            7, 10, 4\r",
+                      "        ]\r",
+                      "    }\r",
+                      "\r",
+                      "    const bio2 = {\r",
+                      "        \"answers\": [\r",
+                      "            3, 8, 5,\r",
+                      "            8, 3, 7,\r",
+                      "            9, 2, 6,\r",
+                      "            4, 8, 2,\r",
+                      "            5, 9, 3,\r",
+                      "            7, 10, 4\r",
+                      "        ]\r",
+                      "    }\r",
+                      "\r",
+                      "    await fillBio(\"testUser1\", bio1);\r",
+                      "    await fillBio(\"testUser2\", bio2);\r",
+                      "\r",
+                      "    await fillProfile(\"testUser1\");\r",
+                      "    await fillProfile(\"testUser2\");\r",
+                      "    \r",
+                      "    const loadRecommendations = await sendRequest({\r",
+                      "        url: pm.collectionVariables.get(\"baseUrl\") + \"recommendations\",\r",
+                      "        method: \"GET\",\r",
+                      "        header: {\r",
+                      "            \"Authorization\": `Bearer ${pm.collectionVariables.get(\"testUser1Token\")}`,\r",
+                      "            \"Content-Type\": \"application/json\"\r",
+                      "        }\r",
+                      "    });\r",
+                      "    if(loadRecommendations.length < 1) throw new Error(\"No recommendations loaded\");\r",
+                      "\r",
+                      "    await sendConnection(\"testUser1\", \"testUser2\");\r",
+                      "    await acceptConnection(\"testUser2\");\r",
+                      "})().catch(err => {\r",
+                      "    console.error(\"Setup failed:\", err.message);\r",
+                      "    throw err;\r",
+                      "});"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {},
+                    "exec": [
+                      ""
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "no setup needed",
               "item": [
                 {
                   "name": "receiver dont exist",
@@ -2508,821 +3349,6 @@
                       ],
                       "path": [
                         "999999"
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "delete not accepted",
-                  "event": [
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test(\"Status code is 400\", () => {\r",
-                          "    pm.response.to.have.status(400);\r",
-                          "});\r",
-                          "\r",
-                          "pm.test(\"Response is JSON\", () => {\r",
-                          "    pm.response.to.be.json;\r",
-                          "});\r",
-                          "\r",
-                          "const data = pm.response.json();\r",
-                          "const connectionId = pm.collectionVariables.get(\"testConnectionId\");\r",
-                          "\r",
-                          "pm.test(\"Response body matches expected\", () => {\r",
-                          "    pm.expect(data).to.have.property(\"instance\").that.is.a(\"string\");\r",
-                          "    pm.expect(data).to.have.property(\"status\").that.is.a(\"number\");\r",
-                          "    pm.expect(data).to.have.property(\"title\").that.is.a(\"string\");\r",
-                          "    pm.expect(data).to.have.property(\"detail\").that.is.a(\"string\");\r",
-                          "\r",
-                          "    pm.expect(data.instance).to.equal(`/connections/${connectionId}`);\r",
-                          "    pm.expect(data.status).to.equal(400);\r",
-                          "    pm.expect(data.title).to.not.be.empty;\r",
-                          "    pm.expect(data.detail).to.not.be.empty;\r",
-                          "});"
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    }
-                  ],
-                  "request": {
-                    "method": "DELETE",
-                    "header": [],
-                    "url": {
-                      "raw": "{{baseUrl}}connections/{{testConnectionId}}",
-                      "host": [
-                        "{{baseUrl}}connections"
-                      ],
-                      "path": [
-                        "{{testConnectionId}}"
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "init users from Setup",
-                  "event": [
-                    {
-                      "listen": "prerequest",
-                      "script": {
-                        "exec": [
-                          "(async () => {\r",
-                          "    // Init users\r",
-                          "    await pm.execution.runRequest(\"49230241-707d592a-e3df-4977-a011-fb70f392a960\");\r",
-                          "})();"
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {
-                          "49230241-707d592a-e3df-4977-a011-fb70f392a960": {
-                            "workspace": "0bea1dea-15af-4e26-82bb-c156ea2d5780",
-                            "collection": "49230241-ebfdd20b-fc08-4938-b749-3acaf7f36339",
-                            "location": [
-                              "match-me-api-testing",
-                              "connections",
-                              "Tests (run this folder)",
-                              "Setup",
-                              "init users (runs scripts only)"
-                            ]
-                          }
-                        }
-                      }
-                    },
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "// Test needed to run the scripts in runner\r",
-                          "pm.test(\"Status code is 401 for run setup scripts\", function () {\r",
-                          "    pm.expect(pm.response.code).to.eql(401);\r",
-                          "});"
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    }
-                  ],
-                  "request": {
-                    "auth": {
-                      "type": "noauth"
-                    },
-                    "method": "GET",
-                    "header": [],
-                    "url": {
-                      "raw": "{{baseUrl}}",
-                      "host": [
-                        "{{baseUrl}}"
-                      ]
-                    },
-                    "description": "Returns 401 Unauthorized but works because it runs requests in auth flow folder"
-                  },
-                  "response": []
-                },
-                {
-                  "name": "complete bio1",
-                  "event": [
-                    {
-                      "listen": "prerequest",
-                      "script": {
-                        "exec": [
-                          "pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser1Token\"));",
-                          ""
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    },
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "//validate response status 200",
-                          "pm.test(\"Status code is 200\", function () {",
-                          "    pm.response.to.have.status(200);",
-                          "});",
-                          "//validate response body has correct keys",
-                          "pm.test(\"Response body has correct keys\", function () {",
-                          "    pm.response.to.have.jsonBody({",
-                          "        \"message\": \"string\",",
-                          "        \"archetype\": \"string\"",
-                          "    });",
-                          "});"
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    }
-                  ],
-                  "request": {
-                    "method": "PUT",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\r\n    \"answers\": [\r\n        3, 8, 5,\r\n        8, 3, 7,\r\n        9, 2, 6,\r\n        4, 8, 2,\r\n        5, 9, 3,\r\n        7, 10, 4\r\n    ]\r\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}me/bio",
-                      "host": [
-                        "{{baseUrl}}me"
-                      ],
-                      "path": [
-                        "bio"
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "complete profile1",
-                  "event": [
-                    {
-                      "listen": "prerequest",
-                      "script": {
-                        "exec": [
-                          "pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser1Token\"));",
-                          "",
-                          "//generate required field values",
-                          "function randomBirthDate() {",
-                          "    const start = new Date(1970, 0, 1);",
-                          "    const end = new Date(2005, 0, 1);",
-                          "",
-                          "    const date = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));",
-                          "",
-                          "    return date.toISOString().split(\"T\")[0];",
-                          "}",
-                          "",
-                          "const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");",
-                          "const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");",
-                          "const city = pm.variables.replaceIn(\"{{$randomCity}}\");",
-                          "const birthDate = pm.variables.replaceIn(\"{{$randomDatePast}}\");",
-                          "",
-                          "pm.collectionVariables.set(\"firstName\", firstName);",
-                          "pm.collectionVariables.set(\"lastName\", lastName);",
-                          "pm.collectionVariables.set(\"displayName\", firstName + \" \" + lastName);",
-                          "pm.collectionVariables.set(\"location\", city);",
-                          "pm.collectionVariables.set(\"birthDate\", randomBirthDate());",
-                          "",
-                          "pm.collectionVariables.set(",
-                          "  \"aboutMe\",",
-                          "  \"Professional snack tester, amateur board game strategist, and someone who believes every problem can be discussed over a cup of coffee.\"",
-                          ");",
-                          ""
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    },
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "//validate response 200",
-                          "pm.test(\"Status code is 200\", function () {",
-                          "    pm.response.to.have.status(200);",
-                          "});",
-                          "//validate response body (ignore archetype and profilePictureUrl)",
-                          "pm.test(\"Response body is as expected\", function () {",
-                          "    pm.expect(pm.response.json().aboutMe).to.eql(pm.collectionVariables.get(\"aboutMe\"));",
-                          "    pm.expect(pm.response.json().birthDate).to.eql(pm.collectionVariables.get(\"birthDate\"));",
-                          "    pm.expect(pm.response.json().displayName).to.eql(pm.collectionVariables.get(\"displayName\"));",
-                          "    pm.expect(pm.response.json().firstName).to.eql(pm.collectionVariables.get(\"firstName\"));",
-                          "    pm.expect(pm.response.json().lastName).to.eql(pm.collectionVariables.get(\"lastName\"));",
-                          "    pm.expect(pm.response.json().location).to.eql(pm.collectionVariables.get(\"location\"));",
-                          "});    "
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    }
-                  ],
-                  "request": {
-                    "method": "PATCH",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n    \"aboutMe\": \"{{aboutMe}}\",\n    \"birthDate\": \"{{birthDate}}\",\n    \"displayName\": \"{{displayName}}\",\n    \"firstName\": \"{{firstName}}\",\n    \"lastName\": \"{{lastName}}\",\n    \"location\": \"{{location}}\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}me/profile",
-                      "host": [
-                        "{{baseUrl}}me"
-                      ],
-                      "path": [
-                        "profile"
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "complete bio2",
-                  "event": [
-                    {
-                      "listen": "prerequest",
-                      "script": {
-                        "exec": [
-                          "pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser2Token\"));",
-                          ""
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    },
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "//validate response status 200",
-                          "pm.test(\"Status code is 200\", function () {",
-                          "    pm.response.to.have.status(200);",
-                          "});",
-                          "//validate response body has correct keys",
-                          "pm.test(\"Response body has correct keys\", function () {",
-                          "    pm.response.to.have.jsonBody({",
-                          "        \"message\": \"string\",",
-                          "        \"archetype\": \"string\"",
-                          "    });",
-                          "});"
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    }
-                  ],
-                  "request": {
-                    "method": "PUT",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\r\n    \"answers\": [\r\n        3, 8, 5,\r\n        8, 3, 7,\r\n        9, 2, 6,\r\n        4, 8, 2,\r\n        5, 9, 3,\r\n        7, 10, 4\r\n    ]\r\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}me/bio",
-                      "host": [
-                        "{{baseUrl}}me"
-                      ],
-                      "path": [
-                        "bio"
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "complete profile2",
-                  "event": [
-                    {
-                      "listen": "prerequest",
-                      "script": {
-                        "exec": [
-                          "pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser2Token\"));",
-                          "",
-                          "//generate required field values",
-                          "function randomBirthDate() {",
-                          "    const start = new Date(1970, 0, 1);",
-                          "    const end = new Date(2005, 0, 1);",
-                          "",
-                          "    const date = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));",
-                          "",
-                          "    return date.toISOString().split(\"T\")[0];",
-                          "}",
-                          "",
-                          "const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");",
-                          "const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");",
-                          "const city = pm.variables.replaceIn(\"{{$randomCity}}\");",
-                          "const birthDate = pm.variables.replaceIn(\"{{$randomDatePast}}\");",
-                          "",
-                          "pm.collectionVariables.set(\"firstName\", firstName);",
-                          "pm.collectionVariables.set(\"lastName\", lastName);",
-                          "pm.collectionVariables.set(\"displayName\", firstName + \" \" + lastName);",
-                          "pm.collectionVariables.set(\"location\", city);",
-                          "pm.collectionVariables.set(\"birthDate\", randomBirthDate());",
-                          "",
-                          "pm.collectionVariables.set(",
-                          "  \"aboutMe\",",
-                          "  \"Professional snack tester, amateur board game strategist, and someone who believes every problem can be discussed over a cup of coffee.\"",
-                          ");",
-                          ""
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    },
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "//validate response 200",
-                          "pm.test(\"Status code is 200\", function () {",
-                          "    pm.response.to.have.status(200);",
-                          "});",
-                          "//validate response body (ignore archetype and profilePictureUrl)",
-                          "pm.test(\"Response body is as expected\", function () {",
-                          "    pm.expect(pm.response.json().aboutMe).to.eql(pm.collectionVariables.get(\"aboutMe\"));",
-                          "    pm.expect(pm.response.json().birthDate).to.eql(pm.collectionVariables.get(\"birthDate\"));",
-                          "    pm.expect(pm.response.json().displayName).to.eql(pm.collectionVariables.get(\"displayName\"));",
-                          "    pm.expect(pm.response.json().firstName).to.eql(pm.collectionVariables.get(\"firstName\"));",
-                          "    pm.expect(pm.response.json().lastName).to.eql(pm.collectionVariables.get(\"lastName\"));",
-                          "    pm.expect(pm.response.json().location).to.eql(pm.collectionVariables.get(\"location\"));",
-                          "});    ",
-                          "",
-                          "const sendRequest = (req) => { ",
-                          "    return new Promise((resolve, reject) => {",
-                          "        pm.sendRequest(req, (err, res) => {",
-                          "            if(err) {",
-                          "                console.log(err);",
-                          "                return reject(err);",
-                          "            }",
-                          "",
-                          "            resolve(res);",
-                          "        });",
-                          "    });",
-                          "};",
-                          "",
-                          "(async () => {",
-                          "    const answers = [",
-                          "        3, 4, 5,",
-                          "        2, 3, 7,",
-                          "        5, 2, 6,",
-                          "        4, 1, 2,",
-                          "        5, 9, 3,",
-                          "        7, 1, 4",
-                          "    ]",
-                          "    const bioRes = await sendRequest({",
-                          "        url: pm.collectionVariables.get(\"baseUrl\") + \"me/bio\",",
-                          "        method: \"PUT\",",
-                          "        header: {",
-                          "            \"Authorization\": `Bearer ${pm.collectionVariables.get(\"testUser2Token\")}`,",
-                          "            \"Content-Type\": \"application/json\"",
-                          "        },",
-                          "        body: {",
-                          "            mode: \"raw\",",
-                          "            raw: JSON.stringify({ answers })",
-                          "        }",
-                          "    });",
-                          "",
-                          "    const json = bioRes.json();",
-                          "    pm.test(\"Status code is 200\", () => pm.expect(bioRes.code).to.equal(200));",
-                          "    pm.test(\"Response body has correct keys\", function () {",
-                          "        pm.expect(json).to.have.property(\"message\").that.is.a(\"string\");",
-                          "        pm.expect(json).to.have.property(\"archetype\").that.is.a(\"string\");",
-                          "    });",
-                          "})();"
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    }
-                  ],
-                  "request": {
-                    "method": "PATCH",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n    \"aboutMe\": \"{{aboutMe}}\",\n    \"birthDate\": \"{{birthDate}}\",\n    \"displayName\": \"{{displayName}}\",\n    \"firstName\": \"{{firstName}}\",\n    \"lastName\": \"{{lastName}}\",\n    \"location\": \"{{location}}\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}me/profile",
-                      "host": [
-                        "{{baseUrl}}me"
-                      ],
-                      "path": [
-                        "profile"
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "delete not part of connection",
-                  "event": [
-                    {
-                      "listen": "prerequest",
-                      "script": {
-                        "exec": [
-                          "const sendRequest = (req) => { ",
-                          "    return new Promise((resolve, reject) => {",
-                          "        pm.sendRequest(req, (err, res) => {",
-                          "            if(err) {",
-                          "                console.log(err);",
-                          "                return reject(err);",
-                          "            }",
-                          "",
-                          "            resolve(res);",
-                          "        });",
-                          "    });",
-                          "};",
-                          "",
-                          "function checkRequestResponse(response, status) {",
-                          "    const data = response.json();",
-                          "",
-                          "    pm.test(\"Response body matches expected\", () => {",
-                          "        pm.expect(data).to.have.property(\"id\").that.is.a(\"number\");",
-                          "        pm.expect(data).to.have.property(\"senderId\").that.is.a(\"number\");",
-                          "        pm.expect(data).to.have.property(\"receiverId\").that.is.a(\"number\");",
-                          "        pm.expect(data).to.have.property(\"status\").that.is.a(\"string\");",
-                          "        pm.expect(data).to.have.property(\"createdAt\").that.is.a(\"string\");",
-                          "        pm.expect(data).to.have.property(\"updatedAt\").that.is.a(\"string\");",
-                          "",
-                          "        pm.expect(data.id).to.be.above(0);",
-                          "        pm.expect(data.senderId).to.be.above(0);",
-                          "        pm.expect(data.receiverId).to.be.above(0);",
-                          "        pm.expect(data.status).to.equal(status);",
-                          "        pm.expect(data.createdAt).to.not.be.empty;",
-                          "        pm.expect(data.updatedAt).to.not.be.empty;",
-                          "    });",
-                          "}",
-                          "",
-                          "// Creates a accepted request for the test and logins random user",
-                          "(async () => {",
-                          "    try {",
-                          "        // Request connection to user2",
-                          "        const requestRes = await sendRequest({",
-                          "            url: pm.collectionVariables.get(\"baseUrl\") + \"connections\",",
-                          "            method: \"POST\",",
-                          "            header: {",
-                          "                \"Authorization\": `Bearer ${pm.collectionVariables.get(\"testUser1Token\")}`,",
-                          "                \"Content-Type\": \"application/json\"",
-                          "            },",
-                          "            body: {",
-                          "                mode: \"raw\",",
-                          "                raw: JSON.stringify({ targetUserId: pm.collectionVariables.get(\"testUser2Id\") })",
-                          "            }",
-                          "        });",
-                          "        pm.test(\"Status code is 201\", () => pm.expect(requestRes.code).to.equal(201));",
-                          "        checkRequestResponse(requestRes, \"PENDING\");",
-                          "        const connectionId = requestRes.json().id;",
-                          "        if(!connectionId) {",
-                          "            throw new Error(`No id returned: ${JSON.stringify(requestRes.json())}`);",
-                          "        }",
-                          "",
-                          "        // Accepts the request from user1 as user2",
-                          "        const acceptedRes = await sendRequest({",
-                          "            url: pm.collectionVariables.get(\"baseUrl\") + \"connections/\" + connectionId,",
-                          "            method: \"PATCH\",",
-                          "            header: {",
-                          "                \"Authorization\": `Bearer ${pm.collectionVariables.get(\"testUser2Token\")}`,",
-                          "                \"Content-Type\": \"application/json\"",
-                          "            },",
-                          "            body: {",
-                          "                mode: \"raw\",",
-                          "                raw: JSON.stringify({ status: \"ACCEPTED\" })",
-                          "            }",
-                          "        });",
-                          "        pm.test(\"Status code is 200\", () => pm.expect(acceptedRes.code).to.equal(200));",
-                          "        checkRequestResponse(acceptedRes, \"ACCEPTED\");",
-                          "",
-                          "        // Register new random user",
-                          "        const email = Math.random().toString(36).substring(7) + \"@example.com\";",
-                          "        const password = Math.random().toString(36).slice(2, 10);",
-                          "",
-                          "        const registerRes = await sendRequest({",
-                          "            url: pm.collectionVariables.get(\"baseUrl\") + \"register\",",
-                          "            method: \"POST\",",
-                          "            header: { \"Content-Type\": \"application/json\" },",
-                          "            body: {",
-                          "                mode: \"raw\",",
-                          "                raw: JSON.stringify({ email, password })",
-                          "            }",
-                          "        });",
-                          "        pm.test(\"Register status 201\", () => pm.expect(registerRes.code).to.equal(201));",
-                          "",
-                          "        // Login as the new user",
-                          "        const loginRes = await sendRequest({",
-                          "            url: pm.collectionVariables.get(\"baseUrl\") + \"login\",",
-                          "            method: \"POST\",",
-                          "            header: { \"Content-Type\": \"application/json\" },",
-                          "            body: {",
-                          "                mode: \"raw\",",
-                          "                raw: JSON.stringify({ email, password })",
-                          "            }",
-                          "        });",
-                          "",
-                          "        pm.test(\"Login status 200\", () => pm.expect(loginRes.code).to.equal(200));",
-                          "        const token = loginRes.json().token;",
-                          "        pm.collectionVariables.set(\"token\", token);",
-                          "                ",
-                          "    } catch (err) {",
-                          "        throw new Error(err);",
-                          "    }",
-                          "})();"
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    },
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test(\"Status code is 403\", () => {\r",
-                          "    pm.response.to.have.status(403);\r",
-                          "});\r",
-                          "\r",
-                          "pm.test(\"Response is JSON\", () => {\r",
-                          "    pm.response.to.be.json;\r",
-                          "});\r",
-                          "\r",
-                          "const data = pm.response.json();\r",
-                          "const connectionId = pm.collectionVariables.get(\"testConnectionId\");\r",
-                          "\r",
-                          "pm.test(\"Response body matches expected\", () => {\r",
-                          "    pm.expect(data).to.have.property(\"instance\").that.is.a(\"string\");\r",
-                          "    pm.expect(data).to.have.property(\"status\").that.is.a(\"number\");\r",
-                          "    pm.expect(data).to.have.property(\"title\").that.is.a(\"string\");\r",
-                          "    pm.expect(data).to.have.property(\"detail\").that.is.a(\"string\");\r",
-                          "\r",
-                          "    pm.expect(data.instance).to.equal(`/connections/${connectionId}`);\r",
-                          "    pm.expect(data.status).to.equal(403);\r",
-                          "    pm.expect(data.title).to.not.be.empty;\r",
-                          "    pm.expect(data.detail).to.not.be.empty;\r",
-                          "});"
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    }
-                  ],
-                  "request": {
-                    "method": "DELETE",
-                    "header": [],
-                    "url": {
-                      "raw": "{{baseUrl}}connections/{{testConnectionId}}",
-                      "host": [
-                        "{{baseUrl}}connections"
-                      ],
-                      "path": [
-                        "{{testConnectionId}}"
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "receiver profile not complete",
-                  "event": [
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test(\"Status code is 403\", () => {",
-                          "    pm.response.to.have.status(403);",
-                          "});",
-                          "",
-                          "pm.test(\"Response is JSON\", () => {",
-                          "    pm.response.to.be.json;",
-                          "});",
-                          "",
-                          "const data = pm.response.json();",
-                          "",
-                          "pm.test(\"Response body matches expected structure\", () => {",
-                          "    pm.expect(data).to.be.an(\"object\");",
-                          "",
-                          "    pm.expect(data).to.have.property(\"instance\").that.is.a(\"string\");",
-                          "    pm.expect(data).to.have.property(\"status\").that.is.a(\"number\");",
-                          "    pm.expect(data).to.have.property(\"title\").that.is.a(\"string\");",
-                          "    pm.expect(data).to.have.property(\"detail\").that.is.a(\"string\");",
-                          "",
-                          "    pm.expect(data.instance).to.eql(\"/connections\");",
-                          "    pm.expect(data.status).to.eql(403);",
-                          "    pm.expect(data.title).to.not.be.empty;",
-                          "    pm.expect(data.detail).to.not.be.empty;",
-                          "});",
-                          ""
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    },
-                    {
-                      "listen": "prerequest",
-                      "script": {
-                        "exec": [
-                          "(async () => {\r",
-                          "    await pm.execution.runRequest(\"49230241-707d592a-e3df-4977-a011-fb70f392a960\");\r",
-                          "    await pm.execution.runRequest(\"49230241-df135e56-95bd-4555-ae6f-46a7a060bb68\");\r",
-                          "    pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser1Token\"));\r",
-                          "})();"
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {
-                          "49230241-707d592a-e3df-4977-a011-fb70f392a960": {
-                            "workspace": "0bea1dea-15af-4e26-82bb-c156ea2d5780",
-                            "collection": "49230241-ebfdd20b-fc08-4938-b749-3acaf7f36339",
-                            "location": [
-                              "match-me-api-testing",
-                              "connections",
-                              "Tests (run this folder)",
-                              "Setup",
-                              "init users (runs scripts only)"
-                            ]
-                          },
-                          "49230241-df135e56-95bd-4555-ae6f-46a7a060bb68": {
-                            "workspace": "0bea1dea-15af-4e26-82bb-c156ea2d5780",
-                            "collection": "49230241-ebfdd20b-fc08-4938-b749-3acaf7f36339",
-                            "location": [
-                              "match-me-api-testing",
-                              "connections",
-                              "Tests (run this folder)",
-                              "Setup",
-                              "complete profile1"
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  ],
-                  "request": {
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\r\n    \"targetUserId\": {{testUser2Id}}\r\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}connections",
-                      "host": [
-                        "{{baseUrl}}connections"
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "sender profile not complete",
-                  "event": [
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test(\"Status code is 403\", () => {",
-                          "    pm.response.to.have.status(403);",
-                          "});",
-                          "",
-                          "pm.test(\"Response is JSON\", () => {",
-                          "    pm.response.to.be.json;",
-                          "});",
-                          "",
-                          "const data = pm.response.json();",
-                          "",
-                          "pm.test(\"Response body matches expected structure\", () => {",
-                          "    pm.expect(data).to.be.an(\"object\");",
-                          "",
-                          "    pm.expect(data).to.have.property(\"instance\").that.is.a(\"string\");",
-                          "    pm.expect(data).to.have.property(\"status\").that.is.a(\"number\");",
-                          "    pm.expect(data).to.have.property(\"title\").that.is.a(\"string\");",
-                          "    pm.expect(data).to.have.property(\"detail\").that.is.a(\"string\");",
-                          "",
-                          "    pm.expect(data.instance).to.eql(\"/connections\");",
-                          "    pm.expect(data.status).to.eql(403);",
-                          "    pm.expect(data.title).to.not.be.empty;",
-                          "    pm.expect(data.detail).to.not.be.empty;",
-                          "});",
-                          ""
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {}
-                      }
-                    },
-                    {
-                      "listen": "prerequest",
-                      "script": {
-                        "exec": [
-                          "(async () => {\r",
-                          "    await pm.execution.runRequest(\"49230241-707d592a-e3df-4977-a011-fb70f392a960\");\r",
-                          "    await pm.execution.runRequest(\"49230241-10326f08-c769-4b1c-b751-d211fa2f986a\");\r",
-                          "    pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser2Token\"));\r",
-                          "})();"
-                        ],
-                        "type": "text/javascript",
-                        "packages": {},
-                        "requests": {
-                          "49230241-707d592a-e3df-4977-a011-fb70f392a960": {
-                            "workspace": "0bea1dea-15af-4e26-82bb-c156ea2d5780",
-                            "collection": "49230241-ebfdd20b-fc08-4938-b749-3acaf7f36339",
-                            "location": [
-                              "match-me-api-testing",
-                              "connections",
-                              "Tests (run this folder)",
-                              "Setup",
-                              "init users (runs scripts only)"
-                            ]
-                          },
-                          "49230241-10326f08-c769-4b1c-b751-d211fa2f986a": {
-                            "workspace": "0bea1dea-15af-4e26-82bb-c156ea2d5780",
-                            "collection": "49230241-ebfdd20b-fc08-4938-b749-3acaf7f36339",
-                            "location": [
-                              "match-me-api-testing",
-                              "connections",
-                              "Tests (run this folder)",
-                              "Setup",
-                              "complete profile2"
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  ],
-                  "request": {
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\r\n    \"targetUserId\": {{testUser2Id}}\r\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}connections",
-                      "host": [
-                        "{{baseUrl}}connections"
                       ]
                     }
                   },
