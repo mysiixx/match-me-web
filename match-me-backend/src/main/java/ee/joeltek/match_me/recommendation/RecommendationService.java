@@ -3,8 +3,14 @@ package ee.joeltek.match_me.recommendation;
 import ee.joeltek.match_me.bio.BioRepository;
 import ee.joeltek.match_me.bio.BioService;
 import ee.joeltek.match_me.bio.UserBio;
+import ee.joeltek.match_me.common.BusinessRuleException;
+import ee.joeltek.match_me.common.ResourceNotFoundException;
+import ee.joeltek.match_me.profile.UserProfile;
+import ee.joeltek.match_me.profile.UserProfileRepository;
+import ee.joeltek.match_me.profile.UserProfileService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -20,6 +26,9 @@ public class RecommendationService {
     private final BioService bioService;
     private final DismissedRecommendationRepository dismissedRepository;
     private final RecommendationRepository recommendationRepository;
+    private final UserProfileRepository userProfileRepository;
+    private final UserProfileService userProfileService;
+
     record RecommendationCandidate(Long userId, double score) {
     }
 
@@ -29,7 +38,7 @@ public class RecommendationService {
         List<RecommendationCandidate> candidates = buildAndPersistRecommendations(currentUserId);
         List<RecommendationResponse> recommendations = new ArrayList<>();
         //update recommendations response
-        for ( RecommendationCandidate candidate: candidates) {
+        for (RecommendationCandidate candidate : candidates) {
             RecommendationResponse recommendation = new RecommendationResponse(candidate.userId());
             recommendations.add(recommendation);
         }
@@ -44,9 +53,9 @@ public class RecommendationService {
         }
     }
 
-    List<RecommendationCandidate> buildAndPersistRecommendations (Long userId) {
-        UserBio currentUserBio = bioRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Bio not found for user: " + userId));
+    List<RecommendationCandidate> buildAndPersistRecommendations(Long userId) {
+
+        UserBio currentUserBio = validateRecommendationPrerequisites(userId);
 
         List<UserBio> allOtherBios = bioRepository.findAllByUserIdNot(userId);
 
@@ -83,7 +92,7 @@ public class RecommendationService {
         //2.save
         List<Recommendation> recommendationList = new ArrayList<>();
         Instant generatedAt = Instant.now();
-        for (int i = 0; i < candidates.size(); i++){
+        for (int i = 0; i < candidates.size(); i++) {
             RecommendationCandidate currentCandidate = candidates.get(i);
             Recommendation currentRecommendation = new Recommendation();
 
@@ -100,7 +109,14 @@ public class RecommendationService {
         return candidates;
     }
 
-    public boolean isRecommended( Long requesterUserId, Long targetUserId) {
+    private UserBio validateRecommendationPrerequisites(Long userId) {
+
+        UserProfile userProfile =  userProfileRepository.findById(userId).orElseThrow( () -> new BusinessRuleException(HttpStatus.FORBIDDEN,"Profile not found for user: " + userId));
+        if (!userProfileService.isProfileComplete(userProfile)) throw new BusinessRuleException(HttpStatus.FORBIDDEN, "Profile not complete for user: " + userId);
+        return bioRepository.findById(userId).orElseThrow(() -> new BusinessRuleException(HttpStatus.FORBIDDEN,"Bio not found for user: " + userId));
+    }
+
+    public boolean isRecommended(Long requesterUserId, Long targetUserId) {
         return recommendationRepository.existsByOwnerUserIdAndRecommendedUserId(requesterUserId, targetUserId);
     }
 

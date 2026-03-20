@@ -15,24 +15,25 @@ public class UserProfileService {
 
     public ProfileResponse getProfile(Long userId) {
         UserProfile profile = userProfileRepository.findById(userId)
-                .orElseThrow(() -> new ResponseStatusException( HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
 
         return mapToDto(profile);
     }
 
     public ProfileResponse updateProfile(Long userId, UpdateProfileRequest request) {
         UserProfile profile = userProfileRepository.findById(userId)
-                .orElseThrow(() -> new ResponseStatusException( HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
         if (request.getDisplayName() != null) {
             if (userProfileRepository.existsByDisplayNameIgnoreCase(request.getDisplayName()) &&
-                    !request.getDisplayName().equalsIgnoreCase(profile.getDisplayName())) throw new ResourceExistsException("Display name already exists");
+                    !request.getDisplayName().equalsIgnoreCase(profile.getDisplayName()))
+                throw new ResourceExistsException("Display name already exists");
             profile.setDisplayName(request.getDisplayName());
         }
-        if (request.getFirstName() != null)profile.setFirstName(request.getFirstName());
-        if (request.getLastName() != null)profile.setLastName(request.getLastName());
-        if (request.getLocation() != null)profile.setLocation(request.getLocation());
-        if (request.getBirthDate() != null)profile.setBirthDate(request.getBirthDate());
-        if (request.getAboutMe() != null)profile.setAboutMe(request.getAboutMe());
+        if (request.getFirstName() != null) profile.setFirstName(request.getFirstName());
+        if (request.getLastName() != null) profile.setLastName(request.getLastName());
+        if (request.getLocation() != null) profile.setLocation(request.getLocation());
+        if (request.getBirthDate() != null) profile.setBirthDate(request.getBirthDate());
+        if (request.getAboutMe() != null) profile.setAboutMe(request.getAboutMe());
 
         UserProfile updatedProfile = userProfileRepository.save(profile);
         return mapToDto(updatedProfile);
@@ -53,8 +54,25 @@ public class UserProfileService {
 
     public void updateArchetype(Long userId, String archetype) {
         UserProfile profile = userProfileRepository.findById(userId)
-                .orElseThrow(() -> new ResponseStatusException( HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
         profile.setArchetype(archetype);
         userProfileRepository.save(profile);
+    }
+
+    public boolean isProfileComplete(UserProfile userProfile) {
+
+        return userProfile.getAboutMe() != null &&
+                !userProfile.getAboutMe().isBlank() &&
+                userProfile.getArchetype() != null &&
+                !userProfile.getArchetype().isBlank() &&
+                userProfile.getBirthDate() != null &&
+                userProfile.getDisplayName() != null &&
+                !userProfile.getDisplayName().isBlank() &&
+                userProfile.getFirstName() != null &&
+                !userProfile.getFirstName().isBlank() &&
+                userProfile.getLastName() != null &&
+                !userProfile.getLastName().isBlank() &&
+                userProfile.getLocation() != null &&
+                !userProfile.getLocation().isBlank();
     }
 }
