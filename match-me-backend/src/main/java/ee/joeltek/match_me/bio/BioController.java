@@ -1,5 +1,7 @@
 package ee.joeltek.match_me.bio;
 
+import ee.joeltek.match_me.common.ResourceNotFoundException;
+import ee.joeltek.match_me.profile.ProfileAccessService;
 import ee.joeltek.match_me.profile.UserProfileService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +20,7 @@ public class BioController {
     private final BioService bioService;
     private final BioRepository bioRepository;
     private final UserProfileService userProfileService;
+    private final ProfileAccessService profileAccessService;
 
     @PutMapping("/me/bio")
     public ResponseEntity<Map<String, String>> submitBio(
@@ -45,9 +48,13 @@ public class BioController {
     }
 
     @GetMapping("/users/{id}/bio")
-    public ResponseEntity<BioResponse> getUserBio(@PathVariable("id") Long id) {
-        // Here we use the ID from the URL instead of the JWT token!
-        return fetchBioResponse(id);
+    public ResponseEntity<BioResponse> getUserBio(@PathVariable Long id, JwtAuthenticationToken authentication) {
+
+        Long requesterUserId = Long.valueOf(authentication.getToken().getSubject());
+
+        if (profileAccessService.canViewUser(requesterUserId, id)) {
+            return fetchBioResponse(id);
+        } else throw new ResourceNotFoundException("User not found");
     }
 
     private ResponseEntity<BioResponse> fetchBioResponse(Long userId) {
