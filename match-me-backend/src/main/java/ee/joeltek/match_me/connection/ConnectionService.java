@@ -13,7 +13,7 @@ import ee.joeltek.match_me.common.ResourceNotFoundException;
 import ee.joeltek.match_me.common.UnauthorizedOperationException;
 import ee.joeltek.match_me.profile.UserProfile;
 import ee.joeltek.match_me.profile.UserProfileRepository;
-import ee.joeltek.match_me.recommendation.RecommendationService;
+import ee.joeltek.match_me.recommendation.RecommendationRepository;
 import ee.joeltek.match_me.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -21,7 +21,7 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class ConnectionService {
-    private final RecommendationService recommendationService;
+    private final RecommendationRepository recommendationRepository;
     private final ConnectionRepository connectionRepository;
     private final UserRepository userRepository;
     private final UserProfileRepository profileRepository;
@@ -57,8 +57,8 @@ public class ConnectionService {
         }
         
         // Check both ways if a user is recommended
-        boolean isRecommended = recommendationService.isRecommendedForUser(senderId, receiverId)
-            || recommendationService.isRecommendedForUser(receiverId, senderId);
+        boolean isRecommended = recommendationRepository.existsByOwnerUserIdAndRecommendedUserId(senderId, receiverId)
+            || recommendationRepository.existsByOwnerUserIdAndRecommendedUserId(receiverId, senderId);
         if(!isRecommended) {
             throw new BusinessRuleException(HttpStatus.FORBIDDEN, "You can only connect with recommended users");
         }
