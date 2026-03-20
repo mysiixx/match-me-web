@@ -28,7 +28,7 @@ public class UserController {
     public UserResponse getUserById(@PathVariable Long id, JwtAuthenticationToken authentication) {
         Long requesterUserId = Long.valueOf(authentication.getToken().getSubject());
 
-        if (profileAccessService.canViewUser(requesterUserId, id) || requesterUserId.equals(id)) {
+        if (profileAccessService.canViewUser(requesterUserId, id)) {
             return userService.getById(id);
         } else throw new ResourceNotFoundException("User not found");
     }

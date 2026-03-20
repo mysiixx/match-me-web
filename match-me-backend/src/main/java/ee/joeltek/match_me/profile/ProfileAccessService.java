@@ -14,6 +14,7 @@ public class ProfileAccessService {
     public boolean canViewUser(Long requesterUserId, Long targetUserId){
         return recommendationService.isRecommended(requesterUserId, targetUserId) ||
                 connectionService.hasOutstandingConnectionRequest(requesterUserId, targetUserId) ||
-                connectionService.isConnected(requesterUserId, targetUserId);
+                connectionService.isConnected(requesterUserId, targetUserId) ||
+                requesterUserId.equals(targetUserId);
     }
 }
