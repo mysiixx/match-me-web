@@ -64,4 +64,10 @@ public class RecommendationService {
             dismissedRepository.save(new DismissedRecommendation(userId, targetUserId));
         }
     }
+
+    public boolean isRecommendedForUser(Long currentUserId, Long targetUserId) {
+        return getRecommendationsForUser(currentUserId)
+                .stream()
+                .anyMatch(r -> r.getUserId().equals(targetUserId));
+    }
 }
