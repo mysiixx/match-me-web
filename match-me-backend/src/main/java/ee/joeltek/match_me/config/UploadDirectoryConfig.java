@@ -7,12 +7,14 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 public class UploadDirectoryConfig implements WebMvcConfigurer {
+    @Value("${app.upload-url-prefix}")
+    public String uploadUrlPrefix;
     @Value("${app.upload-dir}")
     public String uploadDir;
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/" + uploadDir + "/**")
-                .addResourceLocations("file:match-me-backend/uploads/");
+        registry.addResourceHandler(uploadUrlPrefix + "/**")
+                .addResourceLocations("file:" + uploadDir + "/");
     }
 }
