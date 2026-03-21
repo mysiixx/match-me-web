@@ -27,42 +27,45 @@ public class ConnectionService {
     public List<ConnectionEntity> getAllAccepted(Long userId) {
         return connectionRepository.findAllAcceptedForUser(ConnectionStatus.ACCEPTED, userId);
     }
-    
+
     public List<ConnectionEntity> getAllPendingRequests(Long receiverId) {
         return connectionRepository.findAllByReceiverIdAndStatus(receiverId, ConnectionStatus.PENDING);
     }
-    
+
     @Transactional
     public ConnectionEntity requestConnection(Long senderId, Long receiverId) {
-        if(!userRepository.existsById(senderId)) throw new ResourceNotFoundException("Sender not found");
-        if(!userRepository.existsById(receiverId)) throw new ResourceNotFoundException("Receiver not found");
-        
+        if (!userRepository.existsById(senderId)) throw new ResourceNotFoundException("Sender not found");
+        if (!userRepository.existsById(receiverId)) throw new ResourceNotFoundException("Receiver not found");
+
         UserProfile sProfile = profileRepository.findById(senderId)
-            .orElseThrow(() -> new ResourceNotFoundException("Sender profile not found"));
-        if(!isCompleteProfile(sProfile)) throw new BusinessRuleException(HttpStatus.FORBIDDEN, "Sender profile must be complete");
+                .orElseThrow(() -> new ResourceNotFoundException("Sender profile not found"));
+        if (!isCompleteProfile(sProfile))
+            throw new BusinessRuleException(HttpStatus.FORBIDDEN, "Sender profile must be complete");
 
         UserProfile rProfile = profileRepository.findById(receiverId)
-            .orElseThrow(() -> new ResourceNotFoundException("Receiver profile not found"));
-        if(!isCompleteProfile(rProfile)) throw new BusinessRuleException(HttpStatus.FORBIDDEN, "Receiver profile must be complete");
+                .orElseThrow(() -> new ResourceNotFoundException("Receiver profile not found"));
+        if (!isCompleteProfile(rProfile))
+            throw new BusinessRuleException(HttpStatus.FORBIDDEN, "Receiver profile must be complete");
 
-        if(senderId.equals(receiverId)) throw new InvalidOperationException("You cannot connect with yourself");        
-        
-        boolean connectionExists = connectionRepository.existsBySenderIdAndReceiverId(senderId, receiverId) || connectionRepository.existsBySenderIdAndReceiverId( receiverId, senderId);
-        if(connectionExists) {
+        if (senderId.equals(receiverId)) throw new InvalidOperationException("You cannot connect with yourself");
+
+        boolean connectionExists = connectionRepository.existsBySenderIdAndReceiverId(senderId, receiverId) || connectionRepository.existsBySenderIdAndReceiverId(receiverId, senderId);
+        if (connectionExists) {
             throw new ResourceExistsException("Connection request already exists");
         }
-        
+
         ConnectionEntity connection = new ConnectionEntity(senderId, receiverId);
         return connectionRepository.save(connection);
     }
-    
+
     // Accept pending request
     @Transactional
     public ConnectionEntity acceptConnection(Long connectionId, Long currentUserId) {
         ConnectionEntity connection = connectionRepository.findById(connectionId)
-            .orElseThrow(() -> new ResourceNotFoundException("Connection request not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Connection request not found"));
 
-        if(!connection.getReceiverId().equals(currentUserId)) throw new UnauthorizedOperationException("Only the receiver can respond to this request");
+        if (!connection.getReceiverId().equals(currentUserId))
+            throw new UnauthorizedOperationException("Only the receiver can respond to this request");
 
         connection.acceptConnection();
         return connectionRepository.save(connection);
@@ -72,9 +75,10 @@ public class ConnectionService {
     @Transactional
     public ConnectionEntity rejectConnection(Long connectionId, Long currentUserId) {
         ConnectionEntity connection = connectionRepository.findByIdAndStatus(connectionId, ConnectionStatus.PENDING)
-            .orElseThrow(() -> new ResourceNotFoundException("Connection request not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Connection request not found"));
 
-        if(!connection.getReceiverId().equals(currentUserId)) throw new UnauthorizedOperationException("Only the receiver can respond to this request");
+        if (!connection.getReceiverId().equals(currentUserId))
+            throw new UnauthorizedOperationException("Only the receiver can respond to this request");
 
         connection.rejectConnection();
         return connectionRepository.save(connection);
@@ -84,12 +88,13 @@ public class ConnectionService {
     @Transactional
     public void disconnectConnection(Long connectionId, Long currentUserId) {
         ConnectionEntity connection = connectionRepository.findById(connectionId)
-            .orElseThrow(() -> new ResourceNotFoundException("Connection not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Connection not found"));
 
-        if(!connection.getReceiverId().equals(currentUserId) && !connection.getSenderId().equals(currentUserId)) {
+        if (!connection.getReceiverId().equals(currentUserId) && !connection.getSenderId().equals(currentUserId)) {
             throw new UnauthorizedOperationException("You are not part of this connection");
         }
-        if(connection.getStatus() != ConnectionStatus.ACCEPTED) throw new BusinessRuleException("Connection is not accepted");
+        if (connection.getStatus() != ConnectionStatus.ACCEPTED)
+            throw new BusinessRuleException("Connection is not accepted");
 
         connectionRepository.delete(connection);
     }
@@ -104,11 +109,19 @@ public class ConnectionService {
                 && profile.getLocation() != null;
     }
 
-    public boolean hasOutstandingConnectionRequest(Long requesterUserId, Long targetUserId){
-        return connectionRepository.existsBySenderIdAndReceiverIdAndStatus(requesterUserId, targetUserId, ConnectionStatus.PENDING) || connectionRepository.existsBySenderIdAndReceiverIdAndStatus( targetUserId, requesterUserId, ConnectionStatus.PENDING );
+    public boolean hasOutstandingConnectionRequest(Long requesterUserId, Long targetUserId) {
+        return connectionRepository.existsBySenderIdAndReceiverIdAndStatus(requesterUserId, targetUserId, ConnectionStatus.PENDING) || connectionRepository.existsBySenderIdAndReceiverIdAndStatus(targetUserId, requesterUserId, ConnectionStatus.PENDING);
     }
 
-    public boolean isConnected(Long requesterUserId, Long targetUserId){
-        return connectionRepository.existsBySenderIdAndReceiverIdAndStatus(requesterUserId, targetUserId, ConnectionStatus.ACCEPTED) || connectionRepository.existsBySenderIdAndReceiverIdAndStatus( targetUserId, requesterUserId, ConnectionStatus.ACCEPTED );
+    public boolean isConnected(Long requesterUserId, Long targetUserId) {
+        return connectionRepository.existsBySenderIdAndReceiverIdAndStatus(requesterUserId, targetUserId, ConnectionStatus.ACCEPTED) || connectionRepository.existsBySenderIdAndReceiverIdAndStatus(targetUserId, requesterUserId, ConnectionStatus.ACCEPTED);
+    }
+
+    public List<Long> getUsersWithPendingOrAcceptedConnection(Long userId) {
+        List<ConnectionStatus> statusesToConsider = List.of(
+                ConnectionStatus.ACCEPTED,
+                ConnectionStatus.PENDING
+        );
+        return connectionRepository.findConnectedAndPendingUserIdsByUserId(userId, statusesToConsider);
     }
 }
