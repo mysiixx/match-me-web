@@ -1,10 +1,14 @@
 package ee.joeltek.match_me.profile;
 
 import ee.joeltek.match_me.common.ResourceExistsException;
+import ee.joeltek.match_me.common.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -12,6 +16,8 @@ public class UserProfileService {
 
     private final UserProfileRepository userProfileRepository;
     private final ProfileImageResolver profileImageResolver;
+    @Value("${app.upload-url-prefix}")
+    String uploadUrlPrefix;
 
     public ProfileResponse getProfile(Long userId) {
         UserProfile profile = userProfileRepository.findById(userId)
@@ -41,6 +47,7 @@ public class UserProfileService {
 
     private ProfileResponse mapToDto(UserProfile profile) {
         ProfileResponse dto = new ProfileResponse();
+        dto.setId(profile.getUserId());
         dto.setDisplayName(profile.getDisplayName());
         dto.setFirstName(profile.getFirstName());
         dto.setLastName(profile.getLastName());
@@ -74,5 +81,21 @@ public class UserProfileService {
                 !userProfile.getLastName().isBlank() &&
                 userProfile.getLocation() != null &&
                 !userProfile.getLocation().isBlank();
+    }
+
+    public List<Long> usersInSameCity(Long id) {
+        UserProfile userProfile = userProfileRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User profile not found for userId: " + id));
+        String location = userProfile.getLocation();
+        if (location == null || location.isBlank())
+            throw new ResourceNotFoundException("User location not found for userId: " + id);
+        return userProfileRepository.findAllByLocation(location).stream().map(UserProfile::getUserId).toList();
+    }
+
+    public ProfileResponse updateProfilePictureUrl(Long userId, String fileExt) {
+        UserProfile profile = userProfileRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
+        profile.setCustomProfilePictureUrl(uploadUrlPrefix + "/" + userId + "." + fileExt);
+        userProfileRepository.save(profile);
+        return mapToDto(profile);
     }
 }

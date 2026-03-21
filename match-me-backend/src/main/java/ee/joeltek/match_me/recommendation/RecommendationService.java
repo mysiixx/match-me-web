@@ -63,6 +63,8 @@ public class RecommendationService {
 
         UserBio currentUserBio = validateRecommendationPrerequisites(userId);
 
+        List<Long> userIdsLocatedInSameCity = userProfileService.usersInSameCity(userId);
+
         List<UserBio> allOtherBios = bioRepository.findAllByUserIdNot(userId);
 
         List<Long> dismissedUserIds = dismissedRepository.findAllByUserId(userId)
@@ -75,6 +77,8 @@ public class RecommendationService {
         List<RecommendationCandidate> candidates = new ArrayList<>();
 
         for (UserBio otherBio : allOtherBios) {
+            //skip users outside location criteria (same city for now)
+            if (!userIdsLocatedInSameCity.contains(otherBio.getUserId())) continue;
             //skip users in dismissed list
             if (dismissedUserIds.contains(otherBio.getUserId())) continue;
             //skip already connected/connection pending users
