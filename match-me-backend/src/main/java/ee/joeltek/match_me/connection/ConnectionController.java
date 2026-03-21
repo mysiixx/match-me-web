@@ -73,7 +73,7 @@ public class ConnectionController {
     // Accept or reject pending request
     @PatchMapping("/{connectionId}")
     public ResponseEntity<ConnectionResponse> updateConnection(
-            @PathVariable @Positive Long connectionId,
+            @PathVariable("connectionId") @Positive Long connectionId,
             @Valid @RequestBody ConnectionUpdateRequest dto,
             JwtAuthenticationToken auth) {
 
@@ -96,7 +96,7 @@ public class ConnectionController {
 
     // Disconnect accepted connection
     @DeleteMapping("/{connectionId}")
-    public ResponseEntity<Void> disconnectConnection(@PathVariable @Positive @NotNull Long connectionId, JwtAuthenticationToken auth) {
+    public ResponseEntity<Void> disconnectConnection(@PathVariable("connectionId") @Positive @NotNull Long connectionId, JwtAuthenticationToken auth) {
         Long currentUserId = Long.valueOf(auth.getToken().getSubject());
 
         connectionService.disconnectConnection(connectionId, currentUserId);
