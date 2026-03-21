@@ -79,6 +79,8 @@ public class UserProfileService {
     }
     public List<Long> usersInSameCity(Long id){
         String location = userProfileRepository.findUserProfileByUserId(id).getLocation();
-        return userProfileRepository.findAllByLocation(location);
+
+
+        return userProfileRepository.findAllByLocation(location).stream().map(UserProfile::getUserId).toList();
     }
 }

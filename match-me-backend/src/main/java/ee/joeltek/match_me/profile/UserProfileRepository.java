@@ -12,5 +12,5 @@ public interface UserProfileRepository extends JpaRepository<UserProfile, Long> 
 
     UserProfile findUserProfileByUserId(Long userId);
 
-    List<Long> findAllByLocation(String location);
+    List<UserProfile> findAllByLocation(String location);
 }
