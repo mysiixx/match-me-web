@@ -1,0 +1,107 @@
+package ee.joeltek.match_me.chat;
+
+import ee.joeltek.match_me.common.ResourceNotFoundException;
+import ee.joeltek.match_me.common.UnauthorizedOperationException;
+import ee.joeltek.match_me.connection.ConnectionEntity;
+import ee.joeltek.match_me.connection.ConnectionRepository;
+import ee.joeltek.match_me.connection.ConnectionStatus;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class ChatService {
+
+    private final ChatRepository chatRepository;
+    private final MessageRepository messageRepository;
+    private final ConnectionRepository connectionRepository;
+
+    // 1. Fetching Inbox with Unread Counts
+    @Transactional(readOnly = true)
+    public List<ChatDto> getUserChats(Long userId) {
+        List<Chat> chats = chatRepository.findAllChatsForUser(userId);
+
+        return chats.stream().map(chat -> {
+            Long otherUserId = chat.getConnection().getSenderId().equals(userId)
+                    ? chat.getConnection().getReceiverId()
+                    : chat.getConnection().getSenderId();
+
+            long unreadCount = messageRepository.countUnreadMessagesForUserInChat(chat.getId(), userId);
+
+            return new ChatDto(chat.getId(), otherUserId, chat.getLastMessageAt(), unreadCount);
+        }).collect(Collectors.toList());
+    }
+
+    // 2. Creating a new Chat Room
+    @Transactional
+    public ChatDto createChat(Long currentUserId, Long targetUserId) {
+        ConnectionEntity connection = connectionRepository.findAllAcceptedForUser(ConnectionStatus.ACCEPTED, currentUserId)
+                .stream()
+                .filter(c -> c.getSenderId().equals(targetUserId) || c.getReceiverId().equals(targetUserId))
+                .findFirst()
+                .orElseThrow(() -> new UnauthorizedOperationException("You must have an accepted connection to start a chat."));
+
+        Chat chat = chatRepository.findByConnectionId(connection.getId())
+                .orElseGet(() -> chatRepository.save(new Chat(connection)));
+
+        return new ChatDto(chat.getId(), targetUserId, chat.getLastMessageAt(), 0); // Unread is 0 for a new chat
+    }
+
+    // 3. Sending a Message
+    @Transactional
+    public MessageDto sendMessage(Long chatId, Long senderId, String content) {
+        Chat chat = chatRepository.findById(chatId)
+                .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
+
+        if (!chat.getConnection().getSenderId().equals(senderId) && !chat.getConnection().getReceiverId().equals(senderId)) {
+            throw new UnauthorizedOperationException("You are not a participant in this chat.");
+        }
+
+        Message message = new Message(chat, senderId, content);
+        Message savedMessage = messageRepository.save(message);
+
+        chat.setLastMessageAt(savedMessage.getSentAt());
+        chatRepository.save(chat);
+
+        return new MessageDto(
+                savedMessage.getId(),
+                chat.getId(),
+                savedMessage.getSenderId(),
+                savedMessage.getContent(),
+                savedMessage.getSentAt(),
+                savedMessage.getReadAt()
+        );
+    }
+
+    // 4. Fetching Messages (with Pagination)
+    @Transactional(readOnly = true)
+    public PaginatedResponse<MessageDto> getChatMessages(Long chatId, Long userId, int page, int size) {
+        Chat chat = chatRepository.findById(chatId)
+                .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
+
+        if (!chat.getConnection().getSenderId().equals(userId) && !chat.getConnection().getReceiverId().equals(userId)) {
+            throw new UnauthorizedOperationException("You are not a participant in this chat.");
+        }
+
+        Page<Message> messagePage = messageRepository.findByChatIdOrderBySentAtDesc(chatId, PageRequest.of(page, size));
+
+        List<MessageDto> items = messagePage.getContent().stream()
+                .map(m -> new MessageDto(m.getId(), chat.getId(), m.getSenderId(), m.getContent(), m.getSentAt(), m.getReadAt()))
+                .collect(Collectors.toList());
+
+        return new PaginatedResponse<>(
+                items,
+                messagePage.getNumber(),
+                messagePage.getSize(),
+                messagePage.getTotalElements(),
+                messagePage.getTotalPages()
+        );
+    }
+}
