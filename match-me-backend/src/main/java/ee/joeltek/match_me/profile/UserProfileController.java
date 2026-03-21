@@ -1,6 +1,7 @@
 package ee.joeltek.match_me.profile;
 
 import ee.joeltek.match_me.common.ResourceNotFoundException;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -23,7 +24,7 @@ public class UserProfileController {
     }
 
     @PatchMapping("/me/profile")
-    public ResponseEntity<ProfileResponse> updateMyProfile(JwtAuthenticationToken authentication, @RequestBody UpdateProfileRequest request) {
+    public ResponseEntity<ProfileResponse> updateMyProfile(JwtAuthenticationToken authentication, @Valid @RequestBody UpdateProfileRequest request) {
         Long userId = Long.valueOf(authentication.getToken().getSubject());
         ProfileResponse updatedProfile = userProfileService.updateProfile(userId, request);
         return ResponseEntity.ok(updatedProfile);

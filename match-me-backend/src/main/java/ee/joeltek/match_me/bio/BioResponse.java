@@ -6,6 +6,7 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class BioResponse {
+    private Long id;
     private int visionaryScore;
     private int challengerScore;
     private int architectScore;
