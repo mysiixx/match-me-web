@@ -10,7 +10,5 @@ public interface UserProfileRepository extends JpaRepository<UserProfile, Long> 
 
     boolean existsByDisplayNameIgnoreCase(String displayName);
 
-    UserProfile findUserProfileByUserId(Long userId);
-
     List<UserProfile> findAllByLocation(String location);
 }

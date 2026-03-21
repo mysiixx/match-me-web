@@ -1,6 +1,7 @@
 package ee.joeltek.match_me.profile;
 
 import ee.joeltek.match_me.common.ResourceExistsException;
+import ee.joeltek.match_me.common.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -79,9 +80,9 @@ public class UserProfileService {
                 !userProfile.getLocation().isBlank();
     }
     public List<Long> usersInSameCity(Long id){
-        String location = userProfileRepository.findUserProfileByUserId(id).getLocation();
-
-
+        UserProfile userProfile = userProfileRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User profile not found for userId: " + id));
+        String location = userProfile.getLocation();
+        if (location == null || location.isBlank()) throw new ResourceNotFoundException("User location not found for userId: " + id);
         return userProfileRepository.findAllByLocation(location).stream().map(UserProfile::getUserId).toList();
     }
 }
