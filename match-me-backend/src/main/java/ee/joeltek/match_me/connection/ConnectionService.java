@@ -95,7 +95,7 @@ public class ConnectionService {
         return connectionRepository.save(connection);
     }
 
-    // Disconnect accepted connection
+    // Disconnect accepted connection by changing status to REJECTED /maybe change in the future
     @Transactional
     public void disconnectConnection(Long connectionId, Long currentUserId) {
         ConnectionEntity connection = connectionRepository.findById(connectionId)
@@ -107,7 +107,7 @@ public class ConnectionService {
         if (connection.getStatus() != ConnectionStatus.ACCEPTED)
             throw new BusinessRuleException("Connection is not accepted");
 
-        connectionRepository.delete(connection);
+        connection.rejectConnection();
     }
 
     private boolean isCompleteProfile(UserProfile profile) {
