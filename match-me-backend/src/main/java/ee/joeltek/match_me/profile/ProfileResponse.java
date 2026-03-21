@@ -5,6 +5,7 @@ import java.time.LocalDate;
 
 @Data
 public class ProfileResponse {
+    private Long id;
     private String displayName;
     private String firstName;
     private String lastName;

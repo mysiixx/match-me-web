@@ -43,6 +43,7 @@ public class UserProfileService {
 
     private ProfileResponse mapToDto(UserProfile profile) {
         ProfileResponse dto = new ProfileResponse();
+        dto.setId(profile.getUserId());
         dto.setDisplayName(profile.getDisplayName());
         dto.setFirstName(profile.getFirstName());
         dto.setLastName(profile.getLastName());
