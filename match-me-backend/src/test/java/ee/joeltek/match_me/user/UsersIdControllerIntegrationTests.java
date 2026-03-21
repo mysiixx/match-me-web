@@ -1,11 +1,14 @@
 package ee.joeltek.match_me.user;
 
 import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.jdbc.JdbcTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -27,6 +30,16 @@ public class UsersIdControllerIntegrationTests {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @BeforeEach
+    void clearDatabase(@Autowired JdbcTemplate jdbcTemplate) {
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "dismissed_recommendations");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "recommendations");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "connections");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "bios");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "profiles");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
+    }
 
     private String uniqueEmail() {
         return "user-" + UUID.randomUUID() + "@email.com";
