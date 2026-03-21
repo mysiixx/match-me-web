@@ -6,6 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class UserProfileService {
@@ -74,5 +76,9 @@ public class UserProfileService {
                 !userProfile.getLastName().isBlank() &&
                 userProfile.getLocation() != null &&
                 !userProfile.getLocation().isBlank();
+    }
+    public List<Long> usersInSameCity(Long id){
+        String location = userProfileRepository.findUserProfileByUserId(id).getLocation();
+        return userProfileRepository.findAllByLocation(location);
     }
 }
