@@ -98,4 +98,17 @@ public class UserProfileService {
         userProfileRepository.save(profile);
         return mapToDto(profile);
     }
+
+    public ProfileResponse deleteProfilePictureUrl(Long userId) {
+        UserProfile profile = userProfileRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
+        profile.setCustomProfilePictureUrl(null);
+        userProfileRepository.save(profile);
+        return mapToDto(profile);
+    }
+     public String getCustomProfilePictureUrl(Long userId) {
+         UserProfile profile = userProfileRepository.findById(userId)
+                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found for user: " + userId));
+         return profile.getCustomProfilePictureUrl();
+     }
 }

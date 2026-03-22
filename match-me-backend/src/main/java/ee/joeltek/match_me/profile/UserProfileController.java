@@ -2,10 +2,11 @@ package ee.joeltek.match_me.profile;
 
 import ee.joeltek.match_me.common.BusinessRuleException;
 import ee.joeltek.match_me.common.ResourceNotFoundException;
-import ee.joeltek.match_me.connection.dto.ConnectionResponse;
+import ee.joeltek.match_me.storage.StorageException;
 import ee.joeltek.match_me.storage.StorageService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -15,11 +16,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
-import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 @RestController
 @RequiredArgsConstructor
@@ -88,4 +91,25 @@ public class UserProfileController {
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
+
+
+    @DeleteMapping("/me/profile/picture")
+    public ResponseEntity<ProfileResponse> deleteProfilePicture (JwtAuthenticationToken authentication){
+        Long userId = Long.valueOf(authentication.getToken().getSubject());
+
+        //delete file from server
+        String fileUrl = userProfileService.getCustomProfilePictureUrl(userId);
+        if (fileUrl == null) throw new BusinessRuleException("Custom profile picture not set.");
+        String fileExt = fileUrl.substring(fileUrl.indexOf("."));
+        String filename = userId + fileExt;
+        System.out.println(filename);
+        storageService.delete(filename);
+
+        //mark customProfilePictureUrl null and return updated profile
+        ProfileResponse response = userProfileService.deleteProfilePictureUrl(userId);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
+    }
+
 }
