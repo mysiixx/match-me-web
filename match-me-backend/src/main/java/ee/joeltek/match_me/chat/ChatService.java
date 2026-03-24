@@ -5,6 +5,7 @@ import ee.joeltek.match_me.common.UnauthorizedOperationException;
 import ee.joeltek.match_me.connection.ConnectionEntity;
 import ee.joeltek.match_me.connection.ConnectionRepository;
 import ee.joeltek.match_me.connection.ConnectionStatus;
+import ee.joeltek.match_me.websocket.ChatWebSocketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,6 +23,7 @@ public class ChatService {
     private final ChatRepository chatRepository;
     private final MessageRepository messageRepository;
     private final ConnectionRepository connectionRepository;
+    private final ChatWebSocketService webSocketService;
 
     // 1. Fetching Inbox with Unread Counts
     @Transactional(readOnly = true)
@@ -70,24 +72,46 @@ public class ChatService {
         chat.setLastMessageAt(savedMessage.getSentAt());
         chatRepository.save(chat);
 
-        return new MessageDto(
-                savedMessage.getId(),
-                chat.getId(),
-                savedMessage.getSenderId(),
-                savedMessage.getContent(),
-                savedMessage.getSentAt(),
-                savedMessage.getReadAt()
+        MessageDto dto = new MessageDto(
+            savedMessage.getId(),
+            chat.getId(),
+            savedMessage.getSenderId(),
+            savedMessage.getContent(),
+            savedMessage.getSentAt(),
+            savedMessage.getReadAt()
         );
+
+        // Send WebSocket chat.updated, message.sent events
+        Long recipientId = chat.getConnection().getSenderId().equals(senderId)
+            ? chat.getConnection().getReceiverId()
+            : chat.getConnection().getSenderId();
+        long unreadCount = messageRepository.countUnreadMessagesForUserInChat(chat.getId(), recipientId);
+
+        webSocketService.sendMessageSent(chatId, dto);
+        webSocketService.sendChatUpdated(chatId, chat.getLastMessageAt(), unreadCount);
+
+        return dto;
     }
 
     // 4. Fetching Messages (with Pagination)
-    @Transactional(readOnly = true)
+    @Transactional
     public PaginatedResponse<MessageDto> getChatMessages(Long chatId, Long userId, int page, int size) {
         Chat chat = chatRepository.findById(chatId)
                 .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
 
         if (!chat.getConnection().getSenderId().equals(userId) && !chat.getConnection().getReceiverId().equals(userId)) {
             throw new UnauthorizedOperationException("You are not a participant in this chat.");
+        }
+
+        // Mark unread messages as read and send WebSocket event
+        List<Message> unreadMessages = messageRepository.findAllUnreadMessagesForUserInChat(chatId, userId);
+        Instant now = Instant.now();
+        if(!unreadMessages.isEmpty()) {
+            unreadMessages.forEach(m -> {
+                m.setReadAt(now);
+                webSocketService.sendMessageRead(chatId, m.getId(), now);
+            });
+            messageRepository.saveAll(unreadMessages);
         }
 
         Page<Message> messagePage = messageRepository.findByChatIdOrderBySentAtDesc(chatId, PageRequest.of(page, size));

@@ -63,9 +63,6 @@ public class ChatController {
 
         MessageDto savedMessage = chatService.sendMessage(chatId, userId, request.content());
 
-        // --- NOTE FOR DEVELOPER 3 ---
-        // WebSocket broadcast logic will be injected here later
-
         return ResponseEntity.status(HttpStatus.CREATED).body(savedMessage);
     }
 }
