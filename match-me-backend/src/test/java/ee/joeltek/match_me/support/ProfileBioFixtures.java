@@ -1,8 +1,12 @@
 package ee.joeltek.match_me.support;
 
+import ee.joeltek.match_me.profile.UserProfile;
 import ee.joeltek.match_me.profile.UserProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
+
+import java.util.Map;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -12,35 +16,37 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @RequiredArgsConstructor
 public final class ProfileBioFixtures extends IntegrationTestSupport {
 
-    private final UserProfileRepository userProfileRepository;
-
-    private String randomDisplayName() {
-        String candidate;
-        do {
-            candidate = "Name" + (1000 + (int) (Math.random() * 9000));
-        } while (userProfileRepository.existsByDisplayNameIgnoreCase(candidate));
-        return candidate;
+    private static String randomDisplayName() {
+    return "Name" + (1000 + (int) (Math.random() * 9000));
     }
 
-
-
-    public void completeProfile(MockMvc mockMvc, String token) throws Exception{
+    public static ProfileFixtureData completeProfile(MockMvc mockMvc, String token) throws Exception {
         String displayName = randomDisplayName();
-        String profile = """
-                {
-                  "aboutMe": "I enjoy live music and long walks.",
-                  "birthDate": "1998-04-12",
-                  "displayName": "%s",
-                  "firstName": "Mia",
-                  "lastName": "Stone",
-                  "location": "Tallinn"
-                }
-                """.formatted(displayName);
+        String firstName = "Mia";
+        String lastName = "Stone";
+        String location = "Tallinn";
+        String birthDate = "1998-04-12";
+        String aboutMe = "I enjoy live music and long walks.";
+
+        String profileData = """
+        {
+          "aboutMe": "%s",
+          "birthDate": "%s",
+          "displayName": "%s",
+          "firstName": "%s",
+          "lastName": "%s",
+          "location": "%s"
+        }
+        """.formatted(aboutMe, birthDate, displayName, firstName, lastName, location);
+
         mockMvc.perform(patch("/me/profile")
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", "Bearer " + token)
-                        .content(profile))
+                        .content(profileData))
                 .andExpect(status().isOk());
+        return new ProfileFixtureData(displayName, firstName, lastName, location, birthDate, aboutMe);
+    }
+        public static void completeBio(MockMvc mockMvc, String token) throws Exception{
         String bio = """
                 {"answers": [
                     3, 8, 5,
@@ -55,6 +61,22 @@ public final class ProfileBioFixtures extends IntegrationTestSupport {
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", "Bearer " + token)
                         .content(bio))
+                .andExpect(status().isOk());
+    }
+
+    public static void completeProfileAndBio(MockMvc mockMvc, String token) throws Exception{
+        completeProfile(mockMvc, token);
+        completeBio(mockMvc, token);
+    }
+
+    public static void updateProfile(MockMvc mockMvc, String token, Map<String, String> profileData) throws Exception {
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        String profileJson = objectMapper.writeValueAsString(profileData);
+        mockMvc.perform(patch("/me/profile")
+                        .contentType(APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token)
+                        .content(profileJson))
                 .andExpect(status().isOk());
     }
 }

@@ -1,5 +1,6 @@
 package ee.joeltek.match_me.support;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -19,9 +20,23 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 public abstract class IntegrationTestSupport {
 
     @Autowired
-    private MockMvc mockMvc;
+    protected MockMvc mockMvc;
 
-    public record RegisteredUser(Long id, String email, String password, String token) {}
+    public record RegisteredUser(
+            Long id,
+            String email,
+            String password,
+            String token
+    ) {}
+
+    public record ProfileFixtureData(
+            String displayName,
+            String firstName,
+            String lastName,
+            String location,
+            String birthDate,
+            String aboutMe
+    ) {}
 
     protected String uniqueEmail() {
         return "user-" + UUID.randomUUID() + "@email.com";
@@ -31,6 +46,7 @@ public abstract class IntegrationTestSupport {
         return UUID.randomUUID().toString();
     }
 
+    @BeforeEach
     protected void clearDatabase(@Autowired JdbcTemplate jdbcTemplate) {
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "dismissed_recommendations");
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "recommendations");
@@ -42,6 +58,10 @@ public abstract class IntegrationTestSupport {
 
     protected RegisteredUser registerAndLogin() throws Exception {
         return AuthTestHelper.registerAndLogin(mockMvc, uniqueEmail(), uniquePassword());
+    }
+
+    protected String authHeaderValue (RegisteredUser user) {
+        return "Bearer " + user.token();
     }
 
 }

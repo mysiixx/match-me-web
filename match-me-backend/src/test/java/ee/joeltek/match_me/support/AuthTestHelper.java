@@ -33,7 +33,4 @@ public final class AuthTestHelper extends IntegrationTestSupport {
         return new RegisteredUser(userId, email, password, token);
     }
 
-    String authHeaderValue (RegisteredUser user) {
-        return "Bearer " + user.token();
-    }
 }
