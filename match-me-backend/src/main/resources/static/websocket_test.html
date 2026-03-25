@@ -1,0 +1,122 @@
+<!--
+This file can be deleted once implemented in front end
+
+1. Open in browser
+2. Enter JWT token and chatId
+3. Send messages in postman
+4. Events should appear in console
+
+
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Websocket Test</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body { padding: 20px; }
+        #messages { margin-top: 20px; }
+        .incoming-message {
+            text-align: left;
+            background-color: #2c3e50;
+            color: white;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .gfg-blue { background-color: #2c3e50; color: white; }
+        .gfg-blue:hover { color: white; }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="row mb-2">
+            <div class="col">
+                <input type="text" id="token" class="form-control mb-2" placeholder="JWT Token" />
+                <input type="text" id="chatId" class="form-control mb-2" placeholder="Chat ID" />
+                <input id="connectButton" type="button" value="Connect" class="btn gfg-blue mb-2" onclick="connect()" />
+                <input type="text" id="message" class="form-control mb-2" placeholder="Type a message"/>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs/bundles/stomp.umd.min.js"></script>
+    <script>
+        window.onload = () => {
+            document.getElementById('token').value = sessionStorage.getItem('jwt') || '';
+            document.getElementById('chatId').value = sessionStorage.getItem('chatId') || '';
+        };
+
+        
+        // Connect to websocket and subscribe to events
+        function connect() {
+            const token = document.getElementById('token').value;
+            const chatId = document.getElementById('chatId').value;
+            
+            sessionStorage.setItem('jwt', token);
+            sessionStorage.setItem('chatId', chatId);
+            
+            const client = new StompJs.Client({
+                brokerURL: 'ws://localhost:8080/ws/chat',
+                connectHeaders: { Authorization: `Bearer ${token}` },
+                onConnect: () => {
+                    console.log('Connected');
+                    
+                    client.subscribe(`/topic/chats/${chatId}/message.sent`, (msg) => {
+                        console.log('message.sent:', JSON.parse(msg.body));
+                    });
+                    
+                    client.subscribe(`/topic/chats/${chatId}/message.read`, (msg) => {
+                        console.log('message.read:', JSON.parse(msg.body));
+                    });
+                    
+                    client.subscribe(`/topic/chats/${chatId}/chat.updated`, (msg) => {
+                        console.log('chat.updated:', JSON.parse(msg.body));
+                    });
+
+                    client.subscribe(`/topic/chats/${chatId}/typing.started`, (msg) => {
+                        console.log(`typing.started:`, JSON.parse(msg.body));
+                    });
+                    
+                    client.subscribe(`/topic/chats/${chatId}/typing.stopped`, (msg) => {
+                        console.log(`typing.stopped:`, JSON.parse(msg.body));
+                    });
+                    
+                    document.getElementById('connectButton').disabled = true;
+                    document.getElementById('connectButton').value = 'Connected';
+                },
+                onDisconnect: () => {
+                    console.log('Disconnected'),
+                    document.getElementById('connectButton').disabled = false;
+                    document.getElementById('connectButton').value = 'Connect';
+                },
+                onStompError: (frame) => console.log('Error:', frame)
+            });
+
+            client.activate();
+
+
+            // Send typing events, stops after 2 seconds of no typing
+            let typingTimer;
+            let isTyping = false;
+            document.getElementById('message').addEventListener('input', () => {
+                if(!isTyping) {
+                    client.publish({ destination: `/app/chats/${chatId}/typing.started`, body: '' });
+                    isTyping = true;
+                }
+            
+                clearTimeout(typingTimer);
+                typingTimer = setTimeout(() => {
+                    client.publish({ destination: `/app/chats/${chatId}/typing.stopped`, body: '' });
+                    isTyping = false;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+
+</html>
