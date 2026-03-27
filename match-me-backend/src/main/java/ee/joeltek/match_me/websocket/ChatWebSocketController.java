@@ -29,7 +29,6 @@ public class ChatWebSocketController {
 
     private Long extractUserId(Principal principal) {
         JwtAuthenticationToken token = (JwtAuthenticationToken) principal;
-        // return Long.valueOf(token.getToken().getSubject());
-        return Long.valueOf(3);
+        return Long.valueOf(token.getToken().getSubject());
     }
 }
