@@ -1086,7 +1086,56 @@
     },
     {
       "name": "recommendations",
-      "item": []
+      "item": [
+        {
+          "name": "recommendations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}recommendations",
+              "host": [
+                "{{baseUrl}}recommendations"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "connections",
@@ -1120,7 +1169,7 @@
                           "const buildProfileData = () => {\r",
                           "    const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");\r",
                           "    const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");\r",
-                          "    const city = pm.variables.replaceIn(\"{{$randomCity}}\");\r",
+                          "    const city = \"Estonia\";\r",
                           "\r",
                           "    const start = new Date(1970, 0, 1);\r",
                           "    const end = new Date(2005, 0, 1);\r",
@@ -1564,7 +1613,7 @@
                           "const buildProfileData = () => {\r",
                           "    const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");\r",
                           "    const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");\r",
-                          "    const city = pm.variables.replaceIn(\"{{$randomCity}}\");\r",
+                          "    const city = \"Estonia\";\r",
                           "\r",
                           "    const start = new Date(1970, 0, 1);\r",
                           "    const end = new Date(2005, 0, 1);\r",
@@ -2067,7 +2116,7 @@
                           "const buildProfileData = () => {\r",
                           "    const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");\r",
                           "    const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");\r",
-                          "    const city = pm.variables.replaceIn(\"{{$randomCity}}\");\r",
+                          "    const city = \"Estonia\";\r",
                           "\r",
                           "    const start = new Date(1970, 0, 1);\r",
                           "    const end = new Date(2005, 0, 1);\r",
@@ -2264,7 +2313,7 @@
                           "const buildProfileData = () => {\r",
                           "    const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");\r",
                           "    const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");\r",
-                          "    const city = pm.variables.replaceIn(\"{{$randomCity}}\");\r",
+                          "    const city = \"Estonia\";\r",
                           "\r",
                           "    const start = new Date(1970, 0, 1);\r",
                           "    const end = new Date(2005, 0, 1);\r",
@@ -2858,7 +2907,7 @@
                       "const buildProfileData = () => {\r",
                       "    const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");\r",
                       "    const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\");\r",
-                      "    const city = pm.variables.replaceIn(\"{{$randomCity}}\");\r",
+                      "    const city = \"Estonia\";\r",
                       "\r",
                       "    const start = new Date(1970, 0, 1);\r",
                       "    const end = new Date(2005, 0, 1);\r",
@@ -4076,6 +4125,141 @@
         }
       ],
       "description": "This folder contains the API requests for managing user-to-user connections. It includes endpoints to list active connections and pending connection requests, create/request a new connection, respond to a request (accept or reject), and remove an existing connection (disconnect). It also includes a **Tests** subfolder for validating the connections workflow and related responses.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "chat",
+      "item": [
+        {
+          "name": "get chats",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"targetUserId\": 1\r\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}chats",
+              "host": [
+                "{{baseUrl}}chats"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get messages",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"targetUserId\": 1\r\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}chats/1/messages",
+              "host": [
+                "{{baseUrl}}chats"
+              ],
+              "path": [
+                "1",
+                "messages"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create chat",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"targetUserId\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}chats",
+              "host": [
+                "{{baseUrl}}chats"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "send message",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"content\": \"Hello, world\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}chats/1/messages",
+              "host": [
+                "{{baseUrl}}chats"
+              ],
+              "path": [
+                "1",
+                "messages"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
       "auth": {
         "type": "bearer",
         "bearer": [
