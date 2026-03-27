@@ -49,6 +49,7 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/register").permitAll()
                         .requestMatchers("/login").permitAll()
+                        .requestMatchers("/ws/chat/**").permitAll()
                         .anyRequest().authenticated()
 
                 )
