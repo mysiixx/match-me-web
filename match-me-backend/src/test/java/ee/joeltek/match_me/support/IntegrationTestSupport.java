@@ -48,6 +48,8 @@ public abstract class IntegrationTestSupport {
 
     @BeforeEach
     protected void clearDatabase(@Autowired JdbcTemplate jdbcTemplate) {
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "messages");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "chats");
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "dismissed_recommendations");
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "recommendations");
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "connections");
