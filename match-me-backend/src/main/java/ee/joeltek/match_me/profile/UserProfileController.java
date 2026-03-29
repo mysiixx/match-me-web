@@ -99,7 +99,7 @@ public class UserProfileController {
 
         //delete file from server
         String fileUrl = userProfileService.getCustomProfilePictureUrl(userId);
-        if (fileUrl == null) throw new BusinessRuleException("Custom profile picture not set.");
+        if (fileUrl == null) throw new ResourceNotFoundException("Custom profile picture not set.");
         String fileExt = fileUrl.substring(fileUrl.indexOf("."));
         String filename = userId + fileExt;
         System.out.println(filename);
