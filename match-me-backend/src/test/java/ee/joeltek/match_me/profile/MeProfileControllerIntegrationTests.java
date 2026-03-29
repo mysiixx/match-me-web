@@ -13,7 +13,6 @@ import java.util.Map;
 import static ee.joeltek.match_me.support.ProfileBioFixtures.completeProfile;
 import static ee.joeltek.match_me.support.ProfileBioFixtures.updateProfile;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static org.springframework.http.MediaType.MULTIPART_FORM_DATA;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -171,7 +170,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
     }
 
     @Test
-    void updateProfilePictureStoresCustomPictureAndReturnsCreated() throws  Exception {
+    void updateProfilePictureStoresCustomPictureAndReturnsCreated() throws Exception {
         RegisteredUser user = registerAndLogin();
 
         final InputStream inputStream = getClass().getResourceAsStream("/test-data/avatar.jpg");
@@ -185,9 +184,9 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.profilePictureUrl").value("/uploads/avatars/" + expectedFileName));
     }
+
     @Test
     void updateProfilePictureWithoutTokenReturns401() throws Exception {
-        RegisteredUser user = registerAndLogin();
 
         final InputStream inputStream = getClass().getResourceAsStream("/test-data/avatar.jpg");
         final MockMultipartFile avatar = new MockMultipartFile("file", "avatar.jpg", "image/png", inputStream);
@@ -203,5 +202,137 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
                 .andExpect(jsonPath("$.profilePictureUrl").doesNotExist());
     }
 
+    @Test
+    void updateProfilePictureWithEmptyFileReturns400() throws Exception {
+        RegisteredUser user = registerAndLogin();
 
+        final InputStream inputStream = getClass().getResourceAsStream("");
+        final MockMultipartFile avatar = new MockMultipartFile("file", "avatar.jpg", "image/png", inputStream);
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/me/profile/picture")
+                        .header("Authorization", authHeaderValue(user))
+                        .file(avatar))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.trace").doesNotExist())
+                .andExpect(jsonPath("$.profilePictureUrl").doesNotExist());
+
+    }
+
+    @Test
+    void updateProfilePictureWithUnsupportedMimeTypeReturns400() throws Exception {
+        RegisteredUser user = registerAndLogin();
+
+        final InputStream inputStream = getClass().getResourceAsStream("/test-data/unsupported.txt");
+        final MockMultipartFile avatar = new MockMultipartFile("file", "unsupported.txt", "text/plain", inputStream);
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/me/profile/picture")
+                        .header("Authorization", authHeaderValue(user))
+                        .file(avatar))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.trace").doesNotExist())
+                .andExpect(jsonPath("$.profilePictureUrl").doesNotExist());
+    }
+
+    @Test
+    void updateProfilePictureWithInvalidImageContentReturns400() throws Exception{
+        RegisteredUser user = registerAndLogin();
+
+        final InputStream inputStream = getClass().getResourceAsStream("/test-data/invalid-image.png");
+        final MockMultipartFile avatar = new MockMultipartFile("file", "invalid-image.png", "image/png", inputStream);
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/me/profile/picture")
+                        .header("Authorization", authHeaderValue(user))
+                        .file(avatar))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.trace").doesNotExist())
+                .andExpect(jsonPath("$.profilePictureUrl").doesNotExist());
+    }
+
+    @Test
+    void updateProfilePictureWithPathTraversalFilenameReturns400() throws Exception{
+        RegisteredUser user = registerAndLogin();
+
+        final InputStream inputStream = getClass().getResourceAsStream("/test-data/avatar.jpg");
+        final MockMultipartFile avatar = new MockMultipartFile("file", "../avatar.jpg", "image/jpeg", inputStream);
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/me/profile/picture")
+                        .header("Authorization", authHeaderValue(user))
+                        .file(avatar))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.trace").doesNotExist())
+                .andExpect(jsonPath("$.profilePictureUrl").doesNotExist());
+    }
+
+    @Test
+    void deleteProfilePictureRemovesCustomPictureAndRestoresResolvedDefault() throws Exception{
+        RegisteredUser user = registerAndLogin();
+
+        final InputStream inputStream = getClass().getResourceAsStream("/test-data/avatar.jpg");
+        final MockMultipartFile avatar = new MockMultipartFile("file", "avatar.jpg", "image/png", inputStream);
+
+        String expectedFileName = user.id() + ".jpg";
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/me/profile/picture")
+                        .header("Authorization", authHeaderValue(user))
+                        .file(avatar))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.profilePictureUrl").value("/uploads/avatars/" + expectedFileName));
+
+        mockMvc.perform(delete("/me/profile/picture")
+                .header("Authorization", authHeaderValue(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(user.id()))
+                .andExpect(jsonPath("$.profilePictureUrl").value("/avatars/DEFAULT.png"));
+    }
+
+    @Test
+    void deleteProfilePictureWithoutTokenReturns401() throws Exception{
+        RegisteredUser user = registerAndLogin();
+
+        final InputStream inputStream = getClass().getResourceAsStream("/test-data/avatar.jpg");
+        final MockMultipartFile avatar = new MockMultipartFile("file", "avatar.jpg", "image/png", inputStream);
+
+        String expectedFileName = user.id() + ".jpg";
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/me/profile/picture")
+                        .header("Authorization", authHeaderValue(user))
+                        .file(avatar))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.profilePictureUrl").value("/uploads/avatars/" + expectedFileName));
+
+        mockMvc.perform(delete("/me/profile/picture")
+                        .header("Authorization", ""))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.trace").doesNotExist())
+                .andExpect(jsonPath("$.profilePictureUrl").doesNotExist());
+    }
+
+    @Test
+    void deleteProfilePictureWhenNoCustomPictureExistsReturns404() throws Exception{
+        RegisteredUser user = registerAndLogin();
+        mockMvc.perform(delete("/me/profile/picture")
+                        .header("Authorization", authHeaderValue(user)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.trace").doesNotExist())
+                .andExpect(jsonPath("$.profilePictureUrl").doesNotExist());
+    }
 }
+
