@@ -52,6 +52,7 @@ public class SecurityConfig {
                         .requestMatchers("/ws/chat/**").permitAll()
                         .requestMatchers("/ws-test.html").permitAll()
                         .requestMatchers("/websocket_test.html").permitAll()
+                        .requestMatchers("/seeder").permitAll()
                         .anyRequest().authenticated()
 
                 )
