@@ -46,24 +46,36 @@ JWT-keys/
 Add the key paths to `application.properties` (runtime):
 ```properties
 # JWT keys path
-jwt.public.key.path=file:../JWT-keys/public.key
-jwt.private.key.path=file:../JWT-keys/private.key
-```
-For tests, use `src/test/resources/application-test.properties`:
-```properties
-# JWT keys path for testing
 jwt.public.key.path=file:../../JWT-keys/public.key
 jwt.private.key.path=file:../../JWT-keys/private.key
 ```
 
-### Why paths differ
+### Configuring IntelliJ working directory
 
-In this project, IntelliJ run configurations and test execution use different working contexts.
+When running the backend from IntelliJ, set the run configuration working directory to:
 
-* Running backend from IntelliJ (play button) uses `application.properties`, where `file:../JWT-keys/...` works.
-* Running tests uses test profile properties (`application-test.properties`), where `file:../../JWT-keys/...` is used.
+```text
+.../match-me/web/match-me-backend
+```
 
-So both paths are correct for their own context.
+Do not leave the working directory at the repository root (`web`).
+
+Using `match-me-backend` as the IntelliJ working directory keeps runtime behavior consistent with running `./mvnw` inside the backend directory and avoids relative path confusion for:
+
+* JWT key paths
+* upload directory paths
+* other file-based backend configuration
+
+In the same IntelliJ run configuration, you can also set the active Spring profile when needed.
+
+Example:
+
+```text
+dev
+```
+
+This is useful for enabling dev-only controllers, seeder tools, and other profile-scoped features.
+
 
 ## 4. Security Notes
 
@@ -98,7 +110,7 @@ These checks confirm that the configured key paths point to valid files.
 Check:
 
 * the relative path in `application.properties`
-* the relative path in `application-test.properties` (for tests)
+* that IntelliJ working directory is set to `match-me-backend`
 * that the `JWT-keys` folder exists
 * that the keys were generated correctly
 
@@ -111,9 +123,9 @@ jwt.public.key.path
 jwt.private.key.path
 ```
 
-Ensure they are defined in the active profile file:
+Ensure they are available through the active configuration:
 * runtime: `application.properties`
-* tests: `application-test.properties`
+* tests: inherited from `application.properties`, unless explicitly overridden in `application-test.properties`
 
 ## 7. Example Key File
 
