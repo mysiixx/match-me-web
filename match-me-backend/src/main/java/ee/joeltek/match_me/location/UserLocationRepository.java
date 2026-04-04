@@ -10,6 +10,4 @@ import java.util.List;
 @Repository
 public interface UserLocationRepository extends JpaRepository<UserLocation, Long> {
 
-     UserLocation getUserLocationByUserId(Long userId);
-
 }
