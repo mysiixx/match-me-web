@@ -116,7 +116,7 @@ Possible Fields:
 - `lastName`
 - `customProfilePictureUrl` (user uploaded profile picture Url. Backend represents effective image Url via DTO-s `profilePictureurl`. Priority: custom upload > archetype image > placeholder)
 - `aboutMe` (text)
-- `location` (eq city or city + country)
+- `city`
 - `archetype` (users own archetype based on bio)
 
 ### 4.3 UserBio
@@ -186,7 +186,7 @@ Only required endpoints for now. Details may add later.
 - `GET /users/{id}`
     - Returns: id, displayName, profilePictureUrl.
 - `GET /users/{id}/profile`
-    - Returns: profile information (aboutMe, location, etc.).
+    - Returns: profile information (aboutMe, city, etc.).
 - `GET /users/{id}/bio`
     - Returns: biographical data used for recommendations.
 

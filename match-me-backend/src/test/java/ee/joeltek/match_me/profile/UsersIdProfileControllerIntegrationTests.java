@@ -57,7 +57,7 @@ public class UsersIdProfileControllerIntegrationTests extends IntegrationTestSup
                 .andExpect(jsonPath("$.firstName").exists())
                 .andExpect(jsonPath("$.lastName").exists())
                 .andExpect(jsonPath("$.profilePictureUrl").hasJsonPath())
-                .andExpect(jsonPath("$.location").exists())
+                .andExpect(jsonPath("$.city").exists())
                 .andExpect(jsonPath("$.birthDate").exists())
                 .andExpect(jsonPath("$.aboutMe").exists())
                 .andExpect(jsonPath("$.archetype").exists());

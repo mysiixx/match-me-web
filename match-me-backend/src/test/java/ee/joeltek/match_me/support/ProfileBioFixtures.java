@@ -52,7 +52,7 @@ public final class ProfileBioFixtures extends IntegrationTestSupport {
         return completeProfile(mockMvc, token, "Tallinn");
     }
 
-    public static ProfileFixtureData completeProfile(MockMvc mockMvc, String token, String location) throws Exception {
+    public static ProfileFixtureData completeProfile(MockMvc mockMvc, String token, String city) throws Exception {
         String displayName = randomDisplayName();
         String firstName = "Mia";
         String lastName = "Stone";
@@ -66,16 +66,16 @@ public final class ProfileBioFixtures extends IntegrationTestSupport {
           "displayName": "%s",
           "firstName": "%s",
           "lastName": "%s",
-          "location": "%s"
+          "city": "%s"
         }
-        """.formatted(aboutMe, birthDate, displayName, firstName, lastName, location);
+        """.formatted(aboutMe, birthDate, displayName, firstName, lastName, city);
 
         mockMvc.perform(patch("/me/profile")
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", "Bearer " + token)
                         .content(profileData))
                 .andExpect(status().isOk());
-        return new ProfileFixtureData(displayName, firstName, lastName, location, birthDate, aboutMe);
+        return new ProfileFixtureData(displayName, firstName, lastName, city, birthDate, aboutMe);
     }
 
     public static void completeBio(MockMvc mockMvc, String token) throws Exception {
@@ -105,8 +105,8 @@ public final class ProfileBioFixtures extends IntegrationTestSupport {
         completeBio(mockMvc, token);
     }
 
-    public static void completeProfileAndBio(MockMvc mockMvc, String token, String location, List<Integer> answers) throws Exception {
-        completeProfile(mockMvc, token, location);
+    public static void completeProfileAndBio(MockMvc mockMvc, String token, String city, List<Integer> answers) throws Exception {
+        completeProfile(mockMvc, token, city);
         completeBio(mockMvc, token, answers);
     }
 

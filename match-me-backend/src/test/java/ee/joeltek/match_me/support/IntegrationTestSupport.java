@@ -33,7 +33,7 @@ public abstract class IntegrationTestSupport {
             String displayName,
             String firstName,
             String lastName,
-            String location,
+            String city,
             String birthDate,
             String aboutMe
     ) {}
@@ -55,7 +55,9 @@ public abstract class IntegrationTestSupport {
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "connections");
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "bios");
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "profiles");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_locations");
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
+
     }
 
     protected RegisteredUser registerAndLogin() throws Exception {

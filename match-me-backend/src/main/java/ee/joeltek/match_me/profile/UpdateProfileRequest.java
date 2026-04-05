@@ -9,7 +9,7 @@ public class UpdateProfileRequest {
     private String firstName;
     private String lastName;
     //private String profilePictureUrl;
-    private String location;
+    private String city;
     private LocalDate birthDate;
     private String aboutMe;
     //private String archetype;

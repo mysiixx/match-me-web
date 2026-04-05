@@ -87,7 +87,7 @@ Clients should prepend the API base URL when requesting the image.
   "firstName": "Mia",
   "lastName": "Stone",
   "profilePictureUrl": "/uploads/avatars/12.jpg",
-  "location": "Tallinn",
+  "city": "Tallinn",
   "birthDate": "1998-04-12",
   "aboutMe": "I enjoy live music and long walks.",
   "archetype": "Explorer"
@@ -369,7 +369,7 @@ Partial update is allowed.
   "displayName": "Mia",
   "firstName": "Mia",
   "lastName": "Stone",
-  "location": "Tallinn",
+  "city": "Tallinn",
   "birthDate": "1998-04-12",
   "aboutMe": "I enjoy live music and long walks."
 }
