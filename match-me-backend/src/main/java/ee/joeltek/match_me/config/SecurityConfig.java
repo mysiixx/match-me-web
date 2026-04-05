@@ -8,6 +8,8 @@ import ee.joeltek.match_me.common.CustomAuthenticationEntryPointHandler;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -36,8 +38,9 @@ public class SecurityConfig {
         this.privateKey = privateKey;
     }
 
+    @Profile("dev")
     @Bean
-    SecurityFilterChain securityFilterChain(
+    SecurityFilterChain devProfileSecurityFilterChain(
             HttpSecurity http,
             CustomAuthenticationEntryPointHandler authenticationEntryPoint,
             CustomAccessDeniedHandler accessDeniedHandler
@@ -53,6 +56,33 @@ public class SecurityConfig {
                         .requestMatchers("/ws-test.html").permitAll()
                         .requestMatchers("/websocket_test.html").permitAll()
                         .requestMatchers("/seeder").permitAll()
+                        .anyRequest().authenticated()
+
+                )
+                .oauth2ResourceServer(config -> config
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
+                        .jwt(jwt -> jwt.decoder(jwtDecoder()))
+                );
+
+        return http.build();
+    }
+
+    @Profile("!dev")
+    @Bean
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            CustomAuthenticationEntryPointHandler authenticationEntryPoint,
+            CustomAccessDeniedHandler accessDeniedHandler
+    ) throws Exception {
+        http
+                .csrf(csrf -> csrf.disable())
+
+                .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers("/register").permitAll()
+                        .requestMatchers("/login").permitAll()
+                        .requestMatchers("/ws/chat/**").permitAll()
                         .anyRequest().authenticated()
 
                 )
