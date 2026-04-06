@@ -44,9 +44,6 @@ public class SeederService {
 
     @Transactional
     public void clearData() {
-
-        //empty avatars folder
-        fileSystemStorageService.deleteAllStoredAvatars();
         //clear database
         jdbcTemplate.execute("""
                 TRUNCATE
@@ -61,6 +58,8 @@ public class SeederService {
                 users
                 RESTART IDENTITY CASCADE;
                 """);
+        //empty avatars folder
+        fileSystemStorageService.deleteAllStoredAvatars();
     }
 
     @Transactional
