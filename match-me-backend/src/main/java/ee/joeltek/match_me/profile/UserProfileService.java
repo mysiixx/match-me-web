@@ -37,7 +37,7 @@ public class UserProfileService {
         }
         if (request.getFirstName() != null) profile.setFirstName(request.getFirstName());
         if (request.getLastName() != null) profile.setLastName(request.getLastName());
-        if (request.getLocation() != null) profile.setLocation(request.getLocation());
+        if (request.getCity() != null) profile.setCity(request.getCity());
         if (request.getBirthDate() != null) profile.setBirthDate(request.getBirthDate());
         if (request.getAboutMe() != null) profile.setAboutMe(request.getAboutMe());
 
@@ -52,7 +52,7 @@ public class UserProfileService {
         dto.setFirstName(profile.getFirstName());
         dto.setLastName(profile.getLastName());
         dto.setProfilePictureUrl(profileImageResolver.resolveProfileImageUrl(profile));
-        dto.setLocation(profile.getLocation());
+        dto.setCity(profile.getCity());
         dto.setBirthDate(profile.getBirthDate());
         dto.setAboutMe(profile.getAboutMe());
         dto.setArchetype(profile.getArchetype());
@@ -79,16 +79,16 @@ public class UserProfileService {
                 !userProfile.getFirstName().isBlank() &&
                 userProfile.getLastName() != null &&
                 !userProfile.getLastName().isBlank() &&
-                userProfile.getLocation() != null &&
-                !userProfile.getLocation().isBlank();
+                userProfile.getCity() != null &&
+                !userProfile.getCity().isBlank();
     }
 
     public List<Long> usersInSameCity(Long id) {
         UserProfile userProfile = userProfileRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User profile not found for userId: " + id));
-        String location = userProfile.getLocation();
-        if (location == null || location.isBlank())
-            throw new ResourceNotFoundException("User location not found for userId: " + id);
-        return userProfileRepository.findAllByLocation(location).stream().map(UserProfile::getUserId).toList();
+        String city = userProfile.getCity();
+        if (city == null || city.isBlank())
+            throw new ResourceNotFoundException("User city not found for userId: " + id);
+        return userProfileRepository.findAllByCity(city).stream().map(UserProfile::getUserId).toList();
     }
 
     public ProfileResponse updateProfilePictureUrl(Long userId, String fileExt) {

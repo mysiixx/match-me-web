@@ -26,7 +26,7 @@ Key fields
 * `firstName`
 * `lastName`
 * `profilePictureUrl`
-* `location`
+* `city`
 * `birthDate`
 * `aboutMe`
 * `archetype`

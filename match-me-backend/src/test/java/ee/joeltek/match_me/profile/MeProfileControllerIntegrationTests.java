@@ -32,7 +32,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
                 .andExpect(jsonPath("$.displayName").value(expected.displayName()))
                 .andExpect(jsonPath("$.firstName").value(expected.firstName()))
                 .andExpect(jsonPath("$.lastName").value(expected.lastName()))
-                .andExpect(jsonPath("$.location").value(expected.location()))
+                .andExpect(jsonPath("$.city").value(expected.city()))
                 .andExpect(jsonPath("$.birthDate").value(expected.birthDate()))
                 .andExpect(jsonPath("$.aboutMe").value(expected.aboutMe()));
     }
@@ -61,7 +61,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
         profileUpdateData.put("firstName", "John");
         profileUpdateData.put("lastName", "Doe");
         profileUpdateData.put("birthDate", "1999-04-12");
-        profileUpdateData.put("location", "London");
+        profileUpdateData.put("city", "London");
         profileUpdateData.put("aboutMe", "Nothing to say.");
 
         updateProfile(mockMvc, user.token(), profileUpdateData);
@@ -73,7 +73,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
                 .andExpect(jsonPath("$.displayName").value(profileUpdateData.get("displayName")))
                 .andExpect(jsonPath("$.firstName").value(profileUpdateData.get("firstName")))
                 .andExpect(jsonPath("$.lastName").value(profileUpdateData.get("lastName")))
-                .andExpect(jsonPath("$.location").value(profileUpdateData.get("location")))
+                .andExpect(jsonPath("$.city").value(profileUpdateData.get("city")))
                 .andExpect(jsonPath("$.birthDate").value(profileUpdateData.get("birthDate")))
                 .andExpect(jsonPath("$.aboutMe").value(profileUpdateData.get("aboutMe")));
     }
@@ -86,7 +86,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
         profileUpdateData.put("firstName", "John");
         profileUpdateData.put("lastName", "Doe");
         profileUpdateData.put("birthDate", "1999-04-12");
-        profileUpdateData.put("location", "London");
+        profileUpdateData.put("city", "London");
         profileUpdateData.put("aboutMe", "Nothing to say.");
 
         updateProfile(mockMvc, user.token(), profileUpdateData);
@@ -104,7 +104,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
                 .andExpect(jsonPath("$.displayName").value(profileUpdateData.get("displayName")))
                 .andExpect(jsonPath("$.firstName").value(profileUpdateData.get("firstName")))
                 .andExpect(jsonPath("$.lastName").value(profileUpdatePartialData.get("lastName")))
-                .andExpect(jsonPath("$.location").value(profileUpdateData.get("location")))
+                .andExpect(jsonPath("$.city").value(profileUpdateData.get("city")))
                 .andExpect(jsonPath("$.birthDate").value(profileUpdatePartialData.get("birthDate")))
                 .andExpect(jsonPath("$.aboutMe").value(profileUpdateData.get("aboutMe")));
     }
@@ -117,7 +117,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
         profileUpdateData.put("firstName", "John");
         profileUpdateData.put("lastName", "Doe");
         profileUpdateData.put("birthDate", "1999-04-12");
-        profileUpdateData.put("location", "London");
+        profileUpdateData.put("city", "London");
         profileUpdateData.put("aboutMe", "Nothing to say.");
 
         updateProfile(mockMvc, user1.token(), profileUpdateData);
@@ -128,7 +128,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
         profileUpdateData2.put("firstName", "Clark");
         profileUpdateData2.put("lastName", "Kent");
         profileUpdateData2.put("birthDate", "1979-04-12");
-        profileUpdateData2.put("location", "Krypton");
+        profileUpdateData2.put("city", "Krypton");
         profileUpdateData2.put("aboutMe", "Just flying around.");
 
         String profileData = """
@@ -138,9 +138,9 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
                   "displayName": "%s",
                   "firstName": "%s",
                   "lastName": "%s",
-                  "location": "%s"
+                  "city": "%s"
                 }
-                """.formatted(profileUpdateData2.get("aboutMe"), profileUpdateData2.get("birthDate"), profileUpdateData2.get("displayName"), profileUpdateData2.get("firstName"), profileUpdateData2.get("lastName"), profileUpdateData2.get("location"));
+                """.formatted(profileUpdateData2.get("aboutMe"), profileUpdateData2.get("birthDate"), profileUpdateData2.get("displayName"), profileUpdateData2.get("firstName"), profileUpdateData2.get("lastName"), profileUpdateData2.get("city"));
 
         mockMvc.perform(patch("/me/profile")
                         .contentType(APPLICATION_JSON)

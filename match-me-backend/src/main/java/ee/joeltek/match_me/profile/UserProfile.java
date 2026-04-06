@@ -44,7 +44,7 @@ public class UserProfile {
     @Getter
     @Setter
     @Column
-    private String location;
+    private String city;
 
     @Getter
     @Setter

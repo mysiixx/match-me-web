@@ -54,6 +54,15 @@ public class FileSystemStorageService implements StorageService {
         }
     }
 
+    public void  deleteAllStoredAvatars() {
+        try {
+            FileSystemUtils.deleteRecursively(rootLocation);
+            init();
+        } catch (IOException e) {
+            throw new StorageException("Failed to delete stored file", e);
+        }
+    }
+
     @Override
     public void init() {
         try {

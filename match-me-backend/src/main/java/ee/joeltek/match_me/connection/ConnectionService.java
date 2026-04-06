@@ -117,7 +117,7 @@ public class ConnectionService {
                 && profile.getAboutMe() != null
                 && profile.getArchetype() != null
                 && profile.getBirthDate() != null
-                && profile.getLocation() != null;
+                && profile.getCity() != null;
     }
 
     public boolean hasOutstandingConnectionRequest(Long requesterUserId, Long targetUserId) {
