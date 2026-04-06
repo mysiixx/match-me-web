@@ -11,6 +11,7 @@ import ee.joeltek.match_me.profile.UpdateProfileRequest;
 import ee.joeltek.match_me.profile.UserProfileService;
 import ee.joeltek.match_me.storage.FileSystemStorageService;
 import ee.joeltek.match_me.user.UserEntity;
+import ee.joeltek.match_me.user.UserRepository;
 import ee.joeltek.match_me.user.UserService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.util.Random;
 
 import static ee.joeltek.match_me.dev.DemoUsers.DEMO_USERS;
 
@@ -33,6 +35,12 @@ public class SeederService {
     private final UserLocationService userLocationService;
     private final JdbcTemplate jdbcTemplate;
     private final FileSystemStorageService fileSystemStorageService;
+    private final NameGenerator nameGenerator;
+    private final UserRepository userRepository;
+    private final LocationGenerator locationGenerator;
+    private final BioAnswersGenerator bioAnswersGenerator;
+
+    private static final Random random = new Random(42);
 
     @Transactional
     public void clearData() {
@@ -41,24 +49,24 @@ public class SeederService {
         fileSystemStorageService.deleteAllStoredAvatars();
         //clear database
         jdbcTemplate.execute("""
-                            TRUNCATE
-                            dismissed_recommendations,
-                            recommendations,
-                            messages,
-                            chats,
-                            connections,
-                            user_locations,
-                            bios,
-                            profiles,
-                            users
-                            RESTART IDENTITY CASCADE;
-                            """);
+                TRUNCATE
+                dismissed_recommendations,
+                recommendations,
+                messages,
+                chats,
+                connections,
+                user_locations,
+                bios,
+                profiles,
+                users
+                RESTART IDENTITY CASCADE;
+                """);
     }
 
     @Transactional
-    public void seed20Users(){
+    public void seed20Users() {
         clearData();
-        for (DemoUsers.DemoUser user: DEMO_USERS){
+        for (DemoUsers.DemoUser user : DEMO_USERS) {
             //register user
             UserEntity registeredUser = userService.createUser(user.email(), user.password());
             Long userId = registeredUser.getUserId();
@@ -87,6 +95,54 @@ public class SeederService {
             UpdateUserLocationRequest locationRequest = new UpdateUserLocationRequest(user.longitude(), user.latitude(), user.preferred_radius_meters(), LocationSource.MANUAL);
             userLocationService.updateUserLocation(userId, locationRequest);
         }
+    }
 
+    @Transactional
+    public void seed200Users() {
+        clearData();
+        for (int i = 0; i < 200; i++) {
+            //register user
+            String firstName = nameGenerator.getRandomFirstName();
+            String lastName = nameGenerator.getRandomLastName();
+            String email;
+            do {
+                int number = 100 + (int) (Math.random() * 899);
+                email = firstName.toLowerCase() + "." + lastName.toLowerCase() + number + "@example.com";
+            } while (userRepository.existsByEmail(email));
+
+            UserEntity registeredUser = userService.createUser(email, "Password123!");
+            Long userId = registeredUser.getUserId();
+
+            //fill profile
+            UpdateProfileRequest profileRequest = new UpdateProfileRequest();
+            profileRequest.setFirstName(firstName);
+            profileRequest.setLastName(lastName);
+
+            LocationGenerator.Location userLocation = locationGenerator.getRandomLocation();
+            profileRequest.setCity(userLocation.name());
+
+            profileRequest.setBirthDate(LocalDate.parse(BirthdateGenerator.generate()));
+            profileRequest.setAboutMe("""
+                    I’m either planning something big, fixing something small, or thinking about both at the same time.                    
+                    I appreciate good conversations, unexpected ideas, and people who know when to challenge and when to just enjoy the moment.
+                    If we end up talking about something completely random at 2am, that’s usually a good sign.
+                    """);
+            userProfileService.updateProfile(userId, profileRequest);
+
+            //answer bio questions
+            UserBio bio = bioRepository.findById(userId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bio not found for user: " + userId));
+            Archetype winningArchetype = bioService.updateBioScores(bio, bioAnswersGenerator.getRandomBioAnswers());
+            bioRepository.save(bio);
+            userProfileService.updateArchetype(userId, winningArchetype.name());
+
+            //set geolocation
+            int min = 10000; //10 km
+            int max = 200000; //200 km
+            int preferred_radius_meters = random.nextInt(max - min + 1) + min;
+
+            UpdateUserLocationRequest locationRequest = new UpdateUserLocationRequest(userLocation.longitude(), userLocation.latitude(), preferred_radius_meters, LocationSource.MANUAL);
+            userLocationService.updateUserLocation(userId, locationRequest);
+        }
     }
 }

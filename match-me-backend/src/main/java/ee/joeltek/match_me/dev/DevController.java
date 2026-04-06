@@ -74,6 +74,14 @@ public class DevController {
                     return renderPage(null,null,  ex.getMessage());
                 }
             case "seed200":
+                try {
+                    seederService.seed200Users();
+                    return renderPage(null, "200 users created successfully.", null);
+                } catch (ResponseStatusException ex) {
+                    return renderPage(null,null, ex.getReason());
+                } catch (RuntimeException ex) {
+                    return renderPage(null,null,  ex.getMessage());
+                }
             default:
                 return renderPage(null, null, null);
         }
