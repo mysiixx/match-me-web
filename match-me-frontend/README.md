@@ -1,73 +1,245 @@
-# React + TypeScript + Vite
+# Match-Me Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Vite frontend Match-Me rakendusele.
 
-Currently, two official plugins are available:
+See `README` on elav tööfail. Lisame siia jooksvalt frontendiga seotud kokkulepped, struktuuri ja tehnilised otsused.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Eesmärk
 
-## React Compiler
+Frontend peab võimaldama kasutajal:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- sisse logida või konto luua
+- vaadata ja muuta oma profiili
+- täita ja muuta oma bio küsimustikku
+- hallata soovitusi, sõbrakutseid ja ühendatud kasutajaid
+- pidada vestlusi ühendatud kasutajatega
 
-## Expanding the ESLint configuration
+Rakendus peab töötama nii mobiilis kui desktopis ning kasutama JWT-põhist autentimist.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Esialgne Route Map
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Praegune kokkulepe frontendis:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- `/login`
+  - kombineeritud login/register vaade
+  - kui kasutaja on juba sisse logitud, suuna edasi avalehele või põhivaatesse
+- `/profile`
+  - enda profiili vaatamine
+  - profiili muutmine
+- `/bio`
+  - enda bio küsimustiku vaatamine
+  - bio andmete muutmine
+- `/friends`
+  - soovitused
+  - sõbrakutsed
+  - ühendatud kasutajad
+- `/chats`
+  - vestluste nimekiri
+  - aktiivse vestluse vaade
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Võimalik täpsustus hiljem:
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+- `/chats/:chatId`, kui chat vaade eraldatakse eraldi route'i alla
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Lehtede rollid
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+### Login
+
+Üks ühine autentimise vaade, kus kasutaja saab:
+
+- sisse logida
+- konto registreerida
+- näha valideerimis- ja serverivigu
+
+### Profile
+
+Leht kasutaja põhiandmete jaoks, näiteks:
+
+- nimi või kasutajanimi
+- profiilipilt
+- lühikirjeldus / about me
+- muu profiiliga seotud info
+
+### Bio
+
+Leht soovitusalgoritmi jaoks vajalike andmete haldamiseks. Siia kuuluvad biograafilised ja eelistuste andmed, mille põhjal soovitusi arvutatakse.
+
+### Friends
+
+Ühine tööala kolme seotud funktsiooni jaoks:
+
+- soovitused
+- saabunud või saadetud ühendusekutsed
+- olemasolevad ühendused
+
+See võib hiljem jaguneda alamvaadeteks või tab'ideks.
+
+### Chats
+
+Sõnumivaade, kus kasutaja saab:
+
+- näha oma vestlusi
+- avada konkreetse vestluse
+- lugeda varasemat chat ajalugu
+- saata uusi sõnumeid
+
+## Esimesed frontend kokkulepped
+
+- Kasutame React + TypeScript + Vite.
+- Route'id kaitstakse autentimise põhjal.
+- JWT tuleb säilitada viisil, mis toetab sessiooni taastamist lehe värskendamisel.
+- Rakendus peab oskama teha esmast auth-kontrolli rakenduse käivitumisel.
+- `401 Unauthorized` vastused tuleb käsitleda globaalselt.
+- API lepingud ja DTO eeldused dokumenteerime jooksvalt siinsamas või eraldi docs failides.
+
+## Kaustastruktuuri põhimõtted
+
+Praegune suund on hoida `src` jaotatud vastutuse järgi, mitte panna kogu koodi route-failidesse.
+
+### `app`
+
+Rakenduse kõige ülemine kiht. Siia hakkavad minema:
+
+- routeri seadistus
+- providerid
+- auth bootstrap
+- globaalne app konfiguratsioon
+
+Mõte: siin pannakse rakendus kokku, aga äriloogika ise elab mujal.
+
+### `pages`
+
+Route-taseme vaated. Iga suurem leht võib olla oma alamkaustas, näiteks:
+
+- `pages/login`
+- `pages/profile`
+- `pages/bio`
+- `pages/friends`
+- `pages/chats`
+
+Siia lähevad:
+
+- lehe põhikomponent
+- route'iga seotud paigutus
+- lehespetsiifiline koosteloogika
+
+Siia ei tasu koguda kogu API ja state loogikat. `pages` kiht peaks pigem ühendama feature'd ja UI komponendid tervikuks.
+
+### `features`
+
+Äriloogika ja funktsionaalsus teemade kaupa. Näiteks:
+
+- `features/auth`
+- `features/profile`
+- `features/bio`
+- `features/friends`
+- `features/chat`
+
+Siia võivad minna:
+
+- teemaspetsiifilised komponendid
+- custom hook'id
+- state loogika
+- mapperid
+- valideerimisreeglid
+- konkreetse funktsiooni API kasutus
+
+Kui mingi asi kuulub selgelt ühe domeeni alla, siis on see tavaliselt `features` kausta kandidaat.
+
+### `components`
+
+Üldkasutatavad komponendid, mida saab kasutada eri lehtedel ja eri feature'tes.
+
+Soovituslik jaotus:
+
+- `components/ui`
+- `components/layout`
+- `components/feedback`
+
+Näited:
+
+- `ui`: nupp, input, textarea, modal, card
+- `layout`: navigeerimine, lehe raam, header, sidebar
+- `feedback`: loader, error panel, empty state
+
+Kui komponent ei kuulu ühe konkreetse feature alla ja on korduvkasutatav, siis võiks ta olla siin.
+
+### `api`
+
+Backendiga suhtlemise kiht. Siia hakkavad minema:
+
+- HTTP kliendi baasloogika
+- auth headeri lisamine
+- request helperid
+- endpointide kaupa jaotatud API failid
+
+Eesmärk on vältida olukorda, kus `fetch` või `axios` kutsed on laiali igas komponendis.
+
+### `hooks`
+
+Üldised custom hook'id, mis ei kuulu ainult ühe feature alla.
+
+Näiteks:
+
+- akna suurusega seotud hook
+- debounce hook
+- muud korduvkasutatavad React hook'id
+
+Kui hook teenindab ainult ühte domeeni, siis võib ta sobida paremini vastava `features` kausta sisse.
+
+### `types`
+
+Jagatud TypeScript tüübid ja liidesed.
+
+Näiteks:
+
+- `User`
+- `Profile`
+- `Bio`
+- `Chat`
+- `Message`
+
+Siia lähevad tüübid, mida kasutatakse mitmes kohas.
+
+### `utils`
+
+Puhtad abifunktsioonid, mis ei sõltu Reactist.
+
+Näiteks:
+
+- kuupäeva vormindamine
+- andmete teisendamine
+- lihtsad kontrollifunktsioonid
+
+### `assets`
+
+Staatilised failid, näiteks:
+
+- ikoonid
+- pildid
+- illustratsioonid
+
+### `styles`
+
+Globaalne või jagatud stiilikiht, kui otsustate hoida osa stiile eraldi failides.
+
+## Kaustade eristamise rusikareegel
+
+- Kui asi esindab route'i, siis ta kuulub enamasti `pages` alla.
+- Kui asi lahendab ühe konkreetse ärifunktsiooni, siis ta kuulub enamasti `features` alla.
+- Kui asi on korduvkasutatav UI või layout, siis ta kuulub enamasti `components` alla.
+- Kui asi suhtleb backendiga, siis ta kuulub enamasti `api` alla.
+- Kui asi on lihtsalt abifunktsioon ilma Reactita, siis ta kuulub enamasti `utils` alla.
+
+## Järgmised sammud
+
+- lisada router
+- täita loodud kaustad esimeste failidega
+- sõnastada auth flow
+- paika panna API kliendi põhireeglid
+- luua lehtede skeletonid route map'i alusel
+
+## Märkused
+
+- Backend endpointid ja frontend route'id ei pea olema üks-ühele sama nimega.
+- Kui frontend struktuur muutub, uuendame seda faili kohe, et tiimil oleks ühine arusaam.
