@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
+import java.util.List;
 
 @RequiredArgsConstructor
 @Service
@@ -40,11 +41,22 @@ public class UserLocationService {
         return mapToUserLocationResponseDto(updatedLocation);
     }
 
-    /*
     public boolean isWithinPreferredRadius(Long requesterId, Long targetId) {
-        return true;
+        // 1. Get the requester's location settings
+        UserLocation requesterLocation = userLocationRepository.findById(requesterId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Requester location not set"));
+
+        // 2. Ask the database for the distance in meters
+        Double distanceInMeters = userLocationRepository.getDistanceBetweenUsers(requesterId, targetId);
+
+        // 3. If it returns null, the target user hasn't set their location yet
+        if (distanceInMeters == null) {
+            return false;
+        }
+
+        // 4. Return true if they are within the chosen radius
+        return distanceInMeters <= requesterLocation.getPreferredRadiusMeters();
     }
-    */
 
     private UserLocationResponse mapToUserLocationResponseDto (UserLocation userLocation) {
         UserLocationResponse response = new UserLocationResponse();
@@ -55,5 +67,22 @@ public class UserLocationService {
         response.setSource(userLocation.getSource());
         response.setUpdatedAt(userLocation.getUpdatedAt());
         return response;
+    }
+
+    public List<UserLocationResponse> getDiscoveryFeed(Long userId) {
+        // 1. Ensure the user has actually set their location before they can search
+        userLocationRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "You must set your location to view the discovery feed"));
+
+        // 2. Fetch the nearby user IDs from the database
+        List<Long> nearbyUserIds = userLocationRepository.findMutualUserIdsWithinRadius(userId);
+
+        // 3. Fetch the full UserLocation entities for those IDs
+        List<UserLocation> nearbyLocations = userLocationRepository.findAllById(nearbyUserIds);
+
+        // 4. Map the entities to the response DTOs
+        return nearbyLocations.stream()
+                .map(this::mapToUserLocationResponseDto)
+                .toList();
     }
 }
