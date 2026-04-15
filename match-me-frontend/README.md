@@ -92,6 +92,44 @@ Sõnumivaade, kus kasutaja saab:
 - `401 Unauthorized` vastused tuleb käsitleda globaalselt.
 - API lepingud ja DTO eeldused dokumenteerime jooksvalt siinsamas või eraldi docs failides.
 
+## Routing ja auth staatus
+
+Esialgne routing on loodud.
+
+Olemas on:
+
+- `BrowserRouter` rakenduse ümber
+- route map põhilehtedele
+- placeholder page komponendid
+- `ProtectedRoute` wrapper kaitstud route'idele
+
+Avalik route:
+
+- `/login`
+
+Kaitstud route'id:
+
+- `/`
+- `/profile`
+- `/bio`
+- `/friends`
+- `/chats`
+
+Praegune `ProtectedRoute` kasutab ajutist `isAuthenticated` väärtust.
+
+See tähendab:
+
+- päris JWT-põhine auth ei ole veel implementeeritud
+- login/register vormid ei tee veel backend päringuid
+- tokeni salvestamist ja sessiooni taastamist ei ole veel tehtud
+- `GET /me` põhine auth kontroll tuleb järgmises etapis
+
+See on teadlik vaheetapp, et frontend struktuur ja route'id oleksid teistele arendajatele kasutatavad enne päris auth flow valmimist.
+
+Järgmine authiga seotud töö peaks minema eraldi feature branch'i, näiteks:
+
+- `feature-frontend-auth`
+
 ## Kaustastruktuuri põhimõtted
 
 Praegune suund on hoida `src` jaotatud vastutuse järgi, mitte panna kogu koodi route-failidesse.
@@ -233,11 +271,12 @@ Globaalne või jagatud stiilikiht, kui otsustate hoida osa stiile eraldi failide
 
 ## Järgmised sammud
 
-- lisada router
-- täita loodud kaustad esimeste failidega
 - sõnastada auth flow
 - paika panna API kliendi põhireeglid
-- luua lehtede skeletonid route map'i alusel
+- luua auth context või muu auth state lahendus
+- lisada JWT salvestamise ja logout loogika
+- ühendada login/register backend endpointidega
+- lisada initial `GET /me` kontroll rakenduse käivitumisel
 
 ## Märkused
 
