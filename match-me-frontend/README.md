@@ -1,0 +1,284 @@
+# Match-Me Frontend
+
+React + TypeScript + Vite frontend Match-Me rakendusele.
+
+See `README` on elav tööfail. Lisame siia jooksvalt frontendiga seotud kokkulepped, struktuuri ja tehnilised otsused.
+
+## Eesmärk
+
+Frontend peab võimaldama kasutajal:
+
+- sisse logida või konto luua
+- vaadata ja muuta oma profiili
+- täita ja muuta oma bio küsimustikku
+- hallata soovitusi, sõbrakutseid ja ühendatud kasutajaid
+- pidada vestlusi ühendatud kasutajatega
+
+Rakendus peab töötama nii mobiilis kui desktopis ning kasutama JWT-põhist autentimist.
+
+## Esialgne Route Map
+
+Praegune kokkulepe frontendis:
+
+- `/login`
+  - kombineeritud login/register vaade
+  - kui kasutaja on juba sisse logitud, suuna edasi avalehele või põhivaatesse
+- `/profile`
+  - enda profiili vaatamine
+  - profiili muutmine
+- `/bio`
+  - enda bio küsimustiku vaatamine
+  - bio andmete muutmine
+- `/friends`
+  - soovitused
+  - sõbrakutsed
+  - ühendatud kasutajad
+- `/chats`
+  - vestluste nimekiri
+  - aktiivse vestluse vaade
+
+Võimalik täpsustus hiljem:
+
+- `/chats/:chatId`, kui chat vaade eraldatakse eraldi route'i alla
+
+## Lehtede rollid
+
+### Login
+
+Üks ühine autentimise vaade, kus kasutaja saab:
+
+- sisse logida
+- konto registreerida
+- näha valideerimis- ja serverivigu
+
+### Profile
+
+Leht kasutaja põhiandmete jaoks, näiteks:
+
+- nimi või kasutajanimi
+- profiilipilt
+- lühikirjeldus / about me
+- muu profiiliga seotud info
+
+### Bio
+
+Leht soovitusalgoritmi jaoks vajalike andmete haldamiseks. Siia kuuluvad biograafilised ja eelistuste andmed, mille põhjal soovitusi arvutatakse.
+
+### Friends
+
+Ühine tööala kolme seotud funktsiooni jaoks:
+
+- soovitused
+- saabunud või saadetud ühendusekutsed
+- olemasolevad ühendused
+
+See võib hiljem jaguneda alamvaadeteks või tab'ideks.
+
+### Chats
+
+Sõnumivaade, kus kasutaja saab:
+
+- näha oma vestlusi
+- avada konkreetse vestluse
+- lugeda varasemat chat ajalugu
+- saata uusi sõnumeid
+
+## Esimesed frontend kokkulepped
+
+- Kasutame React + TypeScript + Vite.
+- Route'id kaitstakse autentimise põhjal.
+- JWT tuleb säilitada viisil, mis toetab sessiooni taastamist lehe värskendamisel.
+- Rakendus peab oskama teha esmast auth-kontrolli rakenduse käivitumisel.
+- `401 Unauthorized` vastused tuleb käsitleda globaalselt.
+- API lepingud ja DTO eeldused dokumenteerime jooksvalt siinsamas või eraldi docs failides.
+
+## Routing ja auth staatus
+
+Esialgne routing on loodud.
+
+Olemas on:
+
+- `BrowserRouter` rakenduse ümber
+- route map põhilehtedele
+- placeholder page komponendid
+- `ProtectedRoute` wrapper kaitstud route'idele
+
+Avalik route:
+
+- `/login`
+
+Kaitstud route'id:
+
+- `/`
+- `/profile`
+- `/bio`
+- `/friends`
+- `/chats`
+
+Praegune `ProtectedRoute` kasutab ajutist `isAuthenticated` väärtust.
+
+See tähendab:
+
+- päris JWT-põhine auth ei ole veel implementeeritud
+- login/register vormid ei tee veel backend päringuid
+- tokeni salvestamist ja sessiooni taastamist ei ole veel tehtud
+- `GET /me` põhine auth kontroll tuleb järgmises etapis
+
+See on teadlik vaheetapp, et frontend struktuur ja route'id oleksid teistele arendajatele kasutatavad enne päris auth flow valmimist.
+
+Järgmine authiga seotud töö peaks minema eraldi feature branch'i, näiteks:
+
+- `feature-frontend-auth`
+
+## Kaustastruktuuri põhimõtted
+
+Praegune suund on hoida `src` jaotatud vastutuse järgi, mitte panna kogu koodi route-failidesse.
+
+### `app`
+
+Rakenduse kõige ülemine kiht. Siia hakkavad minema:
+
+- routeri seadistus
+- providerid
+- auth bootstrap
+- globaalne app konfiguratsioon
+
+Mõte: siin pannakse rakendus kokku, aga äriloogika ise elab mujal.
+
+### `pages`
+
+Route-taseme vaated. Iga suurem leht võib olla oma alamkaustas, näiteks:
+
+- `pages/login`
+- `pages/profile`
+- `pages/bio`
+- `pages/friends`
+- `pages/chats`
+
+Siia lähevad:
+
+- lehe põhikomponent
+- route'iga seotud paigutus
+- lehespetsiifiline koosteloogika
+
+Siia ei tasu koguda kogu API ja state loogikat. `pages` kiht peaks pigem ühendama feature'd ja UI komponendid tervikuks.
+
+### `features`
+
+Äriloogika ja funktsionaalsus teemade kaupa. Näiteks:
+
+- `features/auth`
+- `features/profile`
+- `features/bio`
+- `features/friends`
+- `features/chat`
+
+Siia võivad minna:
+
+- teemaspetsiifilised komponendid
+- custom hook'id
+- state loogika
+- mapperid
+- valideerimisreeglid
+- konkreetse funktsiooni API kasutus
+
+Kui mingi asi kuulub selgelt ühe domeeni alla, siis on see tavaliselt `features` kausta kandidaat.
+
+### `components`
+
+Üldkasutatavad komponendid, mida saab kasutada eri lehtedel ja eri feature'tes.
+
+Soovituslik jaotus:
+
+- `components/ui`
+- `components/layout`
+- `components/feedback`
+
+Näited:
+
+- `ui`: nupp, input, textarea, modal, card
+- `layout`: navigeerimine, lehe raam, header, sidebar
+- `feedback`: loader, error panel, empty state
+
+Kui komponent ei kuulu ühe konkreetse feature alla ja on korduvkasutatav, siis võiks ta olla siin.
+
+### `api`
+
+Backendiga suhtlemise kiht. Siia hakkavad minema:
+
+- HTTP kliendi baasloogika
+- auth headeri lisamine
+- request helperid
+- endpointide kaupa jaotatud API failid
+
+Eesmärk on vältida olukorda, kus `fetch` või `axios` kutsed on laiali igas komponendis.
+
+### `hooks`
+
+Üldised custom hook'id, mis ei kuulu ainult ühe feature alla.
+
+Näiteks:
+
+- akna suurusega seotud hook
+- debounce hook
+- muud korduvkasutatavad React hook'id
+
+Kui hook teenindab ainult ühte domeeni, siis võib ta sobida paremini vastava `features` kausta sisse.
+
+### `types`
+
+Jagatud TypeScript tüübid ja liidesed.
+
+Näiteks:
+
+- `User`
+- `Profile`
+- `Bio`
+- `Chat`
+- `Message`
+
+Siia lähevad tüübid, mida kasutatakse mitmes kohas.
+
+### `utils`
+
+Puhtad abifunktsioonid, mis ei sõltu Reactist.
+
+Näiteks:
+
+- kuupäeva vormindamine
+- andmete teisendamine
+- lihtsad kontrollifunktsioonid
+
+### `assets`
+
+Staatilised failid, näiteks:
+
+- ikoonid
+- pildid
+- illustratsioonid
+
+### `styles`
+
+Globaalne või jagatud stiilikiht, kui otsustate hoida osa stiile eraldi failides.
+
+## Kaustade eristamise rusikareegel
+
+- Kui asi esindab route'i, siis ta kuulub enamasti `pages` alla.
+- Kui asi lahendab ühe konkreetse ärifunktsiooni, siis ta kuulub enamasti `features` alla.
+- Kui asi on korduvkasutatav UI või layout, siis ta kuulub enamasti `components` alla.
+- Kui asi suhtleb backendiga, siis ta kuulub enamasti `api` alla.
+- Kui asi on lihtsalt abifunktsioon ilma Reactita, siis ta kuulub enamasti `utils` alla.
+
+## Järgmised sammud
+
+- sõnastada auth flow
+- paika panna API kliendi põhireeglid
+- luua auth context või muu auth state lahendus
+- lisada JWT salvestamise ja logout loogika
+- ühendada login/register backend endpointidega
+- lisada initial `GET /me` kontroll rakenduse käivitumisel
+
+## Märkused
+
+- Backend endpointid ja frontend route'id ei pea olema üks-ühele sama nimega.
+- Kui frontend struktuur muutub, uuendame seda faili kohe, et tiimil oleks ühine arusaam.

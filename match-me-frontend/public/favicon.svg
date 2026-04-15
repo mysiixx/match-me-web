@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <filter id="shadow" x="-25%" y="-25%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.22"/>
+    </filter>
+    <linearGradient id="g1" x1="126" y1="10" x2="134" y2="130" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#9AF5FF"/><stop offset="100%" stop-color="#2F80FF"/></linearGradient>
+    <linearGradient id="g2" x1="74" y1="58" x2="134" y2="130" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8BFFD7"/><stop offset="100%" stop-color="#10B981"/></linearGradient>
+    <linearGradient id="g3" x1="42" y1="132" x2="134" y2="130" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#DFFF79"/><stop offset="100%" stop-color="#76D24A"/></linearGradient>
+    <linearGradient id="g4" x1="122" y1="246" x2="134" y2="130" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFE085"/><stop offset="100%" stop-color="#FF8B2C"/></linearGradient>
+    <linearGradient id="g5" x1="204" y1="194" x2="134" y2="130" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FF9FBA"/><stop offset="100%" stop-color="#E75480"/></linearGradient>
+    <linearGradient id="g6" x1="222" y1="78" x2="134" y2="130" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#D0AEFF"/><stop offset="100%" stop-color="#7C5CFF"/></linearGradient>
+    <linearGradient id="shine" x1="92" y1="34" x2="134" y2="120" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="white" stop-opacity="0.65"/><stop offset="100%" stop-color="white" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g filter="url(#shadow)">
+    <path d="M134 130 L126 10 L74 58 Z" fill="url(#g1)"/>
+    <path d="M134 130 L74 58 L42 132 Z" fill="url(#g2)"/>
+    <path d="M134 130 L42 132 L122 246 Z" fill="url(#g3)"/>
+    <path d="M134 130 L122 246 L204 194 Z" fill="url(#g4)"/>
+    <path d="M134 130 L204 194 L222 78 Z" fill="url(#g5)"/>
+    <path d="M134 130 L222 78 L126 10 Z" fill="url(#g6)"/>
+    <path d="M126 10 L74 58 L42 132 L122 246 L204 194 L222 78 Z" stroke="#0F172A" stroke-opacity="0.18" stroke-width="3" fill="none"/>
+    <path d="M134 130 L126 10 M134 130 L74 58 M134 130 L42 132 M134 130 L122 246 M134 130 L204 194 M134 130 L222 78" stroke="white" stroke-opacity="0.3" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M134 130 L126 10 M134 130 L74 58 M134 130 L42 132 M134 130 L122 246 M134 130 L204 194 M134 130 L222 78" stroke="#0F172A" stroke-opacity="0.1" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M120 28 L88 58 L110 100 L144 56 Z" fill="url(#shine)"/>
+  </g>
+</svg>
