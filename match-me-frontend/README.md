@@ -239,6 +239,12 @@ Näiteks:
 
 Siia lähevad tüübid, mida kasutatakse mitmes kohas.
 
+## Auth tokeni hoidmine
+
+Praegune kokkulepe on hoida JWT tokenit frontendis `localStorage`-is, et lihtsustada auth flow ehitamist ja sessiooni taastamist selle kooliprojekti scope'is.
+
+See on teadlik kompromiss, mitte productioni ideaalvariant. `localStorage` on XSS rünnete korral haavatavam kui `httpOnly` cookie, seega peame vältima kasutaja sisendi toore HTML-na renderdamist ja hoidma Reacti vaikimisi turvalise renderduse kasutuses.
+
 ### `utils`
 
 Puhtad abifunktsioonid, mis ei sõltu Reactist.
