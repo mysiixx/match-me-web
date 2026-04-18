@@ -8,6 +8,10 @@ JWT-keys/
 ### React, Vite ###
 node_modules/
 **/node_modules/
+dist/
+**/dist/
+.vite/
+**/.vite/
 
 ### STS ###
 .apt_generated
