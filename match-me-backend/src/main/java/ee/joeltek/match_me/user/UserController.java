@@ -12,7 +12,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RequiredArgsConstructor
 @RestController
-@CrossOrigin //for separate frontend eq. localhost:3000
 public class UserController {
 
     private final UserService userService;

@@ -26,7 +26,6 @@ import java.util.stream.Stream;
 
 @RestController
 @RequiredArgsConstructor
-@CrossOrigin
 public class UserProfileController {
 
     private final UserProfileService userProfileService;
