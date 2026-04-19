@@ -1,4 +1,4 @@
-import {type ReactNode, useContext, useState} from "react";
+import {type ReactNode, useState} from "react";
 import {getToken, removeToken, saveToken} from "./authStorage.ts";
 import {AuthContext} from "./AuthContext.tsx";
 
@@ -28,11 +28,5 @@ function AuthProvider({children}: { children: ReactNode }) {
             {children}
         </AuthContext>
     )
-
 }
-
 export default AuthProvider;
-
-export const useAuth = () => {
-    return useContext(AuthContext)
-}

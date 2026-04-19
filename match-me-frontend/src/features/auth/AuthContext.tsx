@@ -7,4 +7,5 @@ type AuthContextType = {
     logout: () => void;
 };
 
+// The context shares auth state and auth actions across the component tree.
 export const AuthContext = createContext<AuthContextType | null>(null);
