@@ -4,10 +4,13 @@ import {useAuth} from "../../features/auth/UseAuth.tsx";
 
 function ProtectedRoute() {
     const auth = useAuth();
-    // Read auth state from context instead of checking localStorage directly.
-    const isAuthenticated = auth.isAuthenticated;
+    // Wait for the initial auth bootstrap before deciding whether to redirect.
+    if (auth.isAuthLoading) {
+        return <p>Loading session...</p>;
+    }
 
-    if (isAuthenticated)
+    // Read auth state from context instead of checking localStorage directly.
+    if (auth.isAuthenticated)
         return <Outlet />
 
     // Redirect unauthenticated users away from protected pages.

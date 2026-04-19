@@ -1,13 +1,58 @@
-import {type ReactNode, useState} from "react";
+import {type ReactNode, useEffect, useState} from "react";
 import {getToken, removeToken, saveToken} from "./authStorage.ts";
 import {AuthContext} from "./AuthContext.tsx";
+import {getMe} from "../../api/auth.ts";
 
 function AuthProvider({children}: { children: ReactNode }) {
     // Keep the token in React state so auth-dependent UI can re-render immediately.
     // The initial value is read from localStorage on the first render.
     const [token, setToken] = useState<string | null>(getToken());
-
+    const [isAuthLoading, setIsAuthLoading] = useState(true);
     const isAuthenticated: boolean = token != null;
+
+    useEffect(() => {
+        // No token means there is nothing to validate with the backend.
+        if (token === null) {
+            setIsAuthLoading(false);
+            return;
+        }
+
+        const savedToken = token;
+        let isActive = true;
+
+        // A token found in localStorage is only a hint.
+        // Validate it with /me before treating the session as trusted.
+        async function validateSession() {
+            setIsAuthLoading(true);
+
+            try {
+                await getMe(savedToken);
+            } catch (error) {
+                removeToken();
+
+                if (isActive) {
+                    setToken(null);
+                }
+
+                if (error instanceof Error) {
+                    console.log(error.message);
+                } else {
+                    console.log("Unknown Error");
+                }
+            } finally {
+                if (isActive) {
+                    setIsAuthLoading(false);
+                }
+            }
+        }
+
+        void validateSession();
+
+        // Ignore async results after unmount to avoid updating unmounted state.
+        return () => {
+            isActive = false;
+        };
+    }, [token]);
 
     function login(token: string) {
         // After a successful login, persist the token and update React state
@@ -24,9 +69,10 @@ function AuthProvider({children}: { children: ReactNode }) {
     }
 
     return (
-        <AuthContext value={{isAuthenticated, login, logout}}>
+        <AuthContext value={{isAuthenticated, isAuthLoading, login, logout}}>
             {children}
         </AuthContext>
     )
 }
+
 export default AuthProvider;
