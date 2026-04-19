@@ -9,7 +9,6 @@ export type LoginResponseType = {
 }
 
 export async function login ( credentials: LoginRequestType): Promise<LoginResponseType> {
-
     const response = await fetch(API_BASE_URL + "/login", {
         method: "POST",
         headers: {
@@ -17,10 +16,8 @@ export async function login ( credentials: LoginRequestType): Promise<LoginRespo
         },
         body: JSON.stringify(credentials)
     });
-
     if (!response.ok) {
         throw new Error('Login failed');
     }
-
     return response.json();
 }
