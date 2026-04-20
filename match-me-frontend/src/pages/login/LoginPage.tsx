@@ -3,11 +3,13 @@ import {login as loginRequest} from "../../api/auth.ts";
 
 import {useAuth} from "../../features/auth/UseAuth.tsx";
 import {useNavigate} from "react-router-dom";
+import {getToken} from "../../features/auth/authStorage.ts";
 
 function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
+    const [token, setToken] = useState(getToken);
     const auth = useAuth();
     const navigate = useNavigate();
 
@@ -19,7 +21,7 @@ function LoginPage() {
         setPassword(e.target.value);
     }
 
-    async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    async function handleLoginSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
 
         try {
@@ -40,10 +42,15 @@ function LoginPage() {
         }
     }
 
+    function handleLogout() {
+        auth.logout();
+        setToken(getToken());
+    }
+
     return (
         <>
             <h1>Login Page</h1>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleLoginSubmit}>
                 <label> email
                     <input
                         type="email"
@@ -58,8 +65,10 @@ function LoginPage() {
                         onChange={handlePasswordChange}
                     />
                 </label>
-                <input type="submit"/>
+                <input type="submit" value="Login"/>
             </form>
+            <button onClick={handleLogout}>Logout</button>
+            <p> Saved token: {token}</p>
             <p>{errorMessage}</p>
         </>
     );
