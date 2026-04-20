@@ -1,4 +1,4 @@
-import {API_BASE_URL} from "../config/api.ts";
+import {authenticatedRequest, request} from "./request.ts";
 
 export type LoginRegisterRequestType = {
     email: string;
@@ -18,57 +18,16 @@ export type GetMeResponseType = {
 }
 
 export async function login(credentials: LoginRegisterRequestType): Promise<LoginResponseType> {
-    const response = await fetch(API_BASE_URL + "/login", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/JSON"
-        },
-        body: JSON.stringify(credentials)
-    });
-    if (!response.ok) {
-        const errorResponse = await response.json();
-        throw new Error(
-            errorResponse.errors?.email?.[0]
-            ?? errorResponse.errors?.password?.[0]
-            ?? errorResponse.detail
-            ?? "Request failed");
-    }
-    return response.json();
-}
-
-export async function getMe(token: string): Promise<GetMeResponseType> {
-    const response = await fetch(API_BASE_URL + "/me", {
-        method: "GET",
-        headers: {
-            "Authorization": `Bearer ${token}`
-        }
-    });
-    if (!response.ok) {
-        const errorResponse = await response.json();
-        throw new Error(
-            errorResponse.errors?.email?.[0]
-            ?? errorResponse.errors?.password?.[0]
-            ?? errorResponse.detail
-            ?? "Request failed");
-    }
-    return response.json();
+    return request("/login", "POST", credentials);
 }
 
 export async function register(credentials: LoginRegisterRequestType): Promise<RegisterResponseType> {
-    const response = await fetch(API_BASE_URL + "/register", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/JSON"
-        },
-        body: JSON.stringify(credentials)
-    });
-    if (response.status != 201) {
-        const errorResponse = await response.json();
-        throw new Error(
-            errorResponse.errors?.email?.[0]
-            ?? errorResponse.errors?.password?.[0]
-            ?? errorResponse.detail
-            ?? "Request failed");
-    }
-    return response.json();
+    return request("/register", "POST", credentials);
 }
+
+export async function getMe(token: string): Promise<GetMeResponseType> {
+    return authenticatedRequest("/me", "GET", token);
+
+
+}
+
