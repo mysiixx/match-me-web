@@ -5,6 +5,9 @@ import {useAuth} from "../../features/auth/UseAuth.tsx";
 import {useNavigate} from "react-router-dom";
 import {getToken} from "../../features/auth/authStorage.ts";
 
+//Kogu login leht on hetkel Test otstarbel.
+//TODO: Luua Material UI komponentidest login / register leht
+
 function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
