@@ -6,6 +6,7 @@ import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import ee.joeltek.match_me.common.CustomAccessDeniedHandler;
 import ee.joeltek.match_me.common.CustomAuthenticationEntryPointHandler;
 import jakarta.servlet.DispatcherType;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -20,9 +21,12 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -43,11 +47,14 @@ public class SecurityConfig {
     SecurityFilterChain devProfileSecurityFilterChain(
             HttpSecurity http,
             CustomAuthenticationEntryPointHandler authenticationEntryPoint,
-            CustomAccessDeniedHandler accessDeniedHandler
+            CustomAccessDeniedHandler accessDeniedHandler,
+            @Value("${frontend-url}") String frontendUrl
     ) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
-
+                .cors((cors) -> cors
+                        .configurationSource(frontendConfigurationSource(frontendUrl))
+                )
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/register").permitAll()
@@ -73,11 +80,14 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             CustomAuthenticationEntryPointHandler authenticationEntryPoint,
-            CustomAccessDeniedHandler accessDeniedHandler
+            CustomAccessDeniedHandler accessDeniedHandler,
+            @Value("${frontend-url}") String frontendUrl
     ) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
-
+                .cors((cors) -> cors
+                        .configurationSource(frontendConfigurationSource(frontendUrl))
+                )
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/register").permitAll()
@@ -96,11 +106,11 @@ public class SecurityConfig {
     }
 
 
-
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
     @Bean
     JwtEncoder jwtEncoder() {
         var jwk = new RSAKey.Builder(this.publicKey).privateKey(this.privateKey).build();
@@ -113,5 +123,15 @@ public class SecurityConfig {
     @Bean
     JwtDecoder jwtDecoder() {
         return NimbusJwtDecoder.withPublicKey(publicKey).build();
+    }
+
+    UrlBasedCorsConfigurationSource frontendConfigurationSource(String frontendUrl) {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(List.of(frontendUrl));
+        configuration.setAllowedMethods(List.of("GET", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("Content-Type", "Authorization"));
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
     }
 }

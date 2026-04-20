@@ -94,7 +94,7 @@ Sõnumivaade, kus kasutaja saab:
 
 ## Routing ja auth staatus
 
-Esialgne routing on loodud.
+Esialgne routing ja auth vundament on loodud.
 
 Olemas on:
 
@@ -102,6 +102,10 @@ Olemas on:
 - route map põhilehtedele
 - placeholder page komponendid
 - `ProtectedRoute` wrapper kaitstud route'idele
+- `AuthProvider` ja auth context
+- JWT salvestamine `localStorage`-isse
+- logout loogika
+- rakenduse käivitumisel sessiooni kontroll `GET /me` endpointiga
 
 Avalik route:
 
@@ -115,20 +119,16 @@ Kaitstud route'id:
 - `/friends`
 - `/chats`
 
-Praegune `ProtectedRoute` kasutab ajutist `isAuthenticated` väärtust.
+Auth käitumine praeguses seisus:
 
-See tähendab:
+- login vorm teeb backendile päringu
+- edukal login'il salvestatakse token ja uuendatakse app-wide auth state
+- lehe värskendamisel taastatakse token storage'ist
+- salvestatud token valideeritakse `GET /me` päringuga
+- vigane või aegunud token eemaldatakse automaatselt
+- kaitstud route'id ei avane ilma kehtiva sessioonita
 
-- päris JWT-põhine auth ei ole veel implementeeritud
-- login/register vormid ei tee veel backend päringuid
-- tokeni salvestamist ja sessiooni taastamist ei ole veel tehtud
-- `GET /me` põhine auth kontroll tuleb järgmises etapis
-
-See on teadlik vaheetapp, et frontend struktuur ja route'id oleksid teistele arendajatele kasutatavad enne päris auth flow valmimist.
-
-Järgmine authiga seotud töö peaks minema eraldi feature branch'i, näiteks:
-
-- `feature-frontend-auth`
+See annab teistele arendajatele kasutatava auth vundamendi, mille peale saab ehitada profiili, bio, sõprade ja chat'i vaateid.
 
 ## Kaustastruktuuri põhimõtted
 
@@ -239,6 +239,12 @@ Näiteks:
 
 Siia lähevad tüübid, mida kasutatakse mitmes kohas.
 
+## Auth tokeni hoidmine
+
+Praegune kokkulepe on hoida JWT tokenit frontendis `localStorage`-is, et lihtsustada auth flow ehitamist ja sessiooni taastamist selle kooliprojekti scope'is.
+
+See on teadlik kompromiss, mitte productioni ideaalvariant. `localStorage` on XSS rünnete korral haavatavam kui `httpOnly` cookie, seega peame vältima kasutaja sisendi toore HTML-na renderdamist ja hoidma Reacti vaikimisi turvalise renderduse kasutuses.
+
 ### `utils`
 
 Puhtad abifunktsioonid, mis ei sõltu Reactist.
@@ -271,12 +277,12 @@ Globaalne või jagatud stiilikiht, kui otsustate hoida osa stiile eraldi failide
 
 ## Järgmised sammud
 
-- sõnastada auth flow
 - paika panna API kliendi põhireeglid
-- luua auth context või muu auth state lahendus
-- lisada JWT salvestamise ja logout loogika
-- ühendada login/register backend endpointidega
-- lisada initial `GET /me` kontroll rakenduse käivitumisel
+- lisada register flow
+- luua ühine authenticated layout ja navigeerimine
+- hakata ehitama `profile`, `bio`, `friends` ja `chats` lehtede päris skeleton'e
+- lisada ühtne API helper auth headeri ja veakäsitluse jaoks
+- täiendada auth voogu `401 Unauthorized` globaalse käsitlusega
 
 ## Märkused
 
