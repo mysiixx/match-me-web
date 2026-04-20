@@ -4,6 +4,7 @@ import {useAuth} from "../../features/auth/UseAuth.tsx";
 import {useNavigate} from "react-router-dom";
 import {getToken} from "../../features/auth/authStorage.ts";
 import {handleLoginSubmit, handleRegisterSubmit} from "../../features/auth/AuthActions.ts";
+import ProfileMenu from "../../components/layout/ProfileMenu.tsx";
 
 //Kogu login leht on hetkel Test otstarbel.
 //TODO: Luua Material UI komponentidest login / register leht
@@ -77,6 +78,7 @@ function LoginPage() {
     return (
         <>
             <h1>Login Page</h1>
+            <ProfileMenu></ProfileMenu>
             <div>{regimeChoicePre}
                 <button onClick={handleRegimeChoice}>{regimeChoice}</button>
             </div>

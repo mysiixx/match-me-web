@@ -1,7 +1,7 @@
 import {type ReactNode, useEffect, useState} from "react";
 import {getToken, removeToken, saveToken} from "./authStorage.ts";
 import {AuthContext} from "./AuthContext.tsx";
-import {getMe} from "../../api/auth.ts";
+import {getMe, type GetMeResponseType} from "../../api/auth.ts";
 
 function AuthProvider({children}: { children: ReactNode }) {
     // Keep the token in React state so auth-dependent UI can re-render immediately.
@@ -9,7 +9,7 @@ function AuthProvider({children}: { children: ReactNode }) {
     const [token, setToken] = useState<string | null>(getToken());
     const [isAuthLoading, setIsAuthLoading] = useState(true);
     const isAuthenticated: boolean = token != null;
-
+    const [userSummary, setUserSummary] = useState<GetMeResponseType | null>(null);
     useEffect(() => {
         // No token means there is nothing to validate with the backend.
         if (token === null) {
@@ -26,9 +26,10 @@ function AuthProvider({children}: { children: ReactNode }) {
             setIsAuthLoading(true);
 
             try {
-                await getMe(savedToken);
+                setUserSummary(await getMe(savedToken));
             } catch (error) {
                 removeToken();
+                setUserSummary(null);
 
                 if (isActive) {
                     setToken(null);
@@ -56,20 +57,21 @@ function AuthProvider({children}: { children: ReactNode }) {
 
     function login(token: string) {
         // After a successful login, persist the token and update React state
-        // so protected routes become available immediately.
+        // so protected routes become available immediately. [token] effect also updates userSummary
         saveToken(token);
         setToken(token);
     }
 
     function logout() {
-        // Logout removes the token from both storage and React state.
+        // Logout removes the token from both storage and React state. Also remove userSummary from state.
         // Updating state triggers a re-render for auth-dependent UI.
         removeToken();
         setToken(null);
+        setUserSummary(null);
     }
 
     return (
-        <AuthContext value={{isAuthenticated, isAuthLoading, login, logout}}>
+        <AuthContext value={{isAuthenticated, isAuthLoading, userSummary, login, logout}}>
             {children}
         </AuthContext>
     )
