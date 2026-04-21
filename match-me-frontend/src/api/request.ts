@@ -11,10 +11,10 @@ export async function request(endpoint: string, method: string, body?: unknown) 
         requestOptions.body = JSON.stringify(body);
     }
 
-    return doFetch(API_BASE_URL + endpoint, requestOptions);
+    return doFetch(API_BASE_URL + endpoint, requestOptions, "json");
 }
 
-export async function authenticatedRequest(endpoint: string, method: string, token: string, body?: unknown) {
+export async function authenticatedRequest(endpoint: string, method: string, token: string, responseType: string, body?: unknown ) {
     const requestOptions: RequestInit = {
         method: method,
         headers: {
@@ -27,10 +27,10 @@ export async function authenticatedRequest(endpoint: string, method: string, tok
         }
         requestOptions.body = JSON.stringify(body);
     }
-    return doFetch(API_BASE_URL + endpoint, requestOptions);
+    return doFetch(API_BASE_URL + endpoint, requestOptions, responseType);
 }
 
-async function doFetch (url: string, requestOptions: RequestInit){
+async function doFetch (url: string, requestOptions: RequestInit, responseType: string){
     const response = await fetch(url, requestOptions);
     if (!response.ok) {
         const errorResponse = await response.json();
@@ -40,5 +40,11 @@ async function doFetch (url: string, requestOptions: RequestInit){
             ?? errorResponse.detail
             ?? "Request failed");
     }
-    return response.json();
+    switch (responseType.toLowerCase()){
+        case "json":
+            return response.json();
+        case "blob":
+            return response.blob();
+    }
+    return response.bytes();
 }

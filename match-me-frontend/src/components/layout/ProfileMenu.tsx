@@ -11,11 +11,16 @@ import PersonAdd from '@mui/icons-material/PersonAdd';
 import Settings from '@mui/icons-material/Settings';
 import Logout from '@mui/icons-material/Logout';
 import {useAuth} from "../../features/auth/UseAuth.tsx";
+import useProtectedImage from "../../hooks/useProtectedImage.ts";
+import {Typography} from "@mui/material";
+import {deepOrange} from "@mui/material/colors";
 
 export default function ProfileMenu() {
     const auth = useAuth();
     const userSummary = auth.userSummary;
     let initials = "";
+    const displayName = userSummary?.displayName;
+    const profileImageUrl = useProtectedImage(userSummary?.profilePictureUrl);
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -44,7 +49,7 @@ export default function ProfileMenu() {
                         aria-haspopup="true"
                         aria-expanded={open ? 'true' : undefined}
                     >
-                        <Avatar sx={{width: 32, height: 32}}>{initials}</Avatar>
+                        <Avatar sx={{width: 42, height: 42, border: 3, borderColor: "primary.main"}} alt={displayName} src={profileImageUrl}>{initials}</Avatar>
                     </IconButton>
                 </Tooltip>
             </Box>

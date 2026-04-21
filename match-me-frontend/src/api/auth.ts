@@ -26,7 +26,7 @@ export async function register(credentials: LoginRegisterRequestType): Promise<R
 }
 
 export async function getMe(token: string): Promise<GetMeResponseType> {
-    return authenticatedRequest("/me", "GET", token);
+    return authenticatedRequest("/me", "GET", token, "json");
 
 
 }

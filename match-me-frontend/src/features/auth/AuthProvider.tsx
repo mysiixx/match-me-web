@@ -71,7 +71,7 @@ function AuthProvider({children}: { children: ReactNode }) {
     }
 
     return (
-        <AuthContext value={{isAuthenticated, isAuthLoading, userSummary, login, logout}}>
+        <AuthContext value={{token, isAuthenticated, isAuthLoading, userSummary, login, logout}}>
             {children}
         </AuthContext>
     )
