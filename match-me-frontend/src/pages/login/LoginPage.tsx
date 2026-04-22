@@ -6,6 +6,7 @@ import {getToken} from "../../features/auth/authStorage.ts";
 import {handleLoginSubmit, handleRegisterSubmit} from "../../features/auth/AuthActions.ts";
 import ProfileMenu from "../../components/layout/ProfileMenu.tsx";
 import TopNav from "../../components/layout/TopNav.tsx";
+import AuthenticatedLayout from "../../components/layout/AuthenticatedLayout.tsx";
 
 //Kogu login leht on hetkel Test otstarbel.
 //TODO: Luua Material UI komponentidest login / register leht
@@ -79,7 +80,6 @@ function LoginPage() {
     return (
         <>
             <h1>Login Page</h1>
-            <TopNav></TopNav>
             <div>{regimeChoicePre}
                 <button onClick={handleRegimeChoice}>{regimeChoice}</button>
             </div>
