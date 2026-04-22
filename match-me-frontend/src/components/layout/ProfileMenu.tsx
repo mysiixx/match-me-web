@@ -12,8 +12,6 @@ import Settings from '@mui/icons-material/Settings';
 import Logout from '@mui/icons-material/Logout';
 import {useAuth} from "../../features/auth/UseAuth.tsx";
 import useProtectedImage from "../../hooks/useProtectedImage.ts";
-import {Typography} from "@mui/material";
-import {deepOrange} from "@mui/material/colors";
 
 export default function ProfileMenu() {
     const auth = useAuth();
