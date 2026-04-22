@@ -1,4 +1,3 @@
-import * as React from 'react';
 import Box from '@mui/material/Box';
 import Avatar from '@mui/material/Avatar';
 import Menu from '@mui/material/Menu';
@@ -12,6 +11,7 @@ import Settings from '@mui/icons-material/Settings';
 import Logout from '@mui/icons-material/Logout';
 import {useAuth} from "../../features/auth/UseAuth.tsx";
 import useProtectedImage from "../../hooks/useProtectedImage.ts";
+import {useState, MouseEvent} from "react";
 
 export default function ProfileMenu() {
     const auth = useAuth();
@@ -19,9 +19,9 @@ export default function ProfileMenu() {
     let initials = "";
     const displayName = userSummary?.displayName;
     const profileImageUrl = useProtectedImage(userSummary?.profilePictureUrl);
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
-    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
     };
     const handleClose = () => {
@@ -36,7 +36,7 @@ export default function ProfileMenu() {
     }
 
     return (
-        <React.Fragment>
+        <>
             <Box sx={{display: 'flex', alignItems: 'center', textAlign: 'center'}}>
                 <Tooltip title="Account settings">
                     <IconButton
@@ -114,6 +114,6 @@ export default function ProfileMenu() {
                     Logout
                 </MenuItem>
             </Menu>
-        </React.Fragment>
+        </>
     );
 }
