@@ -5,20 +5,24 @@ import FriendsPage from "../../pages/friends/FriendsPage.tsx";
 import LoginPage from "../../pages/login/LoginPage.tsx";
 import ProfilePage from "../../pages/profile/ProfilePage.tsx";
 import ProtectedRoute from "./ProtectedRoute.tsx";
+import AuthenticatedLayout from "../../components/layout/AuthenticatedLayout.tsx";
 
 function AppRouter() {
     return (
-            <Routes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route element={<ProtectedRoute />}>
-                    <Route path="/" element={<Navigate to="/profile" replace  />} />
-                    <Route path="/profile" element={<ProfilePage />} />
-                    <Route path="/bio" element={<BioPage />} />
-                    <Route path="/chats" element={<ChatsPage />} />
-                    <Route path="/friends" element={<FriendsPage />} />
-                    <Route path="*" element={<Navigate to="/profile" replace />} />
+        <Routes>
+            <Route path="/login" element={<LoginPage/>}/>
+            <Route element={<ProtectedRoute/>}>
+                <Route element={<AuthenticatedLayout/>}>
+                    <Route path="/" element={<Navigate to="/profile" replace/>}/>
+                    <Route path="/profile" element={<ProfilePage/>}/>
+                    <Route path="/bio" element={<BioPage/>}/>
+                    <Route path="/chats" element={<ChatsPage/>}/>
+                    <Route path="/friends" element={<FriendsPage/>}/>
+                    <Route path="*" element={<Navigate to="/profile" replace/>}/>
                 </Route>
-            </Routes>
+            </Route>
+        </Routes>
     );
 }
+
 export default AppRouter;

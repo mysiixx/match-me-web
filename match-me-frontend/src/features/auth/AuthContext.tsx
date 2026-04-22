@@ -1,9 +1,12 @@
 import {createContext} from "react";
+import type {GetMeResponseType} from "../../api/auth.ts";
 
 
-type AuthContextType = {
+export type AuthContextType = {
+    token: string | null;
     isAuthenticated: boolean;
     isAuthLoading: boolean;
+    userSummary: GetMeResponseType | null,
     login: (token: string) => void;
     logout: () => void;
 };

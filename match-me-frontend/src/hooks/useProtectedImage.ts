@@ -1,0 +1,53 @@
+import {useAuth} from "../features/auth/UseAuth.tsx";
+import {useEffect, useState} from "react";
+import {authenticatedRequest} from "../api/request.ts";
+
+
+function useProtectedImage(url: string | undefined) {
+    const token = useAuth().token;
+    const [profileImageUrl, setProfileImageUrl] = useState<string | null>(null);
+
+    useEffect(() => {
+        // Without a token or image URL, there is nothing to fetch.
+        if (token == null || url == null) {
+            setProfileImageUrl(null);
+            return;
+        }
+
+        // Track whether this effect is still current before updating state.
+        let isActive = true;
+        // Keep a reference to the generated object URL so it can be revoked later.
+        let objectUrl: string | null = null;
+        const activeUrl = url;
+        const activeToken = token;
+
+        async function loadImage() {
+            try {
+                // Protected image endpoints require an authenticated fetch.
+                objectUrl = URL.createObjectURL(await authenticatedRequest(activeUrl, "GET", activeToken, "blob"));
+            } catch (error) {
+                if (isActive) setProfileImageUrl(null);
+                if (error instanceof Error) {
+                    console.log(error.message);
+                } else {
+                    console.log("Unknown Error");
+                }
+            } finally {
+                // Only publish the object URL if the hook instance is still mounted.
+                if (isActive && objectUrl) setProfileImageUrl(objectUrl);
+            }
+        }
+
+        void loadImage();
+
+        // Revoke the temporary browser URL when the effect is replaced or unmounted.
+        return () => {
+            isActive = false;
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+        };
+    }, [token, url]);
+
+    return profileImageUrl;
+}
+
+export default useProtectedImage;

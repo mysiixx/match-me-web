@@ -1,11 +1,15 @@
-import {API_BASE_URL} from "../config/api.ts";
+import {authenticatedRequest, request} from "./request.ts";
 
-export type LoginRequestType = {
+export type LoginRegisterRequestType = {
     email: string;
     password: string;
 }
 export type LoginResponseType = {
     token: string;
+}
+export type RegisterResponseType = {
+    id: number;
+    email: string;
 }
 export type GetMeResponseType = {
     id: number;
@@ -13,29 +17,17 @@ export type GetMeResponseType = {
     profilePictureUrl: string;
 }
 
-export async function login(credentials: LoginRequestType): Promise<LoginResponseType> {
-    const response = await fetch(API_BASE_URL + "/login", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/JSON"
-        },
-        body: JSON.stringify(credentials)
-    });
-    if (!response.ok) {
-        throw new Error('Login failed');
-    }
-    return response.json();
+export async function login(credentials: LoginRegisterRequestType): Promise<LoginResponseType> {
+    return request("/login", "POST", credentials);
+}
+
+export async function register(credentials: LoginRegisterRequestType): Promise<RegisterResponseType> {
+    return request("/register", "POST", credentials);
 }
 
 export async function getMe(token: string): Promise<GetMeResponseType> {
-    const response = await fetch(API_BASE_URL + "/me", {
-        method: "GET",
-        headers: {
-            "Authorization": `Bearer ${token}`
-        }
-    });
-    if (!response.ok) {
-        throw new Error('Request failed');
-    }
-    return response.json();
+    return authenticatedRequest("/me", "GET", token, "json");
+
+
 }
+
