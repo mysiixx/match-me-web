@@ -9,7 +9,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Logout from '@mui/icons-material/Logout';
 import {useAuth} from "../../features/auth/UseAuth.tsx";
 import useProtectedImage from "../../hooks/useProtectedImage.ts";
-import {useState, MouseEvent} from "react";
+import {useState, type MouseEvent} from "react";
 import {useNavigate} from "react-router-dom";
 
 export default function ProfileMenu() {

@@ -22,7 +22,6 @@ Praegune kokkulepe frontendis:
 
 - `/login`
   - kombineeritud login/register vaade
-  - kui kasutaja on juba sisse logitud, suuna edasi avalehele või põhivaatesse
 - `/profile`
   - enda profiili vaatamine
   - profiili muutmine
@@ -100,13 +99,15 @@ Olemas on:
 
 - `BrowserRouter` rakenduse ümber
 - route map põhilehtedele
-- placeholder page komponendid
+- placeholder page komponendid `profile`, `bio`, `friends` ja `chats` vaadetele
 - `ProtectedRoute` wrapper kaitstud route'idele
 - `AuthProvider` ja auth context
 - JWT salvestamine `localStorage` või `sessionStorage`-isse vastavalt `remember me` valikule
 - logout loogika
 - rakenduse käivitumisel sessiooni kontroll `GET /me` endpointiga
 - MUI põhine kombineeritud `/login` vaade login ja register režiimidega
+- authenticated layout koos top nav'iga
+- profile menu, kust saab minna profiili ja teha logout'i
 
 Avalik route:
 
@@ -119,6 +120,7 @@ Kaitstud route'id:
 - `/bio`
 - `/friends`
 - `/chats`
+- kõik muud kaitstud route'id suunatakse praegu `/profile` peale
 
 Auth käitumine praeguses seisus:
 
@@ -133,8 +135,15 @@ Auth käitumine praeguses seisus:
 - salvestatud token valideeritakse `GET /me` päringuga
 - vigane või aegunud token eemaldatakse automaatselt
 - kaitstud route'id ei avane ilma kehtiva sessioonita
+- backendi vead kuvatakse praegu üldise `Alert` komponendina, mitte väljade juures
 
 See annab teistele arendajatele kasutatava auth vundamendi, mille peale saab ehitada profiili, bio, sõprade ja chat'i vaateid.
+
+Praegused piirangud:
+
+- `/login` route ei suuna veel juba autentitud kasutajat automaatselt edasi
+- globaalne `401 Unauthorized` käsitlus ei ole veel rakendatud
+- profile, bio, friends ja chats lehed on veel placeholderid
 
 ## Kaustastruktuuri põhimõtted
 
@@ -208,6 +217,12 @@ Näited:
 
 Kui komponent ei kuulu ühe konkreetse feature alla ja on korduvkasutatav, siis võiks ta olla siin.
 
+Praeguses seisus on olemas:
+
+- `components/layout/AuthenticatedLayout`
+- `components/layout/TopNav`
+- `components/layout/ProfileMenu`
+
 ### `api`
 
 Backendiga suhtlemise kiht. Siia hakkavad minema:
@@ -218,6 +233,17 @@ Backendiga suhtlemise kiht. Siia hakkavad minema:
 - endpointide kaupa jaotatud API failid
 
 Eesmärk on vältida olukorda, kus `fetch` või `axios` kutsed on laiali igas komponendis.
+
+Praegu olemas:
+
+- `api/request.ts`
+  - avalikud päringud
+  - tokeniga autentitud päringud
+  - lihtsustatud veakäsitlus
+- `api/auth.ts`
+  - `POST /login`
+  - `POST /register`
+  - `GET /me`
 
 ### `hooks`
 
@@ -230,6 +256,13 @@ Näiteks:
 - muud korduvkasutatavad React hook'id
 
 Kui hook teenindab ainult ühte domeeni, siis võib ta sobida paremini vastava `features` kausta sisse.
+
+Praeguses seisus on olemas:
+
+- `useProtectedImage`
+  - laeb tokeniga kaitstud pildi blobina
+  - loob sellest object URL-i
+  - revoke'ib ajutise URL-i cleanup'is
 
 ### `types`
 
@@ -255,6 +288,12 @@ Praegune kokkulepe on hoida JWT tokenit frontendis kahel viisil:
 `AuthProvider` taastab sessiooni rakenduse käivitumisel storage'ist ja valideerib tokeni `GET /me` endpointiga.
 
 See on teadlik kompromiss, mitte productioni ideaalvariant. Nii `localStorage` kui `sessionStorage` on XSS rünnete korral haavatavamad kui `httpOnly` cookie, seega peame vältima kasutaja sisendi toore HTML-na renderdamist ja hoidma Reacti vaikimisi turvalise renderduse kasutuses.
+
+Praegune auth state mudel:
+
+- storage hoiab tokeni üle refreshi
+- `AuthContext` hoiab jooksvat auth state'i Reacti sees
+- app bootstrap loeb tokeni storage'ist ja kontrollib selle kehtivust backendiga
 
 ### `utils`
 
@@ -289,8 +328,12 @@ Globaalne või jagatud stiilikiht, kui otsustate hoida osa stiile eraldi failide
 ## Järgmised sammud
 
 - paika panna API kliendi põhireeglid
-- hakata ehitama `profile`, `bio`, `friends` ja `chats` lehtede päris skeleton'e
-- lisada ühtne API helper auth headeri ja veakäsitluse jaoks
+- viia auth vormi valideerimine täielikult `onSubmit` põhisele voole
+- viia backendi väljadepõhised vead vormi `TextField` komponentide juurde
+- eemaldada build vead `request.ts` ja `ProfileMenu.tsx` failidest
+- lisada `/login` route'ile redirect juba autentitud kasutaja jaoks
+- hakata ehitama `profile`, `bio`, `friends` ja `chats` lehtede päris sisu
+- täiendada API helperit struktureeritud veainfo edasiandmiseks
 - täiendada auth voogu `401 Unauthorized` globaalse käsitlusega
 
 ## Märkused
