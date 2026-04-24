@@ -6,12 +6,11 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
-import PersonAdd from '@mui/icons-material/PersonAdd';
-import Settings from '@mui/icons-material/Settings';
 import Logout from '@mui/icons-material/Logout';
 import {useAuth} from "../../features/auth/UseAuth.tsx";
 import useProtectedImage from "../../hooks/useProtectedImage.ts";
 import {useState, MouseEvent} from "react";
+import {useNavigate} from "react-router-dom";
 
 export default function ProfileMenu() {
     const auth = useAuth();
@@ -21,11 +20,23 @@ export default function ProfileMenu() {
     const profileImageUrl = useProtectedImage(userSummary?.profilePictureUrl);
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
+    const navigate = useNavigate();
+
     const handleClick = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
     };
-    const handleClose = () => {
+    const handleClose = (action: string) => {
         setAnchorEl(null);
+        switch (action){
+            case "profile":
+                navigate("/profile");
+                break;
+            case "logout":
+                auth.logout();
+                break;
+            default:
+                break;
+        }
     };
     if (userSummary) {
         if (userSummary.displayName.trim().includes(" ")){
@@ -55,8 +66,8 @@ export default function ProfileMenu() {
                 anchorEl={anchorEl}
                 id="account-menu"
                 open={open}
-                onClose={handleClose}
-                onClick={handleClose}
+                onClose={() => handleClose('none')}
+                onClick={() => handleClose('none')}
                 slotProps={{
                     paper: {
                         elevation: 0,
@@ -88,26 +99,11 @@ export default function ProfileMenu() {
                 transformOrigin={{horizontal: 'right', vertical: 'top'}}
                 anchorOrigin={{horizontal: 'right', vertical: 'bottom'}}
             >
-                <MenuItem onClick={handleClose}>
-                    <Avatar/> Profile
-                </MenuItem>
-                <MenuItem onClick={handleClose}>
-                    <Avatar/> My account
+                <MenuItem onClick={() => handleClose('profile')}>
+                    <Avatar/> My Profile
                 </MenuItem>
                 <Divider/>
-                <MenuItem onClick={handleClose}>
-                    <ListItemIcon>
-                        <PersonAdd fontSize="small"/>
-                    </ListItemIcon>
-                    Add another account
-                </MenuItem>
-                <MenuItem onClick={handleClose}>
-                    <ListItemIcon>
-                        <Settings fontSize="small"/>
-                    </ListItemIcon>
-                    Settings
-                </MenuItem>
-                <MenuItem onClick={handleClose}>
+                <MenuItem onClick={() => handleClose('logout')}>
                     <ListItemIcon>
                         <Logout fontSize="small"/>
                     </ListItemIcon>

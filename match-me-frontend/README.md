@@ -103,9 +103,10 @@ Olemas on:
 - placeholder page komponendid
 - `ProtectedRoute` wrapper kaitstud route'idele
 - `AuthProvider` ja auth context
-- JWT salvestamine `localStorage`-isse
+- JWT salvestamine `localStorage` või `sessionStorage`-isse vastavalt `remember me` valikule
 - logout loogika
 - rakenduse käivitumisel sessiooni kontroll `GET /me` endpointiga
+- MUI põhine kombineeritud `/login` vaade login ja register režiimidega
 
 Avalik route:
 
@@ -121,8 +122,13 @@ Kaitstud route'id:
 
 Auth käitumine praeguses seisus:
 
+- login ja register kasutavad sama MUI vormivaadet
+- vorm toetab frontend valideerimist emaili ja parooli jaoks
 - login vorm teeb backendile päringu
-- edukal login'il salvestatakse token ja uuendatakse app-wide auth state
+- register vorm teeb backendile päringu ja logib kasutaja seejärel sisse
+- edukal login'il salvestatakse token valitud storage'isse ja uuendatakse app-wide auth state
+- `remember me` korral kasutatakse `localStorage`-it
+- kui `remember me` ei ole valitud, kasutatakse `sessionStorage`-it
 - lehe värskendamisel taastatakse token storage'ist
 - salvestatud token valideeritakse `GET /me` päringuga
 - vigane või aegunud token eemaldatakse automaatselt
@@ -241,9 +247,14 @@ Siia lähevad tüübid, mida kasutatakse mitmes kohas.
 
 ## Auth tokeni hoidmine
 
-Praegune kokkulepe on hoida JWT tokenit frontendis `localStorage`-is, et lihtsustada auth flow ehitamist ja sessiooni taastamist selle kooliprojekti scope'is.
+Praegune kokkulepe on hoida JWT tokenit frontendis kahel viisil:
 
-See on teadlik kompromiss, mitte productioni ideaalvariant. `localStorage` on XSS rünnete korral haavatavam kui `httpOnly` cookie, seega peame vältima kasutaja sisendi toore HTML-na renderdamist ja hoidma Reacti vaikimisi turvalise renderduse kasutuses.
+- `localStorage`, kui kasutaja valib `remember me`
+- `sessionStorage`, kui kasutaja `remember me` valikut ei tee
+
+`AuthProvider` taastab sessiooni rakenduse käivitumisel storage'ist ja valideerib tokeni `GET /me` endpointiga.
+
+See on teadlik kompromiss, mitte productioni ideaalvariant. Nii `localStorage` kui `sessionStorage` on XSS rünnete korral haavatavamad kui `httpOnly` cookie, seega peame vältima kasutaja sisendi toore HTML-na renderdamist ja hoidma Reacti vaikimisi turvalise renderduse kasutuses.
 
 ### `utils`
 
@@ -278,8 +289,6 @@ Globaalne või jagatud stiilikiht, kui otsustate hoida osa stiile eraldi failide
 ## Järgmised sammud
 
 - paika panna API kliendi põhireeglid
-- lisada register flow
-- luua ühine authenticated layout ja navigeerimine
 - hakata ehitama `profile`, `bio`, `friends` ja `chats` lehtede päris skeleton'e
 - lisada ühtne API helper auth headeri ja veakäsitluse jaoks
 - täiendada auth voogu `401 Unauthorized` globaalse käsitlusega
