@@ -58,7 +58,7 @@ function AuthProvider({children}: { children: ReactNode }) {
     function login(token: string, remember: boolean) {
         // After a successful login, persist the token and update React state
         // so protected routes become available immediately. [token] effect also updates userSummary
-        if (remember) saveToken(token);
+        saveToken(token, remember);
         setToken(token);
     }
 
