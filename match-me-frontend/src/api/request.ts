@@ -15,16 +15,18 @@ export async function request(endpoint: string, method: string, body?: unknown) 
 }
 
 export async function authenticatedRequest(endpoint: string, method: string, token: string, responseType: "json" | "blob", body?: unknown ) {
+    const headers: Record<string, string> = {
+        "Authorization": `Bearer ${token}`
+    }
+    if (body != undefined) {
+        headers["Content-Type"] = "application/json";
+    }
+
     const requestOptions: RequestInit = {
         method: method,
-        headers: {
-            "Authorization": `Bearer ${token}`
-        }
+        headers: headers
     };
     if (body != undefined) {
-        if (requestOptions.headers) {
-            requestOptions.headers["Content-Type"] = "application/json";
-        }
         requestOptions.body = JSON.stringify(body);
     }
     return doFetch(API_BASE_URL + endpoint, requestOptions, responseType);

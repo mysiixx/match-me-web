@@ -5,12 +5,12 @@ import {authenticatedRequest} from "../api/request.ts";
 
 function useProtectedImage(url: string | undefined) {
     const token = useAuth().token;
-    const [profileImageUrl, setProfileImageUrl] = useState<string | null>(null);
+    const [profileImageUrl, setProfileImageUrl] = useState<string | undefined>(undefined);
 
     useEffect(() => {
         // Without a token or image URL, there is nothing to fetch.
         if (token == null || url == null) {
-            setProfileImageUrl(null);
+            setProfileImageUrl(undefined);
             return;
         }
 
@@ -26,7 +26,7 @@ function useProtectedImage(url: string | undefined) {
                 // Protected image endpoints require an authenticated fetch.
                 objectUrl = URL.createObjectURL(await authenticatedRequest(activeUrl, "GET", activeToken, "blob"));
             } catch (error) {
-                if (isActive) setProfileImageUrl(null);
+                if (isActive) setProfileImageUrl(undefined);
                 if (error instanceof Error) {
                     console.log(error.message);
                 } else {
