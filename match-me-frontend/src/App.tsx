@@ -3,7 +3,6 @@ import AppRouter from "./app/router/AppRouter.tsx";
 import AuthProvider from "./features/auth/AuthProvider.tsx";
 
 function App() {
-
   return (
       <AuthProvider>
           <BrowserRouter>
