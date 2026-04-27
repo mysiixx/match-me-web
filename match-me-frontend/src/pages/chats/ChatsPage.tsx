@@ -4,7 +4,7 @@ import {Container, Grid} from "@mui/material";
 
 function ChatsPage() {
     return (
-        <Container fixed sx={{ flex: 1, display: "flex"}}>
+        <Container fixed sx={{ flex: 1, display: "flex", marginTop: 2}}>
             <Grid container spacing={2} sx={{ flex: 1, display: "flex"}}>
                 <Grid size={4} sx={{ display: "flex"}}>
                     <ChatsList ></ChatsList>

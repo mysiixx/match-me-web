@@ -1,4 +1,3 @@
-import Grid from "@mui/material/Grid";
 import Badge from "@mui/material/Badge";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
@@ -6,7 +5,7 @@ import Typography from "@mui/material/Typography";
 
 function MessageHeader() {
     return (
-        <Box sx={{display:'flex', flexDirection: 'row', columnGap: '20px' }} >
+        <Box sx={{display:'flex', flexDirection: 'row', columnGap: '20px', bgcolor: "primary.light", padding: 1 }} >
             <Badge
                 overlap="circular"
                 anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}

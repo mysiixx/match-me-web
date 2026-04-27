@@ -1,12 +1,14 @@
 import {Paper} from "@mui/material";
 import MessageHeader from "./MessageHeader.tsx";
+import MessageBody from "./MessageBody.tsx";
+import MessageInput from "./MessageInput.tsx";
 
 function MessageWindow() {
     return (
-        <Paper sx={{flex: 1, display: "flex", flexDirection: "column", minHeight: 0, padding: 2}}>
+        <Paper sx={{flex: 1, display: "flex", flexDirection: "column", minHeight: 0, overflow: "hidden"}}>
             <MessageHeader></MessageHeader>
-            {/*<MessageBody></MessageBody>
-            <MessageFooter></MessageFooter>*/}
+            <MessageBody></MessageBody>
+            <MessageInput></MessageInput>
         </Paper>
     );
 }
