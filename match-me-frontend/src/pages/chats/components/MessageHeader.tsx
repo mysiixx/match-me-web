@@ -2,10 +2,25 @@ import Badge from "@mui/material/Badge";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import {useTheme} from "@mui/material/styles";
+import Button from "@mui/material/Button";
+import ArrowBack from '@mui/icons-material/ArrowBack';
 
-function MessageHeader() {
+interface MessageHeaderProps {
+    onChatSelect?: ((chatId: number | null) => void),
+    chatId?: number | null
+}
+
+function MessageHeader({onChatSelect, chatId}: MessageHeaderProps) {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
+
     return (
-        <Box sx={{display:'flex', flexDirection: 'row', columnGap: '20px', bgcolor: "primary.light", padding: 1 }} >
+        <Box sx={{display: 'flex', flexDirection: 'row', columnGap: '20px', bgcolor: "primary.light", padding: 1}}>
+            {isMobile && (
+                <Button onClick={() => onChatSelect?.(null)} sx={{maxWidth: "32px", minWidth: "unset", marginRight: -2}}><ArrowBack/></Button>
+            )}
             <Badge
                 overlap="circular"
                 anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
@@ -18,6 +33,7 @@ function MessageHeader() {
             </Badge>
             <Typography>
                 {'displayName'}
+                {chatId}
             </Typography>
 
         </Box>

@@ -6,8 +6,8 @@ import Paper from '@mui/material/Paper';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 
-
 const Item = styled(Paper)(({theme}) => ({
+    cursor: "pointer",
     backgroundColor: '#fff',
     '&:hover': {
         backgroundColor: "#f5f5f5",
@@ -22,14 +22,18 @@ const Item = styled(Paper)(({theme}) => ({
     flexGrow: 1,
     ...theme.applyStyles('dark', {
         backgroundColor: '#1A2027',
-    }),
+    })
 }));
 
-function ChatLabel() {
+interface ChatLabelProps {
+    onChatSelect?: (chatId: number) => void
+}
+
+function ChatLabel({onChatSelect}: ChatLabelProps) {
     return (
         <Stack>
-            <Item>
-                <Grid container spacing={2}>
+            <Item onClick={() => onChatSelect?.(1)}>
+                <Grid container spacing={2} >
                     <Grid size={2}>
                         <Badge
                             overlap="circular"
