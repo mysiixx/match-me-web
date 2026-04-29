@@ -23,17 +23,17 @@ public class UserProfile {
 
     @Getter
     @Setter
-    @Column(unique = true)
+    @Column(length = 50, unique = true)
     private String displayName;
 
     @Getter
     @Setter
-    @Column
+    @Column(length = 50)
     private String firstName;
 
     @Getter
     @Setter
-    @Column
+    @Column(length = 50)
     private String lastName;
 
     @Getter
@@ -43,7 +43,7 @@ public class UserProfile {
 
     @Getter
     @Setter
-    @Column
+    @Column(length = 50)
     private String city;
 
     @Getter

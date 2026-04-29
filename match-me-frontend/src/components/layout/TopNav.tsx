@@ -9,7 +9,7 @@ export default function TopNav() {
         <Box sx={{display: "flex", alignItems: "center", justifyContent: "center", gap: "5%"}}>
             <Box sx={{display: "flex", alignItems: "center", columnGap: "5%", whiteSpace: "nowrap"}}>
                 <Link component={NavLink} to="/"><img height={48} alt="Archetype Match logo" src="/logo.png"/></Link>
-                <Button component={NavLink} to="/" variant="h2" sx={ (theme) => ({
+                <Button component={NavLink} to="/" variant="text" sx={ (theme) => ({
                     ...theme.typography.h3,
                     textTransform: 'none',
                     display: {xs: 'none', sm: 'block'},
