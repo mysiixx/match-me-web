@@ -6,6 +6,7 @@ import LoginPage from "../../pages/login/LoginPage.tsx";
 import ProfilePage from "../../pages/profile/ProfilePage.tsx";
 import ProtectedRoute from "./ProtectedRoute.tsx";
 import AuthenticatedLayout from "../../components/layout/AuthenticatedLayout.tsx";
+import PublicProfilePage from "../../pages/profile/PublicProfilePage.tsx";
 
 function AppRouter() {
     return (
@@ -15,6 +16,8 @@ function AppRouter() {
                 <Route element={<AuthenticatedLayout/>}>
                     <Route path="/" element={<Navigate to="/profile" replace/>}/>
                     <Route path="/profile" element={<ProfilePage/>}/>
+                    <Route path="/profile" element={<ProfilePage/>}/>
+                    <Route path="/profile/:id" element={<PublicProfilePage/>}/>
                     <Route path="/bio" element={<BioPage/>}/>
                     <Route path="/chats" element={<ChatsPage/>}/>
                     <Route path="/friends" element={<FriendsPage/>}/>
