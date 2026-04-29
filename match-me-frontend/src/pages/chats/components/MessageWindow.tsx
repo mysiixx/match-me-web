@@ -11,7 +11,16 @@ interface MessageWindowProps {
 
 function MessageWindow({onBack, selectedChatId}: MessageWindowProps) {
     return (
-        <Paper sx={{flex: 1, display: "flex", flexDirection: "column", minHeight: 0, overflow: "hidden"}}>
+        <Paper
+            sx={{
+                flex: 1,
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                minHeight: 0,
+                overflow: "hidden",
+            }}
+        >
             <MessageHeader onBack={onBack} selectedChatId={selectedChatId}></MessageHeader>
             <MessageBody></MessageBody>
             <MessageInput></MessageInput>

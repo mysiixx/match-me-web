@@ -15,7 +15,12 @@ function MessageInput() {
     return (
         <Box
             component="form"
-            sx={{'& > :not(style)': {m: 1, width: '100%'}, display: "flex", marginTop: "auto"}}
+            sx={{
+                '& > :not(style)': {m: 1, width: '100%'},
+                display: "flex",
+                marginTop: "auto",
+                flexShrink: 0,
+            }}
             noValidate
             autoComplete="off"
             onSubmit={handleSubmit}

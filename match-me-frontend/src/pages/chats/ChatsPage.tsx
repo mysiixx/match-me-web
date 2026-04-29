@@ -1,11 +1,11 @@
 import ChatsList from "./components/ChatsList.tsx";
 import MessageWindow from "./components/MessageWindow.tsx";
 import Container from "@mui/material/Container";
-import Grid from "@mui/material/Grid";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import {useTheme} from "@mui/material/styles";
 import Paper from "@mui/material/Paper";
 import {useNavigate, useParams} from "react-router-dom";
+import Box from "@mui/material/Box";
 
 function ChatsPage() {
     const theme = useTheme();
@@ -22,19 +22,63 @@ function ChatsPage() {
     };
 
     return (
-        <Container fixed sx={{flex: 1, display: "flex", marginTop: 2}}>
+        <Container
+            fixed
+            sx={{
+                flex: 1,
+                height: "100%",
+                minHeight: 0,
+                display: "flex",
+                overflow: "hidden",
+                py: 2,
+            }}
+        >
             {!isMobile && (
-                <Grid container spacing={2} sx={{flex: 1, display: "flex"}}>
-                    <Grid size={4} sx={{display: "flex"}}>
+                <Box
+                    sx={{
+                        flex: 1,
+                        height: "100%",
+                        minHeight: 0,
+                        display: "flex",
+                        gap: 2,
+                        overflow: "hidden",
+                    }}
+                >
+                    <Box
+                        sx={{
+                            flex: "0 0 30%",
+                            minWidth: 0,
+                            minHeight: 0,
+                            display: "flex",
+                            overflow: "hidden",
+                        }}
+                    >
                         <ChatsList onChatSelect={handleChatSelect}/>
-                    </Grid>
-                    <Grid size={8} sx={{display: "flex"}}>
+                    </Box>
+                    <Box
+                        sx={{
+                            flex: "1 1 70%",
+                            minWidth: 0,
+                            minHeight: 0,
+                            display: "flex",
+                            overflow: "hidden",
+                        }}
+                    >
                         <MessageWindow onBack={handleBack} selectedChatId={selectedChatId}/>
-                    </Grid>
-                </Grid>
+                    </Box>
+                </Box>
             )}
             {isMobile && (
-                <Paper sx={{flex: 1, display: "flex", overflow: "hidden"}}>
+                <Paper
+                    sx={{
+                        flex: 1,
+                        height: "100%",
+                        minHeight: 0,
+                        display: "flex",
+                        flexDirection: "column",
+                        overflow: "hidden",
+                    }}
+                >
                     {selectedChatId == undefined && (
                         <ChatsList onChatSelect={handleChatSelect}/>
                     )}
