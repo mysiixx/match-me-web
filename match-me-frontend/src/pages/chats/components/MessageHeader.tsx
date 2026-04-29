@@ -8,18 +8,19 @@ import Button from "@mui/material/Button";
 import ArrowBack from '@mui/icons-material/ArrowBack';
 
 interface MessageHeaderProps {
-    onChatSelect?: ((chatId: number | null) => void),
-    selectedChatId?: number | null
+    onBack?: () => void,
+    selectedChatId?: string | undefined
 }
 
-function MessageHeader({onChatSelect, selectedChatId}: MessageHeaderProps) {
+function MessageHeader({onBack, selectedChatId}: MessageHeaderProps) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
 
     return (
         <Box sx={{display: 'flex', flexDirection: 'row', columnGap: '20px', bgcolor: "primary.light", padding: 1}}>
             {isMobile && (
-                <Button onClick={() => onChatSelect?.(null)} sx={{maxWidth: "32px", minWidth: "unset", marginRight: -2}}><ArrowBack/></Button>
+                <Button onClick={() => onBack?.()}
+                        sx={{maxWidth: "32px", minWidth: "unset", marginRight: -2}}><ArrowBack/></Button>
             )}
             <Badge
                 overlap="circular"

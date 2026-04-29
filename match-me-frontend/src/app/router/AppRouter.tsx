@@ -17,6 +17,7 @@ function AppRouter() {
                     <Route path="/profile" element={<ProfilePage/>}/>
                     <Route path="/bio" element={<BioPage/>}/>
                     <Route path="/chats" element={<ChatsPage/>}/>
+                    <Route path="/chats/:chatId" element={<ChatsPage/>}/>
                     <Route path="/friends" element={<FriendsPage/>}/>
                     <Route path="*" element={<Navigate to="/profile" replace/>}/>
                 </Route>

@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import ChatLabel from "./ChatLabel.tsx";
 
 interface ChatsListProps {
-    onChatSelect?: (chatId: number) => void
+    onChatSelect?: (chatId: string | undefined) => void
 }
 
 function ChatsList({onChatSelect}: ChatsListProps) {

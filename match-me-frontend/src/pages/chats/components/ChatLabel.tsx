@@ -26,13 +26,13 @@ const Item = styled(Paper)(({theme}) => ({
 }));
 
 interface ChatLabelProps {
-    onChatSelect?: (chatId: number) => void
+    onChatSelect?: (chatId: string | undefined) => void
 }
 
 function ChatLabel({onChatSelect}: ChatLabelProps) {
     return (
         <Stack>
-            <Item onClick={() => onChatSelect?.(1)}>
+            <Item onClick={() => onChatSelect?.("1")}>
                 <Grid container spacing={2} >
                     <Grid size={2}>
                         <Badge

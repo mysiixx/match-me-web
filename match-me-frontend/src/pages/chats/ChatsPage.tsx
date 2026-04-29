@@ -5,15 +5,20 @@ import Grid from "@mui/material/Grid";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import {useTheme} from "@mui/material/styles";
 import Paper from "@mui/material/Paper";
-import {useState} from "react";
+import {useNavigate, useParams} from "react-router-dom";
 
 function ChatsPage() {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
-    const [selectedChatId, setSelectedChatId] = useState<number | null>(null);
+    const navigate = useNavigate();
+    const selectedChatId = useParams().chatId;
 
-    const handleChatSelect = (chatId: number | null) => {
-        setSelectedChatId(chatId);
+    const handleChatSelect = (chatId: string) => {
+        navigate(`/chats/${chatId}`)
+    };
+
+    const handleBack = () => {
+        navigate("/chats");
     };
 
     return (
@@ -24,17 +29,17 @@ function ChatsPage() {
                         <ChatsList onChatSelect={handleChatSelect}/>
                     </Grid>
                     <Grid size={8} sx={{display: "flex"}}>
-                        <MessageWindow onChatSelect={handleChatSelect} selectedChatId={selectedChatId}/>
+                        <MessageWindow onBack={handleBack} selectedChatId={selectedChatId}/>
                     </Grid>
                 </Grid>
             )}
             {isMobile && (
                 <Paper sx={{flex: 1, display: "flex", overflow: "hidden"}}>
-                    {selectedChatId == null && (
+                    {selectedChatId == undefined && (
                         <ChatsList onChatSelect={handleChatSelect}/>
                     )}
-                    {selectedChatId != null && (
-                        <MessageWindow onChatSelect={handleChatSelect} selectedChatId={selectedChatId}/>
+                    {selectedChatId != undefined && (
+                        <MessageWindow onBack={handleBack} selectedChatId={selectedChatId}/>
                     )}
 
                 </Paper>
