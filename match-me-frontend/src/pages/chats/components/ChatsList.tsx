@@ -14,7 +14,9 @@ function ChatsList({onChatSelect}: ChatsListProps) {
             display: "flex",
             minHeight: 0,
             flexDirection: "column",
-            rowGap: 1
+            rowGap: 1,
+            height: "100%",
+            overflowY: "scroll"
         }}>
             <Typography variant="h4" sx={{bgcolor: "primary.light", padding: 2}}>Chats</Typography>
             <ChatLabel onChatSelect={onChatSelect} />

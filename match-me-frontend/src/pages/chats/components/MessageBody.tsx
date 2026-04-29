@@ -1,9 +1,13 @@
 import MessageBubble from "./MessageBubble.tsx";
+import Box from "@mui/material/Box";
 
 
 function MessageBody() {
     return (
-        <MessageBubble></MessageBubble>
+        <Box sx={{height: "100%", overflowY: "scroll"}}>
+            <MessageBubble></MessageBubble>
+        </Box>
+
     );
 }
 

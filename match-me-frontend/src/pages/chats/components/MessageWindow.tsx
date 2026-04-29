@@ -6,13 +6,13 @@ import MessageInput from "./MessageInput.tsx";
 
 interface MessageWindowProps {
     onChatSelect?: (chatId: number | null) => void,
-    chatId?: number | null
+    selectedChatId?: number | null
 }
 
-function MessageWindow({onChatSelect, chatId}: MessageWindowProps) {
+function MessageWindow({onChatSelect, selectedChatId}: MessageWindowProps) {
     return (
         <Paper sx={{flex: 1, display: "flex", flexDirection: "column", minHeight: 0, overflow: "hidden"}}>
-            <MessageHeader onChatSelect={onChatSelect} chatId={chatId}></MessageHeader>
+            <MessageHeader onChatSelect={onChatSelect} selectedChatId={selectedChatId}></MessageHeader>
             <MessageBody></MessageBody>
             <MessageInput></MessageInput>
         </Paper>

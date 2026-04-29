@@ -24,7 +24,7 @@ function ChatsPage() {
                         <ChatsList onChatSelect={handleChatSelect}/>
                     </Grid>
                     <Grid size={8} sx={{display: "flex"}}>
-                        <MessageWindow onChatSelect={handleChatSelect} chatId={selectedChatId}/>
+                        <MessageWindow onChatSelect={handleChatSelect} selectedChatId={selectedChatId}/>
                     </Grid>
                 </Grid>
             )}
@@ -34,7 +34,7 @@ function ChatsPage() {
                         <ChatsList onChatSelect={handleChatSelect}/>
                     )}
                     {selectedChatId != null && (
-                        <MessageWindow onChatSelect={handleChatSelect} chatId={selectedChatId}/>
+                        <MessageWindow onChatSelect={handleChatSelect} selectedChatId={selectedChatId}/>
                     )}
 
                 </Paper>

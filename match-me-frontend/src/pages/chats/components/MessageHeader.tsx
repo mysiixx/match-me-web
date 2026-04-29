@@ -9,10 +9,10 @@ import ArrowBack from '@mui/icons-material/ArrowBack';
 
 interface MessageHeaderProps {
     onChatSelect?: ((chatId: number | null) => void),
-    chatId?: number | null
+    selectedChatId?: number | null
 }
 
-function MessageHeader({onChatSelect, chatId}: MessageHeaderProps) {
+function MessageHeader({onChatSelect, selectedChatId}: MessageHeaderProps) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
 
@@ -33,9 +33,8 @@ function MessageHeader({onChatSelect, chatId}: MessageHeaderProps) {
             </Badge>
             <Typography>
                 {'displayName'}
-                {chatId}
+                {selectedChatId}
             </Typography>
-
         </Box>
     )
         ;
