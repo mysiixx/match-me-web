@@ -1,0 +1,78 @@
+import Stack from '@mui/material/Stack';
+import Card from '@mui/material/Card';
+import CardHeader from '@mui/material/CardHeader';
+import CardContent from '@mui/material/CardContent';
+import Avatar from '@mui/material/Avatar';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
+import NotInterestedIcon from '@mui/icons-material/NotInterested';
+import AddIcon from '@mui/icons-material/Add';
+
+import useProtectedImage from '../../../hooks/useProtectedImage';
+import { useGetProfile } from '../../../features/recommendations/useProfile';
+
+type RecommendationCardProps = {
+    id: number;
+}
+
+/*  TODO
+    Buttons:
+    - Add friend
+    - Dismiss recommendation
+*/
+
+export default function RecommendationCard(recommendation: RecommendationCardProps) {
+    const id = recommendation.id;
+    
+    // Hooks before early returns
+    const profile = useGetProfile(id);
+    const img = useProtectedImage(profile?.profilePictureUrl);
+
+    if(!profile) return "Loading...";
+
+    const displayName: string = profile.displayName;
+    const aboutMe: string = profile.aboutMe;
+    const city: string = profile.city;
+    const archetype: string = profile.archetype;
+    
+    return (
+        <Card sx={{ maxWidth: 350 }}>
+            <CardHeader
+                sx={{ pb: 0 }}
+                avatar={<Avatar src={img} />}
+                title={displayName}
+                subheader={
+                    <Stack>
+                        <span>{city}</span>
+                        <span>{archetype}</span>
+                    </Stack>
+                }
+                action={
+                    <Stack direction={"row"}>
+                        <IconButton 
+                            aria-label='add'
+                            onClick={() => {
+                                alert('added');
+                            }}
+                        >
+                            <AddIcon />
+                        </IconButton>
+                        <IconButton 
+                            aria-label='dismiss'
+                            onClick={() => {
+                                alert('dismissed');
+                            }}
+                        >
+                            <NotInterestedIcon fontSize="small" />
+                        </IconButton>
+                    </Stack>
+                }
+            />
+            <CardContent>
+                <Typography variant="body2">
+                    {aboutMe}
+                </Typography>
+            </CardContent>
+        </Card>
+    );
+}
