@@ -5,6 +5,7 @@ import ee.joeltek.match_me.bio.BioService;
 import ee.joeltek.match_me.bio.UserBio;
 import ee.joeltek.match_me.location.UserLocationRepository;
 import ee.joeltek.match_me.common.BusinessRuleException;
+import ee.joeltek.match_me.connection.ConnectionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ public class RecommendationService {
     private final DismissedRecommendationRepository dismissedRepository;
     private final RecommendationRepository recommendationRepository;
     private final UserLocationRepository userLocationRepository;
+    private final ConnectionRepository connectionRepository;
 
     @Transactional
     public List<RecommendationResponse> getRecommendationsForUser(Long userId) {
@@ -47,7 +49,9 @@ public class RecommendationService {
 
             // Skip if already dismissed or recommended before
             if (dismissedRepository.existsByUserIdAndDismissedUserId(userId, targetUserId) ||
-                    recommendationRepository.existsByOwnerUserIdAndRecommendedUserId(userId, targetUserId)) {
+                    recommendationRepository.existsByOwnerUserIdAndRecommendedUserId(userId, targetUserId) ||
+                    connectionRepository.existsBySenderIdAndReceiverId(userId, targetUserId) ||
+                    connectionRepository.existsBySenderIdAndReceiverId(targetUserId, userId)) {
                 continue;
             }
 
@@ -96,10 +100,13 @@ public class RecommendationService {
                 .orElseThrow(() -> new BusinessRuleException(HttpStatus.FORBIDDEN, "Bio not found for user: " + userId));
     }
 
+    @Transactional
     public void dismissRecommendation(Long userId, Long targetUserId) {
         // Save the dismissal so this user doesn't show up in the feed again
+        // And remove the recommendation from database
         if (!dismissedRepository.existsByUserIdAndDismissedUserId(userId, targetUserId)) {
             dismissedRepository.save(new DismissedRecommendation(userId, targetUserId));
+            recommendationRepository.deleteByOwnerUserIdAndRecommendedUserId(userId, targetUserId);
         }
     }
 
