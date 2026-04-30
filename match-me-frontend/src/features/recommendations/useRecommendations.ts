@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../auth/UseAuth';
-import { getRecommendations } from '../../api/recommendations';
+import { getRecommendations, dismissRecommendation } from '../../api/recommendations';
 import type { RecommendationsResponse } from './types/Recommendation';
 
 // Gets recommendations and returns ids
@@ -8,17 +8,33 @@ export function useGetRecommendations() {
     const [recommendations, setRecommendations] = useState<RecommendationsResponse>([]);
     const token = useAuth().token;
 
-    useEffect(() => {
-        async function fetchData() {
-            if(!token) return;
-            const res = await getRecommendations(token);
-            const ids = res.map((id: RecommendationsResponse) => id);
-                
-            setRecommendations(ids);
-        }
-
-        fetchData();
+    const fetchRecommendations = useCallback(async () => {
+        if(!token) return;
+        const res = await getRecommendations(token);
+        const ids = res.map((id: RecommendationsResponse) => id);
+            
+        setRecommendations(ids);
     }, [token]);
 
-    return recommendations;
+    useEffect(() => {               // Disabled ESLint warning since it doesnt apply here with async context
+        fetchRecommendations();     // eslint-disable-line react-hooks/set-state-in-effect
+    }, [fetchRecommendations]);
+
+    function removeRecommendation(id: number) {
+        setRecommendations(prev => prev.filter(r => r.id !== id));
+    }
+
+    return { recommendations, removeRecommendation, fetchRecommendations };
+}
+
+// Dismisses a recommendation
+export function useDismissRecommendation() {
+    const token = useAuth().token;
+
+    async function dismiss(id: number) {
+        if(!token) return;
+        await dismissRecommendation(token, id);
+    }
+
+    return dismiss;
 }

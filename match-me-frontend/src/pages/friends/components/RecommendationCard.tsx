@@ -10,16 +10,13 @@ import AddIcon from '@mui/icons-material/Add';
 
 import useProtectedImage from '../../../hooks/useProtectedImage';
 import { useGetProfile } from '../../../features/recommendations/useProfile';
+import { useDismissRecommendation } from '../../../features/recommendations/useRecommendations';
+import { useRequestConnection } from '../../../features/connections/useConnections';
 
 type RecommendationCardProps = {
     id: number;
+    onActioned: (id: number) => void;
 }
-
-/*  TODO
-    Buttons:
-    - Add friend
-    - Dismiss recommendation
-*/
 
 export default function RecommendationCard(recommendation: RecommendationCardProps) {
     const id = recommendation.id;
@@ -27,6 +24,8 @@ export default function RecommendationCard(recommendation: RecommendationCardPro
     // Hooks before early returns
     const profile = useGetProfile(id);
     const img = useProtectedImage(profile?.profilePictureUrl);
+    const request = useRequestConnection();
+    const dismiss = useDismissRecommendation();
 
     if(!profile) return "Loading...";
 
@@ -42,9 +41,11 @@ export default function RecommendationCard(recommendation: RecommendationCardPro
                 avatar={<Avatar src={img} />}
                 title={displayName}
                 subheader={
+                    // TODO: Remove ID
                     <Stack>
                         <span>{city}</span>
                         <span>{archetype}</span>
+                        <span>ID: {id}</span>
                     </Stack>
                 }
                 action={
@@ -52,7 +53,7 @@ export default function RecommendationCard(recommendation: RecommendationCardPro
                         <IconButton 
                             aria-label='add'
                             onClick={() => {
-                                alert('added');
+                                request(id);
                             }}
                         >
                             <AddIcon />
@@ -60,7 +61,7 @@ export default function RecommendationCard(recommendation: RecommendationCardPro
                         <IconButton 
                             aria-label='dismiss'
                             onClick={() => {
-                                alert('dismissed');
+                                dismiss(id);
                             }}
                         >
                             <NotInterestedIcon fontSize="small" />
