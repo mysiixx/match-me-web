@@ -48,17 +48,24 @@ public class BioService {
     public double calculateMatchPercentage(UserBio userA, UserBio userB) {
         int distance = 0;
 
-        distance += Math.abs(userA.getVisionaryScore() - userB.getVisionaryScore());
-        distance += Math.abs(userA.getChallengerScore() - userB.getChallengerScore());
-        distance += Math.abs(userA.getArchitectScore() - userB.getArchitectScore());
-        distance += Math.abs(userA.getHarmonizerScore() - userB.getHarmonizerScore());
-        distance += Math.abs(userA.getExplorerScore() - userB.getExplorerScore());
-        distance += Math.abs(userA.getExecutorScore() - userB.getExecutorScore());
+        // Pair 1: Visionary & Executor (Ideas vs. Action)
+        distance += Math.abs(userA.getVisionaryScore() - userB.getExecutorScore());
+        distance += Math.abs(userA.getExecutorScore() - userB.getVisionaryScore());
 
+        // Pair 2: Explorer & Architect (Spontaneity vs. Structure)
+        distance += Math.abs(userA.getExplorerScore() - userB.getArchitectScore());
+        distance += Math.abs(userA.getArchitectScore() - userB.getExplorerScore());
+
+        // Pair 3: Harmonizer & Challenger (Empathy vs. Logic)
+        distance += Math.abs(userA.getHarmonizerScore() - userB.getChallengerScore());
+        distance += Math.abs(userA.getChallengerScore() - userB.getHarmonizerScore());
+
+        // Calculate match fraction based on max possible distance (162)
         double matchFraction = 1.0 - ((double) distance / 162.0);
         double rawPercentage = matchFraction * 100.0;
 
-        return Math.round(rawPercentage * 10.0) / 10.0;
+        // Round to 1 decimal place and safeguard against negative numbers
+        return Math.max(0.0, Math.round(rawPercentage * 10.0) / 10.0);
     }
 
     private ArchetypeResult calculateResult(Archetype archetype, List<Integer> answers) {
