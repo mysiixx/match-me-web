@@ -11,6 +11,7 @@ import {useAuth} from "../../features/auth/UseAuth.tsx";
 import useProtectedImage from "../../hooks/useProtectedImage.ts";
 import {useState, type MouseEvent} from "react";
 import {useNavigate} from "react-router-dom";
+import {deriveInitials} from "../../utils/deriveInitials.ts";
 
 export default function ProfileMenu() {
     const auth = useAuth();
@@ -39,11 +40,7 @@ export default function ProfileMenu() {
         }
     };
     if (userSummary) {
-        if (userSummary.displayName.trim().includes(" ")){
-            initials = (userSummary.displayName.trim()[0] + userSummary.displayName.trim()[userSummary.displayName.trim().lastIndexOf(" ")+1]).toUpperCase()
-        }else {
-            initials = userSummary.displayName.trim().slice(0, 2).toUpperCase();
-        }
+        initials = deriveInitials(userSummary.displayName);
     }
 
     return (

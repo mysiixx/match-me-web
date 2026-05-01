@@ -6,12 +6,17 @@ import {useTheme} from "@mui/material/styles";
 import Paper from "@mui/material/Paper";
 import {useNavigate, useParams} from "react-router-dom";
 import Box from "@mui/material/Box";
+import {type ChatSummary, getChats} from "../../api/chats.ts";
+import {useAuth} from "../../features/auth/UseAuth.tsx";
+import {useEffect, useState} from "react";
 
 function ChatsPage() {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
     const navigate = useNavigate();
     const selectedChatId = useParams().chatId;
+    const token = useAuth().token;
+    const [chats, setChats] = useState<ChatSummary[]>([]);
 
     const handleChatSelect = (chatId: string) => {
         navigate(`/chats/${chatId}`)
@@ -20,6 +25,13 @@ function ChatsPage() {
     const handleBack = () => {
         navigate("/chats");
     };
+
+    useEffect(() => {
+        async function loadChats(token) {
+            setChats(await getChats(token));
+        }
+        loadChats(token);
+    }, []);
 
     return (
         <Container
@@ -53,7 +65,7 @@ function ChatsPage() {
                             overflow: "hidden",
                         }}
                     >
-                        <ChatsList onChatSelect={handleChatSelect}/>
+                        <ChatsList onChatSelect={handleChatSelect} chatsList={chats}/>
                     </Box>
                     <Box
                         sx={{
@@ -80,7 +92,7 @@ function ChatsPage() {
                     }}
                 >
                     {selectedChatId == undefined && (
-                        <ChatsList onChatSelect={handleChatSelect}/>
+                        <ChatsList onChatSelect={handleChatSelect} chatsList={chats}/>
                     )}
                     {selectedChatId != undefined && (
                         <MessageWindow onBack={handleBack} selectedChatId={selectedChatId}/>

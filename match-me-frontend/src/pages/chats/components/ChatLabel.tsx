@@ -5,8 +5,12 @@ import Stack from '@mui/material/Stack';
 import Paper from '@mui/material/Paper';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
+import type {ChatSummary} from "../../../api/chats.ts";
+import {deriveInitials} from "../../../utils/deriveInitials.ts";
+import useProtectedImage from "../../../hooks/useProtectedImage.ts";
+import {useParams} from "react-router-dom";
 
-const Item = styled(Paper)(({theme}) => ({
+const Item = styled(Paper)(({theme, selected}) => ({
     cursor: "pointer",
     backgroundColor: '#fff',
     '&:hover': {
@@ -14,6 +18,12 @@ const Item = styled(Paper)(({theme}) => ({
     },
     '&:active': {
         backgroundColor: "#ebf5ff",
+    },
+    ...selected && {
+        backgroundColor: "#ebf5ff",
+        '&:hover': {
+            backgroundColor: "#ebf5ff",
+        },
     },
     ...theme.typography.body2,
     padding: theme.spacing(1),
@@ -26,14 +36,24 @@ const Item = styled(Paper)(({theme}) => ({
 }));
 
 interface ChatLabelProps {
-    onChatSelect?: (chatId: string | undefined) => void
+    onChatSelect?: (chatId: string | undefined) => void,
+    chat?: ChatSummary
 }
 
-function ChatLabel({onChatSelect}: ChatLabelProps) {
+function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
+    const profileImageUrl = useProtectedImage(chat?.profilePictureUrl);
+    let initials = "";
+
+    const displayName = chat?.displayName;
+    if (typeof displayName === "string") {
+        initials = deriveInitials(displayName);
+    }
+
     return (
         <Stack>
-            <Item onClick={() => onChatSelect?.("1")}>
-                <Grid container spacing={2} >
+            <Item selected={useParams().chatId == chat?.id ? true : false}
+                  onClick={() => onChatSelect?.(chat?.id.toString())}>
+                <Grid container spacing={2}>
                     <Grid size={2}>
                         <Badge
                             overlap="circular"
@@ -42,13 +62,13 @@ function ChatLabel({onChatSelect}: ChatLabelProps) {
                             color="error"
                         >
                             <Avatar sx={{width: 42, height: 42, border: 3, borderColor: "primary.main"}}
-                                    alt={'displayName'}
-                                    src={'profileImageUrl'}>{'initials'}</Avatar>
+                                    alt={chat?.displayName}
+                                    src={profileImageUrl}>{initials}</Avatar>
                         </Badge>
                     </Grid>
                     <Grid size={10}>
-                        <Typography variant='h6'>{'User Name'}</Typography>
-                        <Typography variant='body2'>{'Message excerpt'}</Typography>
+                        <Typography variant='h6'>{chat?.displayName}</Typography>
+                        <Typography variant='body2'>{chat?.lastMessage}</Typography>
                     </Grid>
                 </Grid>
             </Item>

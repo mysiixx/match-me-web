@@ -1,5 +1,6 @@
 import MessageBubble from "./MessageBubble.tsx";
 import Box from "@mui/material/Box";
+import {useEffect} from "react";
 
 
 function MessageBody() {
@@ -12,8 +13,13 @@ function MessageBody() {
     }
     loadMessages();
 
+    useEffect(() => {
+        const messagesContainer = document.getElementById("messages-container");
+        messagesContainer.scrollTop = messagesContainer?.scrollHeight;
+    }, []);
+
     return (
-        <Box
+        <Box id="messages-container"
             sx={{
                 flex: 1,
                 minHeight: 0,
