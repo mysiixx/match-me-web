@@ -11,8 +11,9 @@ import { Input } from "../../components/ui/Input";
 import { Button, Container, Typography, Alert, Stack, Divider, Box } from "@mui/material";
 
 import { Avatar } from '@mui/material';
-import useProtectedImage from "../../hooks/useProtectedImage.ts"; // Fixed path
-import { getArchetypeImageUrl, getInitials } from "../../utils/profileHelpers"; // Fixed path
+import useProtectedImage from "../../hooks/useProtectedImage.ts";
+import { getArchetypeImageUrl, getInitials } from "../../utils/profileHelpers";
+import { SubmitButton } from "../../components/ui/SubmitButton";
 
 function ProfilePage() {
     const navigate = useNavigate();
@@ -108,20 +109,16 @@ function ProfilePage() {
                     severity="warning"
                     sx={{ mb: 3, alignItems: 'center', py: 1 }}
                     action={
-                        <Button
-                            variant="contained"
-                            size="medium"
+                        <SubmitButton
+                            text="TAKE QUIZ"
+                            isLoading={false}
                             onClick={() => navigate('/bio')}
+                            size="medium"
                             sx={{
-                                bgcolor: 'primary.main',
-                                color: 'white',
                                 fontWeight: 'bold',
                                 boxShadow: 2,
-                                '&:hover': { bgcolor: 'primary.dark' }
                             }}
-                        >
-                            TAKE QUIZ
-                        </Button>
+                        />
                     }
                 >
                     <strong>Your Archetype: </strong> Not discovered yet!
@@ -192,15 +189,12 @@ function ProfilePage() {
                         </Typography>
                     </Box>
 
-                    <Button
-                        type="submit"
-                        variant="contained"
+                    <SubmitButton
+                        isLoading={isSaving}
+                        text="Save Profile"
                         size="large"
-                        disabled={isSaving}
                         sx={{ mt: 2 }}
-                    >
-                        {isSaving ? "Saving..." : "Save Profile"}
-                    </Button>
+                    />
                 </Stack>
             </form>
 

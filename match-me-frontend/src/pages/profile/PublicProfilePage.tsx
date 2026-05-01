@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../features/auth/UseAuth";
 import { getPublicProfile, type UserProfileType } from "../../api/profile";
 import useProtectedImage from "../../hooks/useProtectedImage";
+import { getArchetypeImageUrl, getInitials } from "../../utils/profileHelpers";
 
 import {
     Container, Typography, Alert, Box, Paper, Avatar, Divider, Button, Skeleton
@@ -57,9 +58,8 @@ function PublicProfilePage() {
         );
     }
 
-    const initials = profile.displayName.trim().includes(" ")
-        ? (profile.displayName.trim()[0] + profile.displayName.trim()[profile.displayName.trim().lastIndexOf(" ") + 1]).toUpperCase()
-        : profile.displayName.trim().slice(0, 2).toUpperCase();
+    const initials = getInitials(profile.displayName);
+    const archetypeFallback = getArchetypeImageUrl(profile.archetype || null);
 
     return (
         <Container maxWidth="sm" sx={{ py: 4 }}>
@@ -70,7 +70,7 @@ function PublicProfilePage() {
 
             <Paper elevation={3} sx={{ p: 4, borderRadius: 3, textAlign: 'center' }}>
                 <Avatar
-                    src={profileImageUrl}
+                    src={profileImageUrl || archetypeFallback}
                     alt={profile.displayName}
                     sx={{ width: 120, height: 120, mx: 'auto', mb: 2, border: 4, borderColor: "primary.main", fontSize: '2.5rem' }}
                 >
