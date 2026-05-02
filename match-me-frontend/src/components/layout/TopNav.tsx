@@ -18,6 +18,9 @@ export default function TopNav() {
                 })}>Archetype
                     Match</Button>
             </Box>
+            <Button component={NavLink} to="/discovery">
+                Discovery
+            </Button>
             <Button component={NavLink} to="/friends">
                 Friends
             </Button>
