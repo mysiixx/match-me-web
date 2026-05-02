@@ -32,3 +32,7 @@ export async function updateProfile(token: string, data: UpdateProfileRequestTyp
 export async function getPublicProfile(token: string, userId: string): Promise<UserProfileType> {
     return authenticatedRequest(`/users/${userId}/profile`, "GET", token, "json");
 }
+
+export async function submitQuiz(token: string, answers: number[]) {
+    return authenticatedRequest("/me/bio", "PUT", token, "json", { answers });
+}
