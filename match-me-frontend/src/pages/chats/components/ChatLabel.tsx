@@ -5,10 +5,11 @@ import Stack from '@mui/material/Stack';
 import Paper from '@mui/material/Paper';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
-import type {ChatSummary} from "../../../api/chats.ts";
 import {deriveInitials} from "../../../utils/deriveInitials.ts";
 import useProtectedImage from "../../../hooks/useProtectedImage.ts";
 import {useParams} from "react-router-dom";
+import type {ChatSummary} from "../../../features/chat/chatTypes.ts";
+
 
 const Item = styled(Paper)(({theme, selected}) => ({
     cursor: "pointer",
@@ -48,6 +49,7 @@ function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
     if (typeof displayName === "string") {
         initials = deriveInitials(displayName);
     }
+    const badgeColor  = chat?.isOnline ? "success" : "warning";
 
     return (
         <Stack>
@@ -59,7 +61,7 @@ function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
                             overlap="circular"
                             anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
                             badgeContent=""
-                            color="error"
+                            color={badgeColor}
                         >
                             <Avatar sx={{width: 42, height: 42, border: 3, borderColor: "primary.main"}}
                                     alt={chat?.displayName}

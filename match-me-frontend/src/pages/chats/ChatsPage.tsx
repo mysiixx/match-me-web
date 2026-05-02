@@ -6,9 +6,12 @@ import {useTheme} from "@mui/material/styles";
 import Paper from "@mui/material/Paper";
 import {useNavigate, useParams} from "react-router-dom";
 import Box from "@mui/material/Box";
-import {type ChatSummary, getChats} from "../../api/chats.ts";
+import {getChats} from "../../api/chats.ts";
 import {useAuth} from "../../features/auth/UseAuth.tsx";
 import {useEffect, useState} from "react";
+import type {ChatSummary} from "../../features/chat/chatTypes.ts";
+import Button from "@mui/material/Button";
+import {updateUserOnlineStatus} from "../../features/chat/chatPresence.ts";
 
 function ChatsPage() {
     const theme = useTheme();
@@ -17,6 +20,7 @@ function ChatsPage() {
     const selectedChatId = useParams().chatId;
     const token = useAuth().token;
     const [chats, setChats] = useState<ChatSummary[]>([]);
+    const [online, setOnline] = useState(false);
 
     const handleChatSelect = (chatId: string) => {
         navigate(`/chats/${chatId}`)
@@ -31,7 +35,21 @@ function ChatsPage() {
             setChats(await getChats(token));
         }
         loadChats(token);
+
     }, []);
+
+
+    function toggleOnline() {
+        if (online) {
+            setChats(updateUserOnlineStatus(chats, 155, false));
+            setOnline(false);
+        }
+        else {
+            setChats(updateUserOnlineStatus(chats, 155, true));
+            setOnline(true);
+        }
+
+    }
 
     return (
         <Container
@@ -45,6 +63,7 @@ function ChatsPage() {
                 py: 2,
             }}
         >
+            <Button onClick={toggleOnline}>on/off</Button>
             {!isMobile && (
                 <Box
                     sx={{

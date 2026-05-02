@@ -1,32 +1,6 @@
 import {authenticatedRequest} from "./request.ts";
+import type {ChatRequest, ChatSummary, UserRequest} from "../features/chat/chatTypes.ts";
 
-export interface ChatSummary {
-    id: number;
-    displayName: string;
-    lastMessage: string;
-    lastMessageAt: string;
-    unreadCount: number;
-    profilePictureUrl: string;
-}
-
-interface ChatRequest {
-    id: number;
-    otherUserId: number;
-    lastMessageAt: string;
-    unreadCount: number;
-}
-interface UserRequest {
-    id: number;
-    displayName: string;
-    profilePictureUrl: string;
-}
-
-interface Message {
-    id: string;
-    text: string;
-    sentAt: string;
-    readAt: string;
-}
 
 export async function getChats(token: string | null): Promise<ChatSummary[]> {
 
@@ -39,11 +13,13 @@ export async function getChats(token: string | null): Promise<ChatSummary[]> {
 
         const chatElement: ChatSummary = {
             id: chat.id,
+            otherUserId: otherUser.id,
             displayName: otherUser.displayName,
             lastMessage: await getLastMessage(token, chat.id),
             lastMessageAt: chat.lastMessageAt,
             unreadCount: chat.unreadCount,
-            profilePictureUrl: otherUser.profilePictureUrl
+            profilePictureUrl: otherUser.profilePictureUrl,
+            isOnline: false
         };
         chatsList.push(chatElement);
     }

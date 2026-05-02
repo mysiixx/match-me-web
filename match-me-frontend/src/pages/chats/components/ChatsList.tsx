@@ -1,8 +1,8 @@
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import ChatLabel from "./ChatLabel.tsx";
-import type {ChatSummary} from "../../../api/chats.ts";
 import {useParams} from "react-router-dom";
+import type {ChatSummary} from "../../../features/chat/chatTypes.ts";
 
 interface ChatsListProps {
     onChatSelect?: (chatId: string | undefined) => void,
@@ -27,7 +27,9 @@ function ChatsList({onChatSelect, chatsList}: ChatsListProps) {
     });
 
     const chats = sortedChatsList.map((chat) => {
-        return <ChatLabel key={`chat-summary-${chat.id}`} onChatSelect={onChatSelect} chat={chat}/>
+        return (
+            <ChatLabel key={`chat-summary-${chat.id}`} onChatSelect={onChatSelect} chat={chat}/>
+        )
     });
 
     return (
@@ -51,7 +53,9 @@ function ChatsList({onChatSelect, chatsList}: ChatsListProps) {
                     rowGap: 1,
                 }}
             >
-                {chats}
+                {!chats || chats.length === 0 ? <Typography>
+                    No chat to display
+                </Typography> : chats}
             </Box>
         </Box>
 
