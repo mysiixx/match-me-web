@@ -9,7 +9,8 @@ import {deriveInitials} from "../../../utils/deriveInitials.ts";
 import useProtectedImage from "../../../hooks/useProtectedImage.ts";
 import {useParams} from "react-router-dom";
 import type {ChatSummary} from "../../../features/chat/chatTypes.ts";
-
+import {useRealtime} from "../../../features/realtime/useRealtime.ts";
+import Button from "@mui/material/Button";
 
 const Item = styled(Paper)(({theme, selected}) => ({
     cursor: "pointer",
@@ -42,6 +43,7 @@ interface ChatLabelProps {
 }
 
 function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
+    const realtime = useRealtime();
     const profileImageUrl = useProtectedImage(chat?.profilePictureUrl);
     let initials = "";
 
@@ -49,7 +51,13 @@ function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
     if (typeof displayName === "string") {
         initials = deriveInitials(displayName);
     }
-    const badgeColor  = chat?.isOnline ? "success" : "warning";
+    let badgeColor = "warning";
+    if (chat) {
+        badgeColor  = realtime.isUserOnline(chat.otherUserId) ? "success" : "warning";
+    }
+    function setOnline(){
+        if (chat) realtime.setUserPresence(chat.otherUserId, true);
+    }
 
     return (
         <Stack>
@@ -67,6 +75,7 @@ function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
                                     alt={chat?.displayName}
                                     src={profileImageUrl}>{initials}</Avatar>
                         </Badge>
+                        <Button onClick={setOnline}>SetOnline</Button>
                     </Grid>
                     <Grid size={10}>
                         <Typography variant='h6'>{chat?.displayName}</Typography>

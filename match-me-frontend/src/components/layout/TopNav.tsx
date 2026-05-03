@@ -6,8 +6,8 @@ import {NavLink} from "react-router-dom";
 
 export default function TopNav() {
     return (
-        <Box sx={{display: "flex", alignItems: "center", justifyContent: "center", gap: "5%"}}>
-            <Box sx={{display: "flex", alignItems: "center", columnGap: "5%", whiteSpace: "nowrap"}}>
+        <Box sx={{display: "flex", alignItems: "center", justifyContent: "center", columnGap:{ xs: 1, sm: "5%"}}}>
+            <Box sx={{display: "flex", alignItems: "center", whiteSpace: "nowrap"}}>
                 <Link component={NavLink} to="/"><img height={48} alt="Archetype Match logo" src="/logo.png"/></Link>
                 <Button component={NavLink} to="/" sx={ (theme) => ({
                     ...theme.typography.h3,
@@ -18,6 +18,9 @@ export default function TopNav() {
                 })}>Archetype
                     Match</Button>
             </Box>
+            <Button component={NavLink} to="/friends">
+                Discover
+            </Button>
             <Button component={NavLink} to="/friends">
                 Friends
             </Button>

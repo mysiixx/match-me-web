@@ -10,8 +10,7 @@ import {getChats} from "../../api/chats.ts";
 import {useAuth} from "../../features/auth/UseAuth.tsx";
 import {useEffect, useState} from "react";
 import type {ChatSummary} from "../../features/chat/chatTypes.ts";
-import Button from "@mui/material/Button";
-import {updateUserOnlineStatus} from "../../features/chat/chatPresence.ts";
+import {useRealtime} from "../../features/realtime/useRealtime.ts";
 
 function ChatsPage() {
     const theme = useTheme();
@@ -20,7 +19,7 @@ function ChatsPage() {
     const selectedChatId = useParams().chatId;
     const token = useAuth().token;
     const [chats, setChats] = useState<ChatSummary[]>([]);
-    const [online, setOnline] = useState(false);
+    const realtime = useRealtime();
 
     const handleChatSelect = (chatId: string) => {
         navigate(`/chats/${chatId}`)
@@ -31,25 +30,26 @@ function ChatsPage() {
     };
 
     useEffect(() => {
+
+
         async function loadChats(token) {
             setChats(await getChats(token));
+
         }
         loadChats(token);
 
-    }, []);
 
-
-    function toggleOnline() {
-        if (online) {
-            setChats(updateUserOnlineStatus(chats, 155, false));
-            setOnline(false);
+    }, [token]);
+    useEffect(() => {
+        function loadUsersToRealtimeContext(){
+            const userIds = [];
+            for (const chat of chats){
+                userIds.push(chat.otherUserId);
+            }
+            realtime.seedUsers(userIds);
         }
-        else {
-            setChats(updateUserOnlineStatus(chats, 155, true));
-            setOnline(true);
-        }
-
-    }
+        loadUsersToRealtimeContext();
+    }, [chats]);
 
     return (
         <Container
@@ -63,7 +63,6 @@ function ChatsPage() {
                 py: 2,
             }}
         >
-            <Button onClick={toggleOnline}>on/off</Button>
             {!isMobile && (
                 <Box
                     sx={{

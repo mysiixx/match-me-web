@@ -6,7 +6,6 @@ export interface ChatSummary {
     lastMessageAt: string;
     unreadCount: number;
     profilePictureUrl: string;
-    isOnline: boolean;
 }
 
 export interface ChatRequest {
@@ -26,4 +25,9 @@ export interface Message {
     text: string;
     sentAt: string;
     readAt: string;
+}
+
+export interface userPresenceEvent {
+    userId: number;
+    isOnline: boolean;
 }
