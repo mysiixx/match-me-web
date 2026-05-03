@@ -19,7 +19,6 @@ export async function getChats(token: string | null): Promise<ChatSummary[]> {
             lastMessageAt: chat.lastMessageAt,
             unreadCount: chat.unreadCount,
             profilePictureUrl: otherUser.profilePictureUrl,
-            isOnline: false
         };
         chatsList.push(chatElement);
     }
@@ -28,5 +27,5 @@ export async function getChats(token: string | null): Promise<ChatSummary[]> {
 
 async function getLastMessage(token: string, chatId: number): Promise<string> {
     const lastMessage = await authenticatedRequest(`/chats/${chatId}/messages?page=0&size=1`, "GET", token, "json");
-    return lastMessage.items.length > 0 ? lastMessage.items[0].content : "No messages yet.";
+    return lastMessage.items.length > 0 ? lastMessage.items[0].content : "";
 }

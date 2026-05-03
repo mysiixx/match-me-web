@@ -79,7 +79,7 @@ function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
                     </Grid>
                     <Grid size={10}>
                         <Typography variant='h6'>{chat?.displayName}</Typography>
-                        <Typography variant='body2'>{chat?.lastMessage}</Typography>
+                        <Typography variant='body2'>{chat?.lastMessage==="" ? "No messages yet." : chat?.lastMessage}</Typography>
                     </Grid>
                 </Grid>
             </Item>

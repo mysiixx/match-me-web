@@ -20,6 +20,12 @@ function ChatsList({onChatSelect, chatsList}: ChatsListProps) {
         //sort chatsList unread first
         if (a.unreadCount > 0 && b.unreadCount === 0) return -1;
         if (b.unreadCount > 0 && a.unreadCount === 0) return 1;
+        //sort without messages chats to end
+        const aHasMessage = Boolean(a.lastMessage?.trim());
+        const bHasMessage = Boolean(b.lastMessage?.trim());
+        if (aHasMessage && !bHasMessage) return -1;
+        if (bHasMessage && !aHasMessage) return 1;
+        if (!aHasMessage && !bHasMessage) return 0;
         //sort chatsList newest messages first
         const aLastMessageAt = new Date(a.lastMessageAt).getTime();
         const bLastMessageAt = new Date(b.lastMessageAt).getTime();
