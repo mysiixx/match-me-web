@@ -2,11 +2,16 @@ import Stack from '@mui/material/Stack';
 import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
 import CardContent from '@mui/material/CardContent';
+import CardActions from '@mui/material/CardActions';
+import Tooltip from '@mui/material/Tooltip';
+import Chip from '@mui/material/Chip';
 import Avatar from '@mui/material/Avatar';
-import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
+
+import IconButton from '@mui/material/IconButton';
+import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import NotInterestedIcon from '@mui/icons-material/NotInterested';
-import AddIcon from '@mui/icons-material/Add';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
 
 import useProtectedImage from '../../../hooks/useProtectedImage';
 import { useGetPublicProfile } from '../../../features/recommendations/useProfile';
@@ -18,62 +23,79 @@ type RecommendationCardProps = {
     onActioned: (id: number) => void;
 }
 
-export default function RecommendationCard(recommendation: RecommendationCardProps) {
-    const id = recommendation.id;
-    
+// TODO: Add recommendation modal to each card
+
+export default function RecommendationCard({ id, onActioned }: RecommendationCardProps) {
     // Hooks before early returns
     const profile = useGetPublicProfile(id);
     const img = useProtectedImage(profile?.profilePictureUrl);
     const request = useRequestConnection();
     const dismiss = useDismissRecommendation();
 
-    if(!profile) return "Loading...";
-
-    const displayName: string = profile.displayName;
-    const aboutMe: string | undefined = profile.aboutMe;
-    const city: string | undefined = profile.city;
-    const archetype: string | undefined = profile.archetype;
+    if(!profile) return null;
+    const { displayName, aboutMe, city, archetype } = profile;
     
+    const handleRequest = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        request(id);
+        onActioned(id);
+    };
+
+    const handleDismiss = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        dismiss(id);
+        onActioned(id);
+    };
+
+
     return (
-        <Card sx={{ maxWidth: 350 }}>
+        <Card 
+            onClick={() => setProfileOpen(true)}
+            sx={{ 
+            cursor: "pointer",
+            height: "100%",
+            display: "flex",
+            flexDirection: "column",
+            transition: "box-shadow 0.2s, transform 0.2s",
+            "&:hover": {
+                boxShadow: 6,
+                transform: "translateY(-2px)"
+            }
+
+        }}>
             <CardHeader
                 sx={{ pb: 0 }}
-                avatar={<Avatar src={img} />}
-                title={displayName}
+                avatar={<Avatar src={img} sx={{ width: 64, height: 64 }} />}
+                title={<Typography variant="h6" sx={{ mb: 0 }} >{displayName}</Typography>}
                 subheader={
-                    // TODO: Remove ID
-                    <Stack>
-                        <span>{city}</span>
-                        <span>{archetype}</span>
-                        <span>ID: {id}</span>
-                    </Stack>
-                }
-                action={
-                    <Stack direction={"row"}>
-                        <IconButton 
-                            aria-label='add'
-                            onClick={() => {
-                                request(id);
-                            }}
-                        >
-                            <AddIcon />
-                        </IconButton>
-                        <IconButton 
-                            aria-label='dismiss'
-                            onClick={() => {
-                                dismiss(id);
-                            }}
-                        >
-                            <NotInterestedIcon fontSize="small" />
-                        </IconButton>
+                    <Stack direction={"row"} spacing={1}>
+                        {city && (
+                            <Chip icon={<LocationOnIcon />} label={city} size="small"></Chip>
+                        )}
+                        {archetype && (
+                            <Chip label={archetype} size="small" variant='outlined' color='primary'></Chip>
+                        )}
                     </Stack>
                 }
             />
-            <CardContent>
+            <CardContent sx={{ pb: 0 }}>
                 <Typography variant="body2">
                     {aboutMe}
                 </Typography>
             </CardContent>
+
+            <CardActions sx={{ justifyContent: "flex-end", pt: 0 }}>
+                <Tooltip title="Connect">
+                    <IconButton onClick={handleRequest}>
+                        <PersonAddIcon color="primary" />
+                    </IconButton>
+                </Tooltip>
+                <Tooltip title="Dismiss">
+                    <IconButton onClick={handleDismiss}>
+                        <NotInterestedIcon fontSize="small" />
+                    </IconButton>
+                </Tooltip>
+            </CardActions>
         </Card>
     );
 }
