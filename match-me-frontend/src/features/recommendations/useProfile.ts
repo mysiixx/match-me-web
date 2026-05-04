@@ -1,17 +1,18 @@
-import { getProfile } from '../../api/profile';
+import { type UserProfileType, getPublicProfile } from '../../api/profile';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../auth/UseAuth';
-import type { ProfileResponse } from '../../types/Profile';
 
 // Gets and returns a specific users profile info
-export function useGetProfile(id: number) {
-    const [profile, setProfile] = useState<ProfileResponse | null>(null);
+export function useGetPublicProfile(id: number) {
+    const [profile, setProfile] = useState<UserProfileType | null>(null);
     const token = useAuth().token;
 
     useEffect(() => {
         async function fetchData() {
-            if(!token) return;
-            const res = await getProfile(token, id);
+            if(!token || !id) return;
+            const userId = id.toString();
+
+            const res = await getPublicProfile(token, userId);
             
             setProfile(res);
         }

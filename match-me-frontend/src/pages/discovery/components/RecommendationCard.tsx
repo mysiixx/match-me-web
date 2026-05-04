@@ -9,7 +9,7 @@ import NotInterestedIcon from '@mui/icons-material/NotInterested';
 import AddIcon from '@mui/icons-material/Add';
 
 import useProtectedImage from '../../../hooks/useProtectedImage';
-import { useGetProfile } from '../../../features/recommendations/useProfile';
+import { useGetPublicProfile } from '../../../features/recommendations/useProfile';
 import { useDismissRecommendation } from '../../../features/recommendations/useRecommendations';
 import { useRequestConnection } from '../../../features/connections/useConnections';
 
@@ -22,7 +22,7 @@ export default function RecommendationCard(recommendation: RecommendationCardPro
     const id = recommendation.id;
     
     // Hooks before early returns
-    const profile = useGetProfile(id);
+    const profile = useGetPublicProfile(id);
     const img = useProtectedImage(profile?.profilePictureUrl);
     const request = useRequestConnection();
     const dismiss = useDismissRecommendation();
@@ -30,9 +30,9 @@ export default function RecommendationCard(recommendation: RecommendationCardPro
     if(!profile) return "Loading...";
 
     const displayName: string = profile.displayName;
-    const aboutMe: string = profile.aboutMe;
-    const city: string = profile.city;
-    const archetype: string = profile.archetype;
+    const aboutMe: string | undefined = profile.aboutMe;
+    const city: string | undefined = profile.city;
+    const archetype: string | undefined = profile.archetype;
     
     return (
         <Card sx={{ maxWidth: 350 }}>
