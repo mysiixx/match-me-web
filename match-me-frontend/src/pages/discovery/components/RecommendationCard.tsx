@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import Stack from '@mui/material/Stack';
 import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
@@ -13,6 +15,7 @@ import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import NotInterestedIcon from '@mui/icons-material/NotInterested';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 
+import RecommendationModal from './RecommendationModal';
 import useProtectedImage from '../../../hooks/useProtectedImage';
 import { useGetPublicProfile } from '../../../features/recommendations/useProfile';
 import { useDismissRecommendation } from '../../../features/recommendations/useRecommendations';
@@ -23,9 +26,9 @@ type RecommendationCardProps = {
     onActioned: (id: number) => void;
 }
 
-// TODO: Add recommendation modal to each card
-
 export default function RecommendationCard({ id, onActioned }: RecommendationCardProps) {
+    const [ profileOpen, setProfileOpen ] = useState(false);
+
     // Hooks before early returns
     const profile = useGetPublicProfile(id);
     const img = useProtectedImage(profile?.profilePictureUrl);
@@ -49,53 +52,65 @@ export default function RecommendationCard({ id, onActioned }: RecommendationCar
 
 
     return (
-        <Card 
-            onClick={() => setProfileOpen(true)}
-            sx={{ 
-            cursor: "pointer",
-            height: "100%",
-            display: "flex",
-            flexDirection: "column",
-            transition: "box-shadow 0.2s, transform 0.2s",
-            "&:hover": {
-                boxShadow: 6,
-                transform: "translateY(-2px)"
-            }
-
-        }}>
-            <CardHeader
-                sx={{ pb: 0 }}
-                avatar={<Avatar src={img} sx={{ width: 64, height: 64 }} />}
-                title={<Typography variant="h6" sx={{ mb: 0 }} >{displayName}</Typography>}
-                subheader={
-                    <Stack direction={"row"} spacing={1}>
-                        {city && (
-                            <Chip icon={<LocationOnIcon />} label={city} size="small"></Chip>
-                        )}
-                        {archetype && (
-                            <Chip label={archetype} size="small" variant='outlined' color='primary'></Chip>
-                        )}
-                    </Stack>
+        <>
+            <Card 
+                onClick={() => setProfileOpen(true)}
+                sx={{ 
+                cursor: "pointer",
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                border: "1px solid lightgray",
+                transition: "box-shadow 0.2s, transform 0.2s",
+                "&:hover": {
+                    boxShadow: 6,
+                    transform: "translateY(-2px)"
                 }
-            />
-            <CardContent sx={{ pb: 0 }}>
-                <Typography variant="body2">
-                    {aboutMe}
-                </Typography>
-            </CardContent>
+                }}
+            >
+                <CardHeader
+                    sx={{ pb: 0 }}
+                    avatar={<Avatar src={img} sx={{ width: 64, height: 64 }} />}
+                    title={<Typography variant="h6" sx={{ mb: 0 }} >{displayName}</Typography>}
+                    subheader={
+                        <Stack direction={"row"} spacing={1}>
+                            {city && (
+                                <Chip icon={<LocationOnIcon />} label={city} size="small"></Chip>
+                            )}
+                            {archetype && (
+                                <Chip label={archetype} size="small" variant='outlined' color='primary'></Chip>
+                            )}
+                        </Stack>
+                    }
+                />
 
-            <CardActions sx={{ justifyContent: "flex-end", pt: 0 }}>
-                <Tooltip title="Connect">
-                    <IconButton onClick={handleRequest}>
-                        <PersonAddIcon color="primary" />
-                    </IconButton>
-                </Tooltip>
-                <Tooltip title="Dismiss">
-                    <IconButton onClick={handleDismiss}>
-                        <NotInterestedIcon fontSize="small" />
-                    </IconButton>
-                </Tooltip>
-            </CardActions>
-        </Card>
+                <CardContent sx={{ pb: 0 }}>
+                    <Typography variant="body2">
+                        {aboutMe}
+                    </Typography>
+                </CardContent>
+
+                <CardActions sx={{ justifyContent: "flex-end", pt: 0 }}>
+                    <Tooltip title="Connect">
+                        <IconButton onClick={handleRequest}>
+                            <PersonAddIcon color="primary" />
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Dismiss">
+                        <IconButton onClick={handleDismiss}>
+                            <NotInterestedIcon fontSize="small" />
+                        </IconButton>
+                    </Tooltip>
+                </CardActions>
+            </Card>
+
+            <RecommendationModal 
+                userId={id}
+                open={profileOpen}
+                onClose={() => setProfileOpen(false)}
+                onRequest={handleRequest}
+                onDismiss={handleDismiss}
+            />
+        </>
     );
 }
