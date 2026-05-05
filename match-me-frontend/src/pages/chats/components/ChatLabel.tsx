@@ -11,6 +11,7 @@ import {useParams} from "react-router-dom";
 import type {ChatSummary} from "../../../features/chat/chatTypes.ts";
 import {useRealtime} from "../../../features/realtime/useRealtime.ts";
 import Button from "@mui/material/Button";
+import {useAuth} from "../../../features/auth/UseAuth.tsx";
 
 const Item = styled(Paper)(({theme, selected}) => ({
     cursor: "pointer",
@@ -45,6 +46,7 @@ interface ChatLabelProps {
 function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
     const realtime = useRealtime();
     const profileImageUrl = useProtectedImage(chat?.profilePictureUrl);
+    const me = useAuth().userSummary;
     let initials = "";
 
     const displayName = chat?.displayName;
@@ -79,12 +81,11 @@ function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
                     </Grid>
                     <Grid size={10}>
                         <Typography variant='h6'>{chat?.displayName}</Typography>
-                        <Typography variant='body2'>{chat?.lastMessage==="" ? "No messages yet." : chat?.lastMessage}</Typography>
+                        <Typography variant='body2'>{chat?.lastMessageSenderId === me.id? "You: " : ""}{chat?.lastMessage==="" ? "No messages yet." : chat?.lastMessage}</Typography>
                     </Grid>
                 </Grid>
             </Item>
         </Stack>
-
     );
 }
 

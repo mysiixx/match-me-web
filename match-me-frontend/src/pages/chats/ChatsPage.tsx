@@ -19,7 +19,7 @@ function ChatsPage() {
     const selectedChatId = useParams().chatId;
     const token = useAuth().token;
     const [chats, setChats] = useState<ChatSummary[]>([]);
-    const realtime = useRealtime();
+    const realtime = useRealtime();    
 
     const handleChatSelect = (chatId: string) => {
         navigate(`/chats/${chatId}`)

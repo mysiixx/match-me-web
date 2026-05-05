@@ -60,7 +60,7 @@ function ChatsList({onChatSelect, chatsList}: ChatsListProps) {
                 }}
             >
                 {!chats || chats.length === 0 ? <Typography>
-                    No chat to display
+                    No chats to display
                 </Typography> : chats}
             </Box>
         </Box>
