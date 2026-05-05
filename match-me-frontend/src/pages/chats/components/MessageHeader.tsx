@@ -8,8 +8,8 @@ import Button from "@mui/material/Button";
 import ArrowBack from '@mui/icons-material/ArrowBack';
 
 interface MessageHeaderProps {
-    onBack?: () => void,
-    selectedChatId?: string | undefined
+    onBack: () => void,
+    selectedChatId: string
 }
 
 function MessageHeader({onBack, selectedChatId}: MessageHeaderProps) {

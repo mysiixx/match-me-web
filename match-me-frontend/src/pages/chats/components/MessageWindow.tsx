@@ -5,11 +5,12 @@ import MessageInput from "./MessageInput.tsx";
 
 
 interface MessageWindowProps {
-    selectedChatId?: string | undefined,
-    onBack?: () => void
+    selectedChatId: string,
+    onBack: () => void
 }
 
 function MessageWindow({onBack, selectedChatId}: MessageWindowProps) {
+    if (!selectedChatId) return;
     return (
         <Paper
             sx={{
@@ -22,8 +23,8 @@ function MessageWindow({onBack, selectedChatId}: MessageWindowProps) {
             }}
         >
             <MessageHeader onBack={onBack} selectedChatId={selectedChatId}></MessageHeader>
-            <MessageBody></MessageBody>
-            <MessageInput></MessageInput>
+            <MessageBody selectedChatId={selectedChatId}></MessageBody>
+            <MessageInput selectedChatId={selectedChatId}></MessageInput>
         </Paper>
     );
 }

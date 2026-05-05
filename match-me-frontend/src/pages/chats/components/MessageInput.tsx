@@ -3,14 +3,22 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import SendIcon from '@mui/icons-material/Send';
 import { useState, type MouseEvent, type SubmitEvent } from "react";
+import { sendMessage } from "../../../api/chats";
+import { useAuth } from "../../../features/auth/UseAuth";
 
+interface MessageInputProps {
+    selectedChatId: string
+}
 
-function MessageInput() {
+function MessageInput({ selectedChatId }: MessageInputProps) {
     const [message, setMessage] = useState("");
+    const token = useAuth().token;
 
-    const handleSubmit = (event: SubmitEvent | MouseEvent) => {
+
+
+    function handleSubmit(event: SubmitEvent | MouseEvent) {
         event?.preventDefault();
-        console.log(message);
+        sendMessage(token, selectedChatId, message);
         setMessage("");
         return;
     }

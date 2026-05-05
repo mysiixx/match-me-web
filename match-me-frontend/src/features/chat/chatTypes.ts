@@ -23,17 +23,33 @@ export interface UserRequest {
 
 export interface Message {
     id: number;
-    text: string;
+    senderId: number;
+    content: string;
     sentAt: string;
     readAt: string | null;
 }
+
+export interface Messages {
+    messages: Message[];
+    page: number;
+    hasMore: boolean;
+}
+
+export interface MessagesRequest {
+    items: MessageRequest[];
+    page: number;
+    size: number;
+    totalItems: number;
+    totalPages: number;
+}
+
 export interface MessageRequest {
-  "id": number;
-  "chatId": number;
-  "senderId": number;
-  "content": string;
-  "sentAt": string;
-  "readAt": string; 
+    "id": number;
+    "chatId": number;
+    "senderId": number;
+    "content": string;
+    "sentAt": string;
+    "readAt": string | null;
 }
 
 export interface userPresenceEvent {
