@@ -1,8 +1,8 @@
 import {RealtimeContext} from "./RealtimeContext.tsx";
-import {useState} from "react";
+import {useState, type ReactNode} from "react";
 import type {UserPresenceStatusType} from "./realtimeTypes.ts";
 
-export function RealtimeProvider({children}) {
+export function RealtimeProvider({children}: { children: ReactNode }) {
     const [usersPresenceStatus, setUsersPresenceStatus] = useState<UserPresenceStatusType>({});
 
     function isUserOnline(userId: number): boolean {

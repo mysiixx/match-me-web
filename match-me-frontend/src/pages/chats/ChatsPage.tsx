@@ -2,24 +2,24 @@ import ChatsList from "./components/ChatsList.tsx";
 import MessageWindow from "./components/MessageWindow.tsx";
 import Container from "@mui/material/Container";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import {useTheme} from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
 import Paper from "@mui/material/Paper";
-import {useNavigate, useParams} from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Box from "@mui/material/Box";
-import {getChats} from "../../api/chats.ts";
-import {useAuth} from "../../features/auth/UseAuth.tsx";
-import {useEffect, useState} from "react";
-import type {ChatSummary} from "../../features/chat/chatTypes.ts";
-import {useRealtime} from "../../features/realtime/useRealtime.ts";
+import { getChats } from "../../api/chats.ts";
+import { useAuth } from "../../features/auth/UseAuth.tsx";
+import { useEffect, useState } from "react";
+import type { ChatSummary } from "../../features/chat/chatTypes.ts";
+import { useRealtime } from "../../features/realtime/useRealtime.ts";
 
 function ChatsPage() {
     const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
+    const isMobile = useMediaQuery(theme.breakpoints.down("md"));
     const navigate = useNavigate();
     const selectedChatId = useParams().chatId;
-    const token = useAuth().token;
+    const token: string | null = useAuth().token;
     const [chats, setChats] = useState<ChatSummary[]>([]);
-    const realtime = useRealtime();    
+    const realtime = useRealtime();
 
     const handleChatSelect = (chatId: string) => {
         navigate(`/chats/${chatId}`)
@@ -32,18 +32,17 @@ function ChatsPage() {
     useEffect(() => {
 
 
-        async function loadChats(token) {
-            setChats(await getChats(token));
-
-        }
-        loadChats(token);
-
-
+        async function loadChats(token: string | null) {
+            const chats = await getChats(token);
+            if(chats)setChats(chats);
+        }        
+        loadChats(token);  
     }, [token]);
+
     useEffect(() => {
-        function loadUsersToRealtimeContext(){
+        function loadUsersToRealtimeContext() {
             const userIds = [];
-            for (const chat of chats){
+            for (const chat of chats) {
                 userIds.push(chat.otherUserId);
             }
             realtime.seedUsers(userIds);
@@ -83,7 +82,7 @@ function ChatsPage() {
                             overflow: "hidden",
                         }}
                     >
-                        <ChatsList onChatSelect={handleChatSelect} chatsList={chats}/>
+                        <ChatsList onChatSelect={handleChatSelect} chatsList={chats} />
                     </Box>
                     <Box
                         sx={{
@@ -94,7 +93,7 @@ function ChatsPage() {
                             overflow: "hidden",
                         }}
                     >
-                        <MessageWindow onBack={handleBack} selectedChatId={selectedChatId}/>
+                        <MessageWindow onBack={handleBack} selectedChatId={selectedChatId} />
                     </Box>
                 </Box>
             )}
@@ -110,10 +109,10 @@ function ChatsPage() {
                     }}
                 >
                     {selectedChatId == undefined && (
-                        <ChatsList onChatSelect={handleChatSelect} chatsList={chats}/>
+                        <ChatsList onChatSelect={handleChatSelect} chatsList={chats} />
                     )}
                     {selectedChatId != undefined && (
-                        <MessageWindow onBack={handleBack} selectedChatId={selectedChatId}/>
+                        <MessageWindow onBack={handleBack} selectedChatId={selectedChatId} />
                     )}
 
                 </Paper>
