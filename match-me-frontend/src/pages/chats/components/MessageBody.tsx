@@ -1,6 +1,6 @@
 import MessageBubble from "./MessageBubble.tsx";
 import Box from "@mui/material/Box";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../../features/auth/UseAuth.tsx";
 import { getMessages } from "../../../api/chats.ts";
 import type { Message, Messages } from "../../../features/chat/chatTypes.ts";
@@ -11,9 +11,10 @@ interface MessageBodyProps {
 
 function MessageBody({ selectedChatId }: MessageBodyProps) {
     const token = useAuth().token;
+    const userId = useAuth().userSummary?.id;
     const [messages, setMessages] = useState<Message[]>([]);
-
-
+    const messagesContainerRef = useRef<HTMLDivElement | null>(null);
+    const isNearBottomRef = useRef(true);
 
     useEffect(() => {
         async function loadMessages() {
@@ -21,19 +22,31 @@ function MessageBody({ selectedChatId }: MessageBodyProps) {
             if (newMessages != undefined) {
                 setMessages(newMessages.messages);
             }
-
         }
         loadMessages();
     }, [selectedChatId, token]);
 
 
     useEffect(() => {
-        const messagesContainer = document.getElementById("messages-container");
-        if (messagesContainer) messagesContainer.scrollTop = messagesContainer?.scrollHeight;
-    }, []);
+        const container = messagesContainerRef.current;
+        const lastMessage = messages[messages.length - 1];
+        const lastMessageIsMine = lastMessage?.senderId === userId;;
+        if (container) {            
+            if (isNearBottomRef.current || lastMessageIsMine) container.scrollTop = container.scrollHeight;
+        };
+    }, [messages, messages.length, userId]);
+
+    function handleScroll(event: React.UIEvent<HTMLDivElement>) {
+        const element = event.currentTarget;
+        const distanceFromBottom =
+            element.scrollHeight - element.scrollTop - element.clientHeight;
+        isNearBottomRef.current = distanceFromBottom < 80;
+    }
+
 
     return (
-        <Box id="messages-container"
+        <Box ref={messagesContainerRef}
+            onScroll={handleScroll}
             sx={{
                 flex: 1,
                 minHeight: 0,
