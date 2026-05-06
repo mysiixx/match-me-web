@@ -9,6 +9,7 @@ import Chip from '@mui/material/Chip';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import CircularProgress from '@mui/material/CircularProgress';
+import { RadarChart } from '@mui/x-charts';
 
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import NotInterestedIcon from '@mui/icons-material/NotInterested';
@@ -16,6 +17,7 @@ import LocationOnIcon from '@mui/icons-material/LocationOn';
 import CloseIcon from '@mui/icons-material/Close';
 
 import { useGetPublicProfile } from "../../../features/recommendations/useProfile";
+import { useGetUserBio, useGetMyBio } from '../../../features/recommendations/useBio';
 import useProtectedImage from '../../../hooks/useProtectedImage';
 
 
@@ -29,17 +31,19 @@ type RecommendationModalProps = {
 
 /**
  * ---- TODO ----
- * - ADD RADAR CHART
+ * - FIX BUG WHEN REMOVING RECOMMENDATIONS FROM THE MIDDLE
  * - ADD MATCH PERCENTAGE
  */
 
 export default function RecommendationModal({ userId, open, onClose, onRequest, onDismiss }: RecommendationModalProps) {
     const profile = useGetPublicProfile(userId);
+    const userBio = useGetUserBio(userId);
+    const myBio = useGetMyBio();
     const img = useProtectedImage(profile?.profilePictureUrl);
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth={!!profile}>
-            {!profile ? (
+        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth={!!profile || !!userBio || !!myBio}>
+            {!profile || !userBio || !myBio ? (
                 <DialogContent sx={{ display: "flex", justifyContent: "center", alignItems: "center", p: 5 }}>
                     <CircularProgress /> 
                 </DialogContent>
@@ -70,6 +74,35 @@ export default function RecommendationModal({ userId, open, onClose, onRequest, 
                         <Typography variant="body1">
                             {profile.aboutMe}
                         </Typography>
+                        <RadarChart
+                            height={300}
+                            series={[{ 
+                                label: profile.firstName, 
+                                data: [
+                                    userBio.visionaryScore,
+                                    userBio.challengerScore,
+                                    userBio.architectScore,
+                                    userBio.harmonizerScore,
+                                    userBio.explorerScore,
+                                    userBio.executorScore
+                                ]
+                            },
+                            {
+                                label: "You",
+                                data: [
+                                    myBio.visionaryScore,
+                                    myBio.challengerScore,
+                                    myBio.architectScore,
+                                    myBio.harmonizerScore,
+                                    myBio.explorerScore,
+                                    myBio.executorScore
+                                ]
+                            }]}
+                            radar={{
+                                max: 30,
+                                metrics: ["Visionary", "Challenger", "Architect", "Harmonizer", "Explorer", "Executor"]
+                            }}
+                        />
                     </DialogContent>
 
                     <DialogActions sx={{ pt: 0 }}>
