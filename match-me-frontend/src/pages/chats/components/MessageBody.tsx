@@ -17,13 +17,19 @@ function MessageBody({ selectedChatId }: MessageBodyProps) {
     const isNearBottomRef = useRef(true);
 
     useEffect(() => {
+        let isActive = true;
+
         async function loadMessages() {
             const newMessages: Messages | undefined = await getMessages(token, parseInt(selectedChatId), 0, 20);
-            if (newMessages != undefined) {
+            if (isActive && newMessages != undefined) {
                 setMessages(newMessages.messages);
             }
         }
         loadMessages();
+
+        return () => {
+            isActive = false;
+        };
     }, [selectedChatId, token]);
 
 

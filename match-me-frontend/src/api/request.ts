@@ -38,6 +38,7 @@ async function doFetch(url: string, requestOptions: RequestInit, responseType: "
     if (!response.ok) {
         if (response.status === 401 || response.status === 403) {
             window.dispatchEvent(new Event("auth:unauthorized"));
+            throw new Error("Unauthorized");
         }
         const errorResponse = await response.json();
         throw new Error(
