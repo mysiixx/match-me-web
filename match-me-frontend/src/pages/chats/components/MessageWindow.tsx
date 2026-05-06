@@ -2,14 +2,16 @@ import {Paper} from "@mui/material";
 import MessageHeader from "./MessageHeader.tsx";
 import MessageBody from "./MessageBody.tsx";
 import MessageInput from "./MessageInput.tsx";
+import type { ChatSummary } from "../../../features/chat/chatTypes.ts";
 
 
 interface MessageWindowProps {
-    selectedChatId: string,
+    selectedChatId?: string,
+    chat?: ChatSummary,
     onBack: () => void
 }
 
-function MessageWindow({onBack, selectedChatId}: MessageWindowProps) {
+function MessageWindow({onBack, chat, selectedChatId}: MessageWindowProps) {
     if (!selectedChatId) return;
     return (
         <Paper
@@ -22,7 +24,7 @@ function MessageWindow({onBack, selectedChatId}: MessageWindowProps) {
                 overflow: "hidden",
             }}
         >
-            <MessageHeader onBack={onBack} selectedChatId={selectedChatId}></MessageHeader>
+            <MessageHeader onBack={onBack} chat={chat}></MessageHeader>
             <MessageBody selectedChatId={selectedChatId}></MessageBody>
             <MessageInput selectedChatId={selectedChatId}></MessageInput>
         </Paper>

@@ -20,6 +20,7 @@ function ChatsPage() {
     const token: string | null = useAuth().token;
     const [chats, setChats] = useState<ChatSummary[]>([]);
     const realtime = useRealtime();
+     const selectedChat = chats.find((chat) => chat.id.toString() === selectedChatId);
 
     const handleChatSelect = (chatId: string) => {
         navigate(`/chats/${chatId}`)
@@ -93,7 +94,7 @@ function ChatsPage() {
                             overflow: "hidden",
                         }}
                     >
-                        <MessageWindow onBack={handleBack} selectedChatId={selectedChatId} />
+                        <MessageWindow onBack={handleBack} chat={selectedChat} selectedChatId={selectedChatId} />
                     </Box>
                 </Box>
             )}
@@ -112,7 +113,7 @@ function ChatsPage() {
                         <ChatsList onChatSelect={handleChatSelect} chatsList={chats} />
                     )}
                     {selectedChatId != undefined && (
-                        <MessageWindow onBack={handleBack} selectedChatId={selectedChatId} />
+                        <MessageWindow onBack={handleBack} chat={selectedChat} selectedChatId={selectedChatId} />
                     )}
 
                 </Paper>
