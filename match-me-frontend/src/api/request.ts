@@ -42,6 +42,11 @@ async function doFetch (url: string, requestOptions: RequestInit, responseType: 
             ?? errorResponse.detail
             ?? "Request failed");
     }
+
+    if (response.status === 204) {
+        return null;
+    }
+
     switch (responseType){
         case "json":
             return response.json();
