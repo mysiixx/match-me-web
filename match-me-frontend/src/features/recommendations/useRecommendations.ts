@@ -10,7 +10,7 @@ export function useGetRecommendations() {
 
     const fetchRecommendations = useCallback(async () => {
         if(!token) return;
-        const res = await getRecommendations(token);
+        const res: RecommendationsResponse = await getRecommendations(token);
             
         // Merge old and new recommendations instead of always replacing
         setRecommendations(prev => {
