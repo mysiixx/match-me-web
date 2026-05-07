@@ -40,15 +40,15 @@ export default function RecommendationCard({ rec, onActioned }: RecommendationCa
     if(!profile) return null;
     const { displayName, aboutMe, city, archetype } = profile;
     
-    const handleRequest = (e: React.MouseEvent) => {
+    const handleRequest = async (e: React.MouseEvent) => {
         e.stopPropagation();
-        request(id);
+        await request(id);
         onActioned(id);
     };
 
-    const handleDismiss = (e: React.MouseEvent) => {
+    const handleDismiss = async (e: React.MouseEvent) => {
         e.stopPropagation();
-        dismiss(id);
+        await dismiss(id);
         onActioned(id);
     };
 
