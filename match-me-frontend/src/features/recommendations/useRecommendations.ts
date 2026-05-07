@@ -11,15 +11,16 @@ export function useGetRecommendations() {
     const fetchRecommendations = useCallback(async () => {
         if(!token) return;
         const res = await getRecommendations(token);
-        const ids = res.map((id: RecommendationsResponse) => id);
+        // const ids = res.map((id: RecommendationsResponse) => id);
             
-        setRecommendations(ids);
+        setRecommendations(res);
     }, [token]);
 
     useEffect(() => {               // Disabled ESLint warning since it doesnt apply here with async context
         fetchRecommendations();     // eslint-disable-line react-hooks/set-state-in-effect
     }, [fetchRecommendations]);
 
+    // Function for removing a recommendation when dismissed or added
     function removeRecommendation(id: number) {
         setRecommendations(prev => prev.filter(r => r.id !== id));
     }

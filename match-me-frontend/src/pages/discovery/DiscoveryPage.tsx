@@ -37,7 +37,7 @@ function DiscoveryPage() {
             <Grid container spacing={2} sx={{ justifyContent: "center" }}>
                 {recommendations.map(r => (
                     <Grid size={{ xs: 12, sm: 6, md: 4 }} key={r.id}>
-                        <RecommendationCard id={r.id} onActioned={handleActioned} />
+                        <RecommendationCard rec={r} onActioned={handleActioned} />
                     </Grid>
                 ))}
             </Grid>

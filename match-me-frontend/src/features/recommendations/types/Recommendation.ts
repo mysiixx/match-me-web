@@ -1,1 +1,4 @@
-export type RecommendationsResponse = { id: number }[]
+export type RecommendationsResponse = {
+    id: number;
+    score: number;
+}[]

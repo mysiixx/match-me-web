@@ -22,12 +22,14 @@ import { useDismissRecommendation } from '../../../features/recommendations/useR
 import { useRequestConnection } from '../../../features/connections/useConnections';
 
 type RecommendationCardProps = {
-    id: number;
+    rec: { id: number, score: number };
     onActioned: (id: number) => void;
 }
 
-export default function RecommendationCard({ id, onActioned }: RecommendationCardProps) {
+export default function RecommendationCard({ rec, onActioned }: RecommendationCardProps) {
     const [ profileOpen, setProfileOpen ] = useState(false);
+    const id = rec.id;
+    const score = rec.score;
 
     // Hooks before early returns
     const profile = useGetPublicProfile(id);
@@ -106,6 +108,7 @@ export default function RecommendationCard({ id, onActioned }: RecommendationCar
 
             <RecommendationModal 
                 userId={id}
+                score={score}
                 open={profileOpen}
                 onClose={() => setProfileOpen(false)}
                 onRequest={handleRequest}

@@ -32,7 +32,7 @@ public class RecommendationService {
         // 1. Check if we already have recommendations generated
         List<Recommendation> existingRecs = recommendationRepository.findAllByOwnerUserIdOrderByRankOrderAsc(userId);
         if (!existingRecs.isEmpty()) {
-            return existingRecs.stream().map(r -> new RecommendationResponse(r.getRecommendedUserId())).toList();
+            return existingRecs.stream().map(r -> new RecommendationResponse(r.getRecommendedUserId(), r.getScore())).toList();
         }
 
         // 2. Validate prerequisites (Must have a Bio and Location)
@@ -88,7 +88,7 @@ public class RecommendationService {
 
         // 7. Return the response
         return newRecommendations.stream()
-                .map(r -> new RecommendationResponse(r.getRecommendedUserId()))
+                .map(r -> new RecommendationResponse(r.getRecommendedUserId(), r.getScore()))
                 .toList();
     }
 

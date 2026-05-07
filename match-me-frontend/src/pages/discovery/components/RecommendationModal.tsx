@@ -23,6 +23,7 @@ import useProtectedImage from '../../../hooks/useProtectedImage';
 
 type RecommendationModalProps = {
     userId: number;
+    score: number;
     open: boolean;
     onClose: () => void;
     onRequest: (e: React.MouseEvent) => void;
@@ -32,10 +33,9 @@ type RecommendationModalProps = {
 /**
  * ---- TODO ----
  * - FIX BUG WHEN REMOVING RECOMMENDATIONS FROM THE MIDDLE
- * - ADD MATCH PERCENTAGE
  */
 
-export default function RecommendationModal({ userId, open, onClose, onRequest, onDismiss }: RecommendationModalProps) {
+export default function RecommendationModal({ userId, score, open, onClose, onRequest, onDismiss }: RecommendationModalProps) {
     const profile = useGetPublicProfile(userId);
     const userBio = useGetUserBio(userId);
     const myBio = useGetMyBio();
@@ -69,6 +69,13 @@ export default function RecommendationModal({ userId, open, onClose, onRequest, 
                             )}
                             {(profile.archetype && 
                                 <Chip label={profile.archetype} size="small" color="primary" />
+                            )}
+                            {(score &&
+                                <Chip 
+                                    label={`${score}% match`}
+                                    size="small"
+                                    color={score >= 80 ? "success" : score >= 50 ? "warning" : "default"}>
+                                </Chip>
                             )}
                         </Stack>
                         <Typography variant="body1">
