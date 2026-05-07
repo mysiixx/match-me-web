@@ -30,11 +30,6 @@ type RecommendationModalProps = {
     onDismiss: (e: React.MouseEvent) => void;
 }
 
-/**
- * ---- TODO ----
- * - FIX BUG WHEN REMOVING RECOMMENDATIONS FROM THE MIDDLE
- */
-
 export default function RecommendationModal({ userId, score, open, onClose, onRequest, onDismiss }: RecommendationModalProps) {
     const profile = useGetPublicProfile(userId);
     const userBio = useGetUserBio(userId);

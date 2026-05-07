@@ -9,8 +9,10 @@ import { useGetRecommendations } from '../../features/recommendations/useRecomme
 function DiscoveryPage() {
     const { recommendations, removeRecommendation, fetchRecommendations } = useGetRecommendations();
     const handleActioned = async (id: number) => {
+        if(recommendations.length < 10) {
+            await fetchRecommendations();
+        }
         removeRecommendation(id);
-        await fetchRecommendations();
     };
     
     // Displays recommendations or loading spinner if none are found

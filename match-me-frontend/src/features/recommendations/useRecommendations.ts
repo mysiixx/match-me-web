@@ -11,9 +11,13 @@ export function useGetRecommendations() {
     const fetchRecommendations = useCallback(async () => {
         if(!token) return;
         const res = await getRecommendations(token);
-        // const ids = res.map((id: RecommendationsResponse) => id);
             
-        setRecommendations(res);
+        // Merge old and new recommendations instead of always replacing
+        setRecommendations(prev => {
+            const existingIds = new Set(prev.map(r => r.id));
+            const newItems = res.filter(r => !existingIds.has(r.id));
+            return [...prev, ...newItems];
+        });
     }, [token]);
 
     useEffect(() => {               // Disabled ESLint warning since it doesnt apply here with async context
