@@ -15,6 +15,10 @@ export interface ConnectionWithUserResponse {
     createdAt: string;
 }
 
+export function requestConnection(token: string, targetUserId: number) {
+    return authenticatedRequest("/connections", "POST", token, "json", { targetUserId });
+}
+
 export async function getConnections(token: string): Promise<ConnectionWithUserResponse[]> {
     return authenticatedRequest("/connections", "GET", token, "json");
 }

@@ -7,9 +7,9 @@ import java.util.List;
 
 @Repository
 public interface RecommendationRepository extends JpaRepository<Recommendation, Long> {
-
     List<Recommendation> findAllByOwnerUserIdOrderByRankOrderAsc(Long ownerUserId);
     boolean existsByOwnerUserIdAndRecommendedUserId(Long ownerUserId, Long recommendedUserId);
-    void deleteAllByOwnerUserId(Long ownerUserId);
     boolean existsByOwnerUserId(Long ownerUserId);
+    void deleteAllByOwnerUserId(Long ownerUserId);
+    void deleteByOwnerUserIdAndRecommendedUserId(Long ownerUserId, Long recommendedUserId);
 }

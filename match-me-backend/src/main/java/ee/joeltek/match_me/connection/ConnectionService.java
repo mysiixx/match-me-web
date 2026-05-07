@@ -20,9 +20,11 @@ import ee.joeltek.match_me.connection.dto.ConnectionWithUserResponse;
 import java.util.stream.Collectors;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class ConnectionService {
     private final RecommendationRepository recommendationRepository;
@@ -112,8 +114,13 @@ public class ConnectionService {
             throw new BusinessRuleException(HttpStatus.FORBIDDEN, "You can only connect with recommended users");
         }
 
-        ConnectionEntity connection = new ConnectionEntity(senderId, receiverId);
-        return connectionRepository.save(connection);
+        ConnectionEntity saved = connectionRepository.save(new ConnectionEntity(senderId, receiverId));
+
+        // Clean up recommendations in both directions
+        recommendationRepository.deleteByOwnerUserIdAndRecommendedUserId(senderId, receiverId);
+        recommendationRepository.deleteByOwnerUserIdAndRecommendedUserId(receiverId, senderId);
+        
+        return saved;
     }
 
     // Accept pending request

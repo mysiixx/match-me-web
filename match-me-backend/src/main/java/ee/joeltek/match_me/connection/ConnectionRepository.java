@@ -1,6 +1,5 @@
 package ee.joeltek.match_me.connection;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,6 +11,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ConnectionRepository extends JpaRepository<ConnectionEntity, Long> {
     boolean existsBySenderIdAndReceiverId(Long senderId, Long receiverId);
+    boolean existsByReceiverIdAndSenderId(Long receiverId, Long senderId);
+    boolean existsBySenderIdAndReceiverIdAndStatus(Long senderId, Long receiverId, ConnectionStatus status);
 
     Optional<ConnectionEntity> findByIdAndStatus(Long id, ConnectionStatus status);
 
@@ -40,6 +41,4 @@ public interface ConnectionRepository extends JpaRepository<ConnectionEntity, Lo
               AND (connection.senderId = :userId OR connection.receiverId = :userId)
             """)
     List<Long> findConnectedAndPendingUserIdsByUserId(@Param("userId") Long userId, @Param("statusesToConsider") List<ConnectionStatus> statusesToConsider);
-
-    boolean existsBySenderIdAndReceiverIdAndStatus(Long senderId, Long receiverId, ConnectionStatus status);
 }
