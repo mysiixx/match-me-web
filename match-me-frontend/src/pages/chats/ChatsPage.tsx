@@ -19,8 +19,8 @@ function ChatsPage() {
     const selectedChatId = useParams().chatId;
     const token: string | null = useAuth().token;
     const [chats, setChats] = useState<ChatSummary[]>([]);
-    const realtime = useRealtime();
-     const selectedChat = chats.find((chat) => chat.id.toString() === selectedChatId);
+    const { seedUsers } = useRealtime();
+    const selectedChat = chats.find((chat) => chat.id.toString() === selectedChatId);
 
     const handleChatSelect = (chatId: string) => {
         navigate(`/chats/${chatId}`)
@@ -46,10 +46,10 @@ function ChatsPage() {
             for (const chat of chats) {
                 userIds.push(chat.otherUserId);
             }
-            realtime.seedUsers(userIds);
+            seedUsers(userIds);
         }
         loadUsersToRealtimeContext();
-    }, [chats]);
+    }, [chats, seedUsers]);
 
     return (
         <Container
