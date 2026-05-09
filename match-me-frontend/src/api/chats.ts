@@ -1,6 +1,13 @@
 import { authenticatedRequest } from "./request.ts";
 import type { ChatRequest, ChatSummary, UserRequest, MessageRequest, MessagesRequest, Messages } from "../features/chat/chatTypes.ts";
 
+export type PresenceResponse = Record<number, boolean>;
+
+export async function getChatsPresence(token: string | null): Promise<PresenceResponse | undefined> {
+    if (token == null) return;
+
+    return await authenticatedRequest("/chats/presence", "GET", token, "json");
+}
 
 export async function getChats(token: string | null): Promise<ChatSummary[] | undefined> {
 

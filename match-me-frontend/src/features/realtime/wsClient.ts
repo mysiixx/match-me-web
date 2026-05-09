@@ -19,14 +19,17 @@ export const createWsClient = (token: string, onEvent: (event: RealtimeEvent) =>
         connectHeaders: {
             Authorization: `Bearer ${token}`,
         },
+        debug: (message) => {
+            console.log("[stomp]", message);
+        },
         onConnect: () => {
+            isConnected = true;
             onStatusChange("connected");
             if (desiredChatIds.size > 0) {
                 for (const chatId of desiredChatIds) {
                     subscribeToChat(chatId);
                 }
             }
-            isConnected = true;
         },
         onDisconnect: () => {
             onStatusChange("disconnected");

@@ -6,7 +6,7 @@ import {useTheme} from "@mui/material/styles";
 import Paper from "@mui/material/Paper";
 import {useNavigate, useParams} from "react-router-dom";
 import Box from "@mui/material/Box";
-import {getChats} from "../../api/chats.ts";
+import {getChats, getChatsPresence} from "../../api/chats.ts";
 import {useAuth} from "../../features/auth/UseAuth.tsx";
 import {useEffect, useState} from "react";
 import type {ChatSummary} from "../../features/chat/chatTypes.ts";
@@ -19,9 +19,8 @@ function ChatsPage() {
     const selectedChatId = useParams().chatId;
     const token: string | null = useAuth().token;
     const [chats, setChats] = useState<ChatSummary[]>([]);
-    const {seedUsers} = useRealtime();
+    const { seedUsers, setUserPresence, subscribeToChat } = useRealtime();
     const selectedChat = chats.find((chat) => chat.id.toString() === selectedChatId);
-    const subscribeToChat = useRealtime().subscribeToChat;
 
     const handleChatSelect = (chatId: string) => {
         navigate(`/chats/${chatId}`)
@@ -34,18 +33,24 @@ function ChatsPage() {
     useEffect(() => {
         async function loadChats(token: string | null) {
             const chats = await getChats(token);
-            if (chats) setChats(chats);
+            if (!chats) return;
+
+            setChats(chats);
+            seedUsers(chats.map(chat => chat.otherUserId));
+
+            const presence = await getChatsPresence(token);
+            if (presence) {
+                for (const [userId, isOnline] of Object.entries(presence)) {
+                    setUserPresence(Number(userId), isOnline);
+                }
+            }
             for (const chat of chats) {
                 subscribeToChat(chat.id);
             }
         }
-        loadChats(token);
+        void loadChats(token);
 
-    }, [token, subscribeToChat]);
-
-    useEffect(() => {
-        seedUsers(chats.map(chat => chat.otherUserId));
-    }, [chats, seedUsers]);
+    }, [token, seedUsers, setUserPresence, subscribeToChat]);
 
     return (
         <Container
