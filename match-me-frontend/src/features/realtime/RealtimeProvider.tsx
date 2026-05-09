@@ -3,7 +3,7 @@ import {useCallback, useMemo, useState, type ReactNode, useRef, useEffect} from 
 import type {
     RealtimeConnectionStatus,
     RealtimeContextType,
-    RealtimeEvent,
+    RealtimeEvent, RealtimeEventListener,
     UserPresenceStatusType
 } from "./realtimeTypes.ts";
 import {createWsClient} from "./wsClient.ts";
@@ -16,6 +16,7 @@ export function RealtimeProvider({children}: { children: ReactNode }) {
 
     const realtimeClient = useRef<ReturnType<typeof createWsClient> | null>(null);
     const connectionStatus: RealtimeConnectionStatus = token ? socketConnectionStatus : "disconnected";
+    const eventListeners = useRef(new Set<RealtimeEventListener>());
 
     const isUserOnline = useCallback((userId: number): boolean => {
         return usersPresenceStatus[userId] ?? false;
@@ -63,7 +64,19 @@ export function RealtimeProvider({children}: { children: ReactNode }) {
         if (event.type === "user.offline") {
             setUserPresence(event.payload.userId, false);
         }
+
+        for (const listener of eventListeners.current) {
+            listener(event);
+        }
     }, [setUserPresence]);
+
+    const addEventListener = useCallback((listener: RealtimeEventListener) => {
+        eventListeners.current.add(listener);
+
+        return () => {
+            eventListeners.current.delete(listener);
+        };
+    }, []);
 
     useEffect(() => {
         if (!token) {
@@ -89,8 +102,9 @@ export function RealtimeProvider({children}: { children: ReactNode }) {
         isUserOnline,
         setUserPresence,
         connectionStatus,
-        subscribeToChat
-    }), [seedUsers, isUserOnline, setUserPresence, connectionStatus, subscribeToChat]);
+        subscribeToChat,
+        addEventListener
+    }), [seedUsers, isUserOnline, setUserPresence, connectionStatus, subscribeToChat, addEventListener]);
 
 
     return (

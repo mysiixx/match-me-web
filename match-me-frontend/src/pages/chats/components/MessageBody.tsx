@@ -1,18 +1,19 @@
 import MessageBubble from "./MessageBubble.tsx";
 import Box from "@mui/material/Box";
-import { useEffect, useRef, useState } from "react";
-import { useAuth } from "../../../features/auth/UseAuth.tsx";
-import { getMessages } from "../../../api/chats.ts";
-import type { Message, Messages } from "../../../features/chat/chatTypes.ts";
+import {useEffect, useRef } from "react";
+import {useAuth} from "../../../features/auth/UseAuth.tsx";
+import {getMessages} from "../../../api/chats.ts";
+import type {Message, Messages} from "../../../features/chat/chatTypes.ts";
 
 interface MessageBodyProps {
-    selectedChatId: string
+    selectedChatId: string,
+    messages: Message[],
+    setMessages: (value: (((prevState: Message[]) => Message[]) | Message[])) => void
 }
 
-function MessageBody({ selectedChatId }: MessageBodyProps) {
+function MessageBody({selectedChatId, messages, setMessages}: MessageBodyProps) {
     const token = useAuth().token;
     const userId = useAuth().userSummary?.id;
-    const [messages, setMessages] = useState<Message[]>([]);
     const messagesContainerRef = useRef<HTMLDivElement | null>(null);
     const isNearBottomRef = useRef(true);
 
@@ -25,22 +26,25 @@ function MessageBody({ selectedChatId }: MessageBodyProps) {
                 setMessages(newMessages.messages);
             }
         }
-        loadMessages();
+
+        void loadMessages();
 
         return () => {
             isActive = false;
         };
-    }, [selectedChatId, token]);
+    }, [selectedChatId, setMessages, token]);
 
 
     useEffect(() => {
+        if (!messages) return;
         const container = messagesContainerRef.current;
         const lastMessage = messages[messages.length - 1];
-        const lastMessageIsMine = lastMessage?.senderId === userId;;
-        if (container) {            
+        const lastMessageIsMine = lastMessage?.senderId === userId;
+
+        if (container) {
             if (isNearBottomRef.current || lastMessageIsMine) container.scrollTop = container.scrollHeight;
-        };
-    }, [messages, messages.length, userId]);
+        }
+    }, [ messages, userId]);
 
     function handleScroll(event: React.UIEvent<HTMLDivElement>) {
         const element = event.currentTarget;
@@ -52,16 +56,16 @@ function MessageBody({ selectedChatId }: MessageBodyProps) {
 
     return (
         <Box ref={messagesContainerRef}
-            onScroll={handleScroll}
-            sx={{
-                flex: 1,
-                minHeight: 0,
-                overflowY: "auto",
-                overflowX: "hidden",
-            }}
+             onScroll={handleScroll}
+             sx={{
+                 flex: 1,
+                 minHeight: 0,
+                 overflowY: "auto",
+                 overflowX: "hidden",
+             }}
         >
             {messages.map((message) => (
-                <MessageBubble key={message.id} message={message} />
+                <MessageBubble key={message.id} message={message}/>
             ))}
         </Box>
 

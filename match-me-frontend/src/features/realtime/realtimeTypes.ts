@@ -1,9 +1,14 @@
+import type {MessageRequest} from "../chat/chatTypes.ts";
+
+export type RealtimeEventListener = (event: RealtimeEvent) => void;
+
 export interface RealtimeContextType {
     seedUsers: (userIds: number[]) => void;
     isUserOnline: (userId: number) => boolean;
     setUserPresence: (userId: number, status: boolean) => void;
     connectionStatus: RealtimeConnectionStatus;
     subscribeToChat: (chatId: number) => void;
+    addEventListener: (listener: RealtimeEventListener) => () => void;
 }
 
 export type RealtimeConnectionStatus =
@@ -31,14 +36,7 @@ export type ChatUpdatedEvent = {
 
 export type MessageSentEvent = {
     chatId: number,
-    message: {
-        messageId: number,
-        chatId: number,
-        senderId: number,
-        content: string,
-        sentAt: string,
-        readAt: string | null
-    }
+    message: MessageRequest
 }
 
 export type MessageReadEvent = {
