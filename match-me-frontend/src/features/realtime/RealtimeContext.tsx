@@ -1,4 +1,4 @@
 import {createContext} from "react";
-import type {realtimeContextType} from "./realtimeTypes.ts";
+import type {RealtimeContextType} from "./realtimeTypes.ts";
 
-export const RealtimeContext = createContext<realtimeContextType | null>(null);
+export const RealtimeContext = createContext<RealtimeContextType | null>(null);

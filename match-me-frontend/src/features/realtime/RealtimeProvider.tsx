@@ -1,9 +1,21 @@
-import { RealtimeContext } from "./RealtimeContext.tsx";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
-import type { UserPresenceStatusType } from "./realtimeTypes.ts";
+import {RealtimeContext} from "./RealtimeContext.tsx";
+import {useCallback, useMemo, useState, type ReactNode, useRef, useEffect} from "react";
+import type {
+    RealtimeConnectionStatus,
+    RealtimeContextType,
+    RealtimeEvent,
+    UserPresenceStatusType
+} from "./realtimeTypes.ts";
+import {createWsClient} from "./wsClient.ts";
+import {useAuth} from "../auth/UseAuth.tsx";
 
-export function RealtimeProvider({ children }: { children: ReactNode }) {
+export function RealtimeProvider({children}: { children: ReactNode }) {
     const [usersPresenceStatus, setUsersPresenceStatus] = useState<UserPresenceStatusType>({});
+    const [socketConnectionStatus, setSocketConnectionStatus] = useState<RealtimeConnectionStatus>("disconnected");
+    const token = useAuth().token;
+
+    const realtimeClient = useRef<ReturnType<typeof createWsClient> | null>(null);
+    const connectionStatus: RealtimeConnectionStatus = token ? socketConnectionStatus : "disconnected";
 
     const isUserOnline = useCallback((userId: number): boolean => {
         return usersPresenceStatus[userId] ?? false;
@@ -11,11 +23,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
 
 
     const setUserPresence = useCallback((userId: number, status: boolean) => {
-        setUsersPresenceStatus(prev => {
+        setUsersPresenceStatus((prev: UserPresenceStatusType): UserPresenceStatusType => {
             if (prev[userId] === status) {
                 return prev;
             }
-
             return {
                 ...prev,
                 [userId]: status,
@@ -25,9 +36,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
 
 
     const seedUsers = useCallback((userIds: number[]) => {
-        setUsersPresenceStatus(prev => {
+        setUsersPresenceStatus((prev: UserPresenceStatusType): UserPresenceStatusType => {
             let changed = false;
-            const next = { ...prev };
+            const next = {...prev};
 
             for (const userId of userIds) {
                 if (!(userId in next)) {
@@ -40,11 +51,47 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         });
     }, []);
 
-    const realtimeValue = useMemo(() => ({
+    const subscribeToChat = useCallback((chatId: number) => {
+        realtimeClient.current?.subscribeToChat(chatId);
+    }, []);
+
+    const handleRealtimeEvent = useCallback((event: RealtimeEvent) => {
+        if (event.type === "user.online") {
+            setUserPresence(event.payload.userId, true);
+            return;
+        }
+
+        if (event.type === "user.offline") {
+            setUserPresence(event.payload.userId, false);
+        }
+    }, [setUserPresence]);
+
+    useEffect(() => {
+        if (!token) {
+            void realtimeClient.current?.disconnect();
+            realtimeClient.current = null;
+            return;
+        }
+
+        const client = createWsClient(token, handleRealtimeEvent, setSocketConnectionStatus);
+        realtimeClient.current = client;
+        client.connect();
+
+        return () => {
+            void client.disconnect();
+            if (realtimeClient.current === client) {
+                realtimeClient.current = null;
+            }
+        };
+    }, [token, handleRealtimeEvent]);
+
+    const realtimeValue: RealtimeContextType = useMemo(() => ({
         seedUsers,
         isUserOnline,
         setUserPresence,
-    }), [seedUsers, isUserOnline, setUserPresence]);
+        connectionStatus,
+        subscribeToChat
+    }), [seedUsers, isUserOnline, setUserPresence, connectionStatus, subscribeToChat]);
 
 
     return (

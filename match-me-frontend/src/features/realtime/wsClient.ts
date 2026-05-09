@@ -49,7 +49,7 @@ export const createWsClient = (token: string, onEvent: (event: RealtimeEvent) =>
     }
 
     const disconnect = async () => {
-        stompClient.deactivate();
+        await stompClient.deactivate();
         desiredChatIds.clear();
     }
 

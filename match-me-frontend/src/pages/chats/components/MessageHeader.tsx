@@ -26,7 +26,7 @@ function MessageHeader({ onBack, chat }: MessageHeaderProps) {
     if (typeof displayName === "string") {
         initials = deriveInitials(displayName);
     }
-    const badgeColor = chat && realtime.isUserOnline(chat.otherUserId)
+    const badgeColor: "success" | "warning" = chat && realtime.isUserOnline(chat.otherUserId)
         ? "success"
         : "warning";
 
