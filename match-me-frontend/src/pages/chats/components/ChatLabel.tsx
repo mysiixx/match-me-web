@@ -39,7 +39,6 @@ interface ChatLabelProps {
 }
 
 function ChatLabel({ onChatSelect, chat }: ChatLabelProps) {
-    const realtime = useRealtime();
     const profileImageUrl = useProtectedImage(chat.profilePictureUrl);
     const me = useAuth().userSummary;
     const chatId = chat.id.toString();
@@ -49,6 +48,7 @@ function ChatLabel({ onChatSelect, chat }: ChatLabelProps) {
     const lastMessageText = hasLastMessage
         ? chat.lastMessage
         : "No messages yet.";
+    const isOnline = useRealtime().isUserOnline(chat.otherUserId);
 
     let initials = "";
 
@@ -56,7 +56,7 @@ function ChatLabel({ onChatSelect, chat }: ChatLabelProps) {
     if (typeof displayName === "string") {
         initials = deriveInitials(displayName);
     }
-    const badgeColor: "success" | "warning" = chat && realtime.isUserOnline(chat.otherUserId)
+    const badgeColor: "success" | "warning" = chat && isOnline
         ? "success"
         : "warning";
 

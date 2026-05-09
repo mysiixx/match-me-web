@@ -46,7 +46,6 @@ export function RealtimeProvider({children}: { children: ReactNode }) {
                     changed = true;
                 }
             }
-
             return changed ? next : prev;
         });
     }, []);
