@@ -8,17 +8,14 @@ import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import Logout from '@mui/icons-material/Logout';
 import {useAuth} from "../../features/auth/UseAuth.tsx";
-import useProtectedImage from "../../hooks/useProtectedImage.ts";
 import {useState, type MouseEvent} from "react";
 import {useNavigate} from "react-router-dom";
-import {deriveInitials} from "../../utils/deriveInitials.ts";
+import UserAvatar from "../user/UserAvatar.tsx";
 
 export default function ProfileMenu() {
     const auth = useAuth();
     const userSummary = auth.userSummary;
-    let initials = "";
     const displayName = userSummary?.displayName;
-    const profileImageUrl = useProtectedImage(userSummary?.profilePictureUrl);
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
     const navigate = useNavigate();
@@ -39,9 +36,6 @@ export default function ProfileMenu() {
                 break;
         }
     };
-    if (userSummary) {
-        initials = deriveInitials(userSummary.displayName);
-    }
 
     return (
         <>
@@ -55,7 +49,7 @@ export default function ProfileMenu() {
                         aria-haspopup="true"
                         aria-expanded={open ? 'true' : undefined}
                     >
-                        <Avatar sx={{width: 42, height: 42, border: 3, borderColor: "primary.main"}} alt={displayName} src={profileImageUrl}>{initials}</Avatar>
+                        <UserAvatar displayName={displayName} profilePictureUrl={userSummary?.profilePictureUrl}/>
                     </IconButton>
                 </Tooltip>
             </Box>

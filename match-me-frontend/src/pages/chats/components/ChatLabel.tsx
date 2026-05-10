@@ -1,16 +1,13 @@
 import {styled} from '@mui/material/styles';
-import Badge from '@mui/material/Badge';
-import Avatar from '@mui/material/Avatar';
 import Stack from '@mui/material/Stack';
 import Paper from '@mui/material/Paper';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
-import {deriveInitials} from "../../../utils/deriveInitials.ts";
-import useProtectedImage from "../../../hooks/useProtectedImage.ts";
 import {useParams} from "react-router-dom";
 import type {ChatSummary} from "../../../features/chat/chatTypes.ts";
 import {useRealtime} from "../../../features/realtime/useRealtime.ts";
 import {useAuth} from "../../../features/auth/UseAuth.tsx";
+import UserAvatar from "../../../components/user/UserAvatar.tsx";
 
 const Item = styled(Paper, {
     shouldForwardProp: (prop) => prop !== "selected",
@@ -39,7 +36,6 @@ interface ChatLabelProps {
 }
 
 function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
-    const profileImageUrl = useProtectedImage(chat.profilePictureUrl);
     const me = useAuth().userSummary;
     const chatId = chat.id.toString();
     const hasLastMessage = Boolean(chat.lastMessage.trim());
@@ -51,15 +47,7 @@ function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
     const isOnline = useRealtime().isUserOnline(chat.otherUserId);
     const hasUnread = chat.unreadCount > 0;
 
-    let initials = "";
-
     const displayName = chat.displayName;
-    if (typeof displayName === "string") {
-        initials = deriveInitials(displayName);
-    }
-    const badgeColor: "success" | "warning" = chat && isOnline
-        ? "success"
-        : "warning";
 
     const messageDecoration: "600" | "unset" = chat && hasUnread
         ? "600"
@@ -74,16 +62,12 @@ function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
                   }}>
                 <Grid container spacing={2}>
                     <Grid size={2}>
-                        <Badge
-                            overlap="circular"
-                            anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
-                            badgeContent=""
-                            color={badgeColor}
-                        >
-                            <Avatar sx={{width: 42, height: 42, border: 3, borderColor: "primary.main"}}
-                                    alt={chat.displayName}
-                                    src={profileImageUrl}>{initials}</Avatar>
-                        </Badge>
+                        <UserAvatar
+                            displayName={displayName}
+                            profilePictureUrl={chat.profilePictureUrl}
+                            showPresence
+                            isOnline={isOnline}
+                        />
                     </Grid>
                     <Grid size={10}>
                         <Typography variant='h6'>{chat.displayName}</Typography>
