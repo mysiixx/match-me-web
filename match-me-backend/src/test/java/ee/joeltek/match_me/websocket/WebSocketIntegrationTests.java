@@ -21,6 +21,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public class WebSocketIntegrationTests extends IntegrationTestSupport {
@@ -67,17 +68,17 @@ public class WebSocketIntegrationTests extends IntegrationTestSupport {
         verify(chatWebSocketService).sendChatUpdated(
                 eq(sender.id()),
                 eq(chatId),
-                "hello over ws",
+                eq("hello over ws"),
                 any(Instant.class),
-                sender.id(),
+                eq(sender.id()),
                 eq(0L)
         );
         verify(chatWebSocketService).sendChatUpdated(
                 eq(receiver.id()),
                 eq(chatId),
-                "hello over ws",
+                eq("hello over ws"),
                 any(Instant.class),
-                sender.id(),
+                eq(sender.id()),
                 eq(1L)
         );
     }
@@ -101,5 +102,34 @@ public class WebSocketIntegrationTests extends IntegrationTestSupport {
         verify(chatWebSocketService, times(2)).sendMessageRead(eq(chatId), anyLong(), any(Instant.class));
         verify(chatWebSocketService).sendMessageRead(eq(chatId), eq(firstMessageId), any(Instant.class));
         verify(chatWebSocketService).sendMessageRead(eq(chatId), eq(secondMessageId), any(Instant.class));
+    }
+
+    @Test
+    void markingChatAsReadViaRestTriggersReadAndUserChatUpdatedEvents() throws Exception {
+        RegisteredUser sender = registerAndLogin();
+        RegisteredUser receiver = registerAndLogin();
+
+        Long chatId = createAcceptedConnectionAndChat(mockMvc, sender, receiver);
+        Long firstMessageId = sendMessage(mockMvc, sender, chatId, "first unread");
+        Long secondMessageId = sendMessage(mockMvc, sender, chatId, "second unread");
+
+        reset(chatWebSocketService);
+
+        mockMvc.perform(post("/chats/" + chatId + "/read")
+                        .contentType(APPLICATION_JSON)
+                        .header("Authorization", authHeaderValue(receiver)))
+                .andExpect(status().isNoContent());
+
+        verify(chatWebSocketService, times(2)).sendMessageRead(eq(chatId), anyLong(), any(Instant.class));
+        verify(chatWebSocketService).sendMessageRead(eq(chatId), eq(firstMessageId), any(Instant.class));
+        verify(chatWebSocketService).sendMessageRead(eq(chatId), eq(secondMessageId), any(Instant.class));
+        verify(chatWebSocketService).sendChatUpdated(
+                eq(receiver.id()),
+                eq(chatId),
+                eq("second unread"),
+                any(Instant.class),
+                eq(sender.id()),
+                eq(0L)
+        );
     }
 }

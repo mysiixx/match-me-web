@@ -15,6 +15,9 @@ import static ee.joeltek.match_me.support.ProfileBioFixtures.MAXED_OUT_ANSWERS;
 import static ee.joeltek.match_me.support.ProfileBioFixtures.completeProfileAndBio;
 import static ee.joeltek.match_me.support.RecommendationFixtures.generateRecommendations;
 import static org.hamcrest.Matchers.hasSize;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -186,5 +189,43 @@ public class ChatControllerIntegrationTests extends IntegrationTestSupport {
                 .andExpect(jsonPath("$[0].unreadCount").value(2));
 
         org.junit.jupiter.api.Assertions.assertEquals(2, messageRepository.findAll().size());
+    }
+
+    @Test
+    void markChatAsReadMarksOnlyOtherUsersUnreadMessagesAndReturns204() throws Exception {
+        RegisteredUser initiator = registerAndLogin();
+        RegisteredUser target = registerAndLogin();
+
+        Long chatId = createAcceptedConnectionAndChat(mockMvc, initiator, target);
+
+        Long firstUnreadId = sendMessage(mockMvc, initiator, chatId, "first unread");
+        Long secondUnreadId = sendMessage(mockMvc, initiator, chatId, "second unread");
+        Long ownMessageId = sendMessage(mockMvc, target, chatId, "own message stays unread for initiator");
+
+        mockMvc.perform(post("/chats/" + chatId + "/read")
+                        .contentType(APPLICATION_JSON)
+                        .header("Authorization", authHeaderValue(target)))
+                .andExpect(status().isNoContent());
+
+        assertEquals(0, messageRepository.countUnreadMessagesForUserInChat(chatId, target.id()));
+        assertEquals(1, messageRepository.countUnreadMessagesForUserInChat(chatId, initiator.id()));
+        assertNotNull(messageRepository.findById(firstUnreadId).orElseThrow().getReadAt());
+        assertNotNull(messageRepository.findById(secondUnreadId).orElseThrow().getReadAt());
+        assertNull(messageRepository.findById(ownMessageId).orElseThrow().getReadAt());
+    }
+
+    @Test
+    void outsiderCannotMarkChatAsRead() throws Exception {
+        RegisteredUser initiator = registerAndLogin();
+        RegisteredUser target = registerAndLogin();
+        RegisteredUser outsider = registerAndLogin();
+
+        completeProfileAndBio(mockMvc, outsider.token(), "Tartu", LOW_MATCH_ANSWERS);
+        Long chatId = createAcceptedConnectionAndChat(mockMvc, initiator, target);
+
+        mockMvc.perform(post("/chats/" + chatId + "/read")
+                        .contentType(APPLICATION_JSON)
+                        .header("Authorization", authHeaderValue(outsider)))
+                .andExpect(status().isForbidden());
     }
 }

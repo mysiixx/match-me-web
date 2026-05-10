@@ -125,6 +125,7 @@ public class ChatService {
     }
 
     // Mark unread messages as read and send WebSocket event
+    @Transactional
     public void markChatAsRead(Long chatId, Long userId) {
         Chat chat = chatRepository.findById(chatId)
                 .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));

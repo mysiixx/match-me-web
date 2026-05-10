@@ -36,12 +36,12 @@ public final class ProfileBioFixtures extends IntegrationTestSupport {
     );
 
     public static final List<Integer> LOW_MATCH_ANSWERS = List.of(
-            1, 1, 1,
-            1, 1, 1,
-            1, 1, 1,
-            1, 1, 1,
-            1, 1, 1,
-            1, 1, 1
+            6, 6, 6,
+            6, 6, 6,
+            6, 6, 6,
+            6, 6, 6,
+            6, 6, 6,
+            6, 6, 6
     );
 
     private static String randomDisplayName() {
@@ -100,14 +100,38 @@ public final class ProfileBioFixtures extends IntegrationTestSupport {
                 .andExpect(status().isOk());
     }
 
+    public static void completeLocation(MockMvc mockMvc, String token) throws Exception {
+        completeLocation(mockMvc, token, "Tallinn");
+    }
+
+    public static void completeLocation(MockMvc mockMvc, String token, String city) throws Exception {
+        double latitude = "Tartu".equals(city) ? 58.3776 : 59.4370;
+        double longitude = "Tartu".equals(city) ? 26.7290 : 24.7536;
+
+        mockMvc.perform(put("/me/location")
+                        .contentType(APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token)
+                        .content("""
+                                {
+                                  "latitude": %s,
+                                  "longitude": %s,
+                                  "preferredRadiusMeters": 10000,
+                                  "source": "MANUAL"
+                                }
+                                """.formatted(latitude, longitude)))
+                .andExpect(status().isOk());
+    }
+
     public static void completeProfileAndBio(MockMvc mockMvc, String token) throws Exception{
         completeProfile(mockMvc, token);
         completeBio(mockMvc, token);
+        completeLocation(mockMvc, token);
     }
 
     public static void completeProfileAndBio(MockMvc mockMvc, String token, String city, List<Integer> answers) throws Exception {
         completeProfile(mockMvc, token, city);
         completeBio(mockMvc, token, answers);
+        completeLocation(mockMvc, token, city);
     }
 
     public static void updateProfile(MockMvc mockMvc, String token, Map<String, String> profileData) throws Exception {
