@@ -23,6 +23,7 @@ function MessageWindow({onBack, chat, selectedChatId}: MessageWindowProps) {
     const token = useAuth().token;
     const [isOtherUserTyping, setIsOtherUserTyping] = useState(false);
     const pendingReadReceipts = useRef(new Map<number, string | null>());
+    const markReadTimeouts = useRef<number[]>([]);
 
     const consumePendingReadAt = useCallback((messageId: number): string | null | undefined => {
         if (!pendingReadReceipts.current.has(messageId)) return undefined;
@@ -32,15 +33,36 @@ function MessageWindow({onBack, chat, selectedChatId}: MessageWindowProps) {
         return readAt;
     }, []);
 
+    const clearMarkReadTimeouts = useCallback(() => {
+        for (const timeoutId of markReadTimeouts.current) {
+            window.clearTimeout(timeoutId);
+        }
+        markReadTimeouts.current = [];
+    }, []);
+
+    const markChatAsReadWithRetry = useCallback((chatId: number) => {
+        void markChatAsRead(token, chatId);
+
+        for (const delay of [150, 450, 1200]) {
+            const timeoutId = window.setTimeout(() => {
+                void markChatAsRead(token, chatId);
+                markReadTimeouts.current = markReadTimeouts.current.filter(id => id !== timeoutId);
+            }, delay);
+
+            markReadTimeouts.current.push(timeoutId);
+        }
+    }, [token]);
+
     useEffect(() => {
         if (!selectedChatId) return;
 
         const chatId = Number(selectedChatId);
+        clearMarkReadTimeouts();
         pendingReadReceipts.current.clear();
         setIsOtherUserTyping(false);
-        void markChatAsRead(token, chatId);
+        markChatAsReadWithRetry(chatId);
 
-        return addEventListener((event) => {
+        const removeEventListener = addEventListener((event) => {
             if (event.type === "message.read") {
                 if (event.payload.chatId !== chatId) return;
                 setMessages(prev => {
@@ -81,7 +103,7 @@ function MessageWindow({onBack, chat, selectedChatId}: MessageWindowProps) {
                 if (prev.some(message => message.id === incoming.id)) {
                     return prev;
                 }
-                void markChatAsRead(token, chatId);
+                markChatAsReadWithRetry(chatId);
                 return [
                     ...prev,
                     {
@@ -94,7 +116,12 @@ function MessageWindow({onBack, chat, selectedChatId}: MessageWindowProps) {
                 ];
             });
         });
-    }, [token, selectedChatId, addEventListener, userId]);
+
+        return () => {
+            removeEventListener();
+            clearMarkReadTimeouts();
+        };
+    }, [selectedChatId, addEventListener, userId, clearMarkReadTimeouts, markChatAsReadWithRetry]);
 
     if (!selectedChatId) return null;
 

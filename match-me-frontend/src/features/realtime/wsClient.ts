@@ -19,9 +19,6 @@ export const createWsClient = (token: string, userId: number, onEvent: (event: R
         connectHeaders: {
             Authorization: `Bearer ${token}`,
         },
-        debug: (message) => {
-            console.log("[stomp]", message);
-        },
         onConnect: () => {
             isConnected = true;
             onStatusChange("connected");

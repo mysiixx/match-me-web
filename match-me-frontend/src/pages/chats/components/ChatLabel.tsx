@@ -3,6 +3,7 @@ import Stack from '@mui/material/Stack';
 import Paper from '@mui/material/Paper';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
+import MailIcon from '@mui/icons-material/Mail';
 import {useParams} from "react-router-dom";
 import type {ChatSummary} from "../../../features/chat/chatTypes.ts";
 import {useRealtime} from "../../../features/realtime/useRealtime.ts";
@@ -69,10 +70,23 @@ function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
                             isOnline={isOnline}
                         />
                     </Grid>
-                    <Grid size={10}>
-                        <Typography variant='h6'>{chat.displayName}</Typography>
+                    <Grid size={10} sx={{minWidth: 0}}>
+                        <Typography variant='h6' noWrap>{chat.displayName}</Typography>
                         <Typography variant='body2'
-                                    sx={{fontWeight: messageDecoration}}>{lastMessagePrefix}{lastMessageText}</Typography>
+                                    noWrap
+                                    sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        columnGap: 0.5,
+                                    }}
+                        >
+                            <Typography component="span" variant="body2" noWrap sx={{minWidth: 0, fontWeight: messageDecoration}}>
+                                {lastMessagePrefix}{lastMessageText}
+                            </Typography>
+                            {hasUnread && (
+                                <MailIcon color="primary" sx={{fontSize: 16, flexShrink: 0, ml: "auto"}}/>
+                            )}
+                        </Typography>
                     </Grid>
                 </Grid>
             </Item>
