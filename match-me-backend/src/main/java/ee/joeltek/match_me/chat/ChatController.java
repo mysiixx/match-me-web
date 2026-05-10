@@ -65,4 +65,14 @@ public class ChatController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(savedMessage);
     }
+
+    //mark recipient messages read
+    @PostMapping("/{chatId}/read")
+    public ResponseEntity<String> markMessagesRead(
+            @PathVariable("chatId") Long chatId,
+            @Valid @RequestBody ChatRequests.SendMessage request,
+            JwtAuthenticationToken auth){
+        Long senderId = Long.valueOf(auth.getToken().getSubject());
+
+    }
 }
