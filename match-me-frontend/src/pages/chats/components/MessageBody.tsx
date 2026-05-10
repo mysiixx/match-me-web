@@ -1,6 +1,7 @@
 import MessageBubble from "./MessageBubble.tsx";
 import Box from "@mui/material/Box";
-import {useEffect, useRef} from "react";
+import Typography from "@mui/material/Typography";
+import {useCallback, useEffect, useRef, useState} from "react";
 import {useAuth} from "../../../features/auth/UseAuth.tsx";
 import {getMessages} from "../../../api/chats.ts";
 import type {Message, Messages} from "../../../features/chat/chatTypes.ts";
@@ -13,22 +14,35 @@ interface MessageBodyProps {
     isOtherUserTyping: boolean
 }
 
+const MESSAGES_PAGE_SIZE = 20;
+const LOAD_OLDER_THRESHOLD_PX = 80;
+
 function MessageBody({selectedChatId, messages, setMessages, isOtherUserTyping}: MessageBodyProps) {
     const token = useAuth().token;
     const userId = useAuth().userSummary?.id;
     const messagesContainerRef = useRef<HTMLDivElement | null>(null);
     const isNearBottomRef = useRef(true);
+    const [currentPage, setCurrentPage] = useState(0);
+    const [hasMoreMessages, setHasMoreMessages] = useState(false);
+    const [isLoadingOlderMessages, setIsLoadingOlderMessages] = useState(false);
+    const pendingPrependScrollRef = useRef<{scrollHeight: number; scrollTop: number} | null>(null);
 
     useEffect(() => {
         let isActive = true;
 
         async function loadMessages() {
-            const newMessages: Messages | undefined = await getMessages(token, Number(selectedChatId), 0, 20);
+            const newMessages: Messages | undefined = await getMessages(token, Number(selectedChatId), 0, MESSAGES_PAGE_SIZE);
             if (isActive && newMessages != undefined) {
                 setMessages(newMessages.messages);
+                setCurrentPage(newMessages.page);
+                setHasMoreMessages(newMessages.hasMore);
             }
         }
 
+        setCurrentPage(0);
+        setHasMoreMessages(false);
+        setIsLoadingOlderMessages(false);
+        pendingPrependScrollRef.current = null;
         void loadMessages();
 
         return () => {
@@ -36,6 +50,32 @@ function MessageBody({selectedChatId, messages, setMessages, isOtherUserTyping}:
         };
     }, [selectedChatId, setMessages, token]);
 
+    const loadOlderMessages = useCallback(async () => {
+        const container = messagesContainerRef.current;
+        if (!container || isLoadingOlderMessages || !hasMoreMessages) return;
+
+        pendingPrependScrollRef.current = {
+            scrollHeight: container.scrollHeight,
+            scrollTop: container.scrollTop,
+        };
+        setIsLoadingOlderMessages(true);
+
+        const olderMessages = await getMessages(token, Number(selectedChatId), currentPage + 1, MESSAGES_PAGE_SIZE);
+        if (!olderMessages) {
+            setIsLoadingOlderMessages(false);
+            pendingPrependScrollRef.current = null;
+            return;
+        }
+
+        setMessages(prev => {
+            const existingIds = new Set(prev.map(message => message.id));
+            const newOlderMessages = olderMessages.messages.filter(message => !existingIds.has(message.id));
+            return [...newOlderMessages, ...prev];
+        });
+        setCurrentPage(olderMessages.page);
+        setHasMoreMessages(olderMessages.hasMore);
+        setIsLoadingOlderMessages(false);
+    }, [currentPage, hasMoreMessages, isLoadingOlderMessages, selectedChatId, setMessages, token]);
 
     useEffect(() => {
         if (!messages) return;
@@ -44,6 +84,14 @@ function MessageBody({selectedChatId, messages, setMessages, isOtherUserTyping}:
         const lastMessageIsMine = lastMessage?.senderId === userId;
 
         if (container) {
+            const pendingPrependScroll = pendingPrependScrollRef.current;
+            if (pendingPrependScroll) {
+                container.scrollTop =
+                    container.scrollHeight - pendingPrependScroll.scrollHeight + pendingPrependScroll.scrollTop;
+                pendingPrependScrollRef.current = null;
+                return;
+            }
+
             if (isNearBottomRef.current || lastMessageIsMine) {
                 container.scrollTop = container.scrollHeight;
             }
@@ -55,6 +103,10 @@ function MessageBody({selectedChatId, messages, setMessages, isOtherUserTyping}:
         const distanceFromBottom =
             element.scrollHeight - element.scrollTop - element.clientHeight;
         isNearBottomRef.current = distanceFromBottom < 80;
+
+        if (element.scrollTop < LOAD_OLDER_THRESHOLD_PX) {
+            void loadOlderMessages();
+        }
     }
 
 
@@ -69,6 +121,11 @@ function MessageBody({selectedChatId, messages, setMessages, isOtherUserTyping}:
                  overflowX: "hidden",
              }}
         >
+            {isLoadingOlderMessages && (
+                <Typography variant="caption" sx={{display: "block", textAlign: "center", py: 1}}>
+                    Loading older messages...
+                </Typography>
+            )}
             {messages.map((message) => (
                 <MessageBubble key={message.id} message={message}/>
             ))}
