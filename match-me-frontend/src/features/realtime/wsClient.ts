@@ -95,10 +95,22 @@ export const createWsClient = (token: string, userId: number, onEvent: (event: R
             onEvent({ type: "user.offline", payload });
         });
     }
+    const typingStarted = (chatId: number): void => {
+        stompClient.publish({
+            destination: `/app/chats/${chatId}/typing.started`,
+        });
+    }
+    const typingStopped = (chatId: number): void => {
+        stompClient.publish({
+            destination: `/app/chats/${chatId}/typing.stopped`,
+        });
+    }
 
     return {
         connect,
         disconnect,
         subscribeToChat,
+        typingStarted,
+        typingStopped
     };
 }

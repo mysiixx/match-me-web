@@ -9,6 +9,8 @@ export interface RealtimeContextType {
     connectionStatus: RealtimeConnectionStatus;
     subscribeToChat: (chatId: number) => void;
     addEventListener: (listener: RealtimeEventListener) => () => void;
+    typingStarted: (chatId: number) => void;
+    typingStopped: (chatId: number) => void;
 }
 
 export type RealtimeConnectionStatus =

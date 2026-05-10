@@ -1,17 +1,19 @@
 import MessageBubble from "./MessageBubble.tsx";
 import Box from "@mui/material/Box";
-import {useEffect, useRef } from "react";
+import {useEffect, useRef} from "react";
 import {useAuth} from "../../../features/auth/UseAuth.tsx";
 import {getMessages} from "../../../api/chats.ts";
 import type {Message, Messages} from "../../../features/chat/chatTypes.ts";
+import TypingIndicator from "./TypingIndicator.tsx";
 
 interface MessageBodyProps {
     selectedChatId: string,
     messages: Message[],
-    setMessages: (value: (((prevState: Message[]) => Message[]) | Message[])) => void
+    setMessages: (value: (((prevState: Message[]) => Message[]) | Message[])) => void,
+    isOtherUserTyping: boolean
 }
 
-function MessageBody({selectedChatId, messages, setMessages}: MessageBodyProps) {
+function MessageBody({selectedChatId, messages, setMessages, isOtherUserTyping}: MessageBodyProps) {
     const token = useAuth().token;
     const userId = useAuth().userSummary?.id;
     const messagesContainerRef = useRef<HTMLDivElement | null>(null);
@@ -21,7 +23,7 @@ function MessageBody({selectedChatId, messages, setMessages}: MessageBodyProps) 
         let isActive = true;
 
         async function loadMessages() {
-            const newMessages: Messages | undefined = await getMessages(token, parseInt(selectedChatId), 0, 20);
+            const newMessages: Messages | undefined = await getMessages(token, Number(selectedChatId), 0, 20);
             if (isActive && newMessages != undefined) {
                 setMessages(newMessages.messages);
             }
@@ -42,9 +44,11 @@ function MessageBody({selectedChatId, messages, setMessages}: MessageBodyProps) 
         const lastMessageIsMine = lastMessage?.senderId === userId;
 
         if (container) {
-            if (isNearBottomRef.current || lastMessageIsMine) container.scrollTop = container.scrollHeight;
+            if (isNearBottomRef.current || lastMessageIsMine) {
+                container.scrollTop = container.scrollHeight;
+            }
         }
-    }, [ messages, userId]);
+    }, [messages, userId, isOtherUserTyping]);
 
     function handleScroll(event: React.UIEvent<HTMLDivElement>) {
         const element = event.currentTarget;
@@ -58,6 +62,7 @@ function MessageBody({selectedChatId, messages, setMessages}: MessageBodyProps) 
         <Box ref={messagesContainerRef}
              onScroll={handleScroll}
              sx={{
+                 my: 2,
                  flex: 1,
                  minHeight: 0,
                  overflowY: "auto",
@@ -67,6 +72,7 @@ function MessageBody({selectedChatId, messages, setMessages}: MessageBodyProps) 
             {messages.map((message) => (
                 <MessageBubble key={message.id} message={message}/>
             ))}
+            {isOtherUserTyping && <TypingIndicator />}
         </Box>
 
     );

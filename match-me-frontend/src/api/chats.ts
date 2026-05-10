@@ -1,5 +1,12 @@
-import { authenticatedRequest } from "./request.ts";
-import type { ChatRequest, ChatSummary, UserRequest, MessageRequest, MessagesRequest, Messages } from "../features/chat/chatTypes.ts";
+import {authenticatedRequest} from "./request.ts";
+import type {
+    ChatRequest,
+    ChatSummary,
+    UserRequest,
+    MessageRequest,
+    MessagesRequest,
+    Messages
+} from "../features/chat/chatTypes.ts";
 
 export type PresenceResponse = Record<number, boolean>;
 
@@ -48,7 +55,7 @@ export async function sendMessage(token: string | null, chatId: string, content:
         "POST",
         token,
         "json",
-        { content: content }
+        {content: content}
     );
 }
 
@@ -61,7 +68,6 @@ export async function getMessages(token: string | null, chatId: number, page?: n
         token,
         "json"
     );
-
 
     const messagesList: Messages = {
         messages: [...messages.items].reverse().map((message) => ({
@@ -76,4 +82,15 @@ export async function getMessages(token: string | null, chatId: number, page?: n
     };
 
     return messagesList;
+}
+
+export async function markChatAsRead(token: string | null, chatId: number) {
+    if (token == null) return;
+
+    await authenticatedRequest(
+        `/chats/${chatId}/read`,
+        "POST",
+        token,
+        "none"
+    );
 }

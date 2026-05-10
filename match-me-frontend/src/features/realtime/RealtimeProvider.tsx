@@ -97,14 +97,24 @@ export function RealtimeProvider({children}: { children: ReactNode }) {
         };
     }, [token, userSummary, handleRealtimeEvent]);
 
+    const typingStarted = useCallback((chatId: number) => {
+        realtimeClient.current?.typingStarted(chatId);
+    }, []);
+
+    const typingStopped = useCallback((chatId: number) => {
+        realtimeClient.current?.typingStopped(chatId);
+    }, []);
+
     const realtimeValue: RealtimeContextType = useMemo(() => ({
         seedUsers,
         isUserOnline,
         setUserPresence,
         connectionStatus,
         subscribeToChat,
-        addEventListener
-    }), [seedUsers, isUserOnline, setUserPresence, connectionStatus, subscribeToChat, addEventListener]);
+        addEventListener,
+        typingStarted,
+        typingStopped
+    }), [seedUsers, isUserOnline, setUserPresence, connectionStatus, subscribeToChat, addEventListener, typingStarted, typingStopped]);
 
 
     return (

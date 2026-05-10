@@ -2,24 +2,30 @@ import TextField from "@mui/material/TextField";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import SendIcon from '@mui/icons-material/Send';
-import {useState, type MouseEvent, type SubmitEvent} from "react";
+import {useState, type ChangeEvent, type MouseEvent, type SubmitEvent, useRef} from "react";
 import {sendMessage} from "../../../api/chats";
 import {useAuth} from "../../../features/auth/UseAuth";
 import type {Message} from "../../../features/chat/chatTypes.ts";
+import {useRealtime} from "../../../features/realtime/useRealtime.ts";
 
 interface MessageInputProps {
     selectedChatId: string,
-    setMessages: (value: (((prevState: Message[]) => Message[]) | Message[])) => void
+    setMessages: (value: (((prevState: Message[]) => Message[]) | Message[])) => void,
+    consumePendingReadAt: (messageId: number) => string | null | undefined
 }
 
-function MessageInput({selectedChatId, setMessages}: MessageInputProps) {
+function MessageInput({selectedChatId, setMessages, consumePendingReadAt}: MessageInputProps) {
     const [message, setMessage] = useState("");
     const token = useAuth().token;
     const userId = useAuth().userSummary?.id;
-
+    const {typingStarted, typingStopped} = useRealtime();
+    const isTypingRef = useRef(false);
+    const typingStoppedTimeoutRef = useRef<number | null>(null);
+    const chatId = Number(selectedChatId);
 
     async function handleSubmit(event: SubmitEvent | MouseEvent) {
         event.preventDefault();
+        stopTyping();
 
         const content = message.trim();
         if (!content || !userId) return;
@@ -43,21 +49,58 @@ function MessageInput({selectedChatId, setMessages}: MessageInputProps) {
             if (!savedMessage) return;
 
             setMessages(prev =>
-                prev.map(existing =>
-                    existing.id === temporaryId
-                        ? {
+                prev.map(existing => {
+                    if (existing.id !== temporaryId) return existing;
+
+                    const pendingReadAt = consumePendingReadAt(savedMessage.id);
+
+                    return {
                             id: savedMessage.id,
                             senderId: savedMessage.senderId,
                             content: savedMessage.content,
                             sentAt: savedMessage.sentAt,
-                            readAt: savedMessage.readAt,
-                        }
-                        : existing
-                )
+                            readAt: pendingReadAt !== undefined ? pendingReadAt : savedMessage.readAt,
+                        };
+                })
             );
         } catch {
             setMessages(prev => prev.filter(existing => existing.id !== temporaryId));
         }
+    }
+
+    const handleInput = (event: ChangeEvent<HTMLInputElement>) => {
+        const nextValue = event.target.value;
+        setMessage(nextValue);
+
+        if (!nextValue.trim()) {
+            stopTyping();
+            return;
+        }
+
+        if (!isTypingRef.current) {
+            typingStarted(chatId);
+            isTypingRef.current = true;
+        }
+
+        if (typingStoppedTimeoutRef.current) {
+            window.clearTimeout(typingStoppedTimeoutRef.current);
+        }
+
+        typingStoppedTimeoutRef.current = window.setTimeout(() => {
+            stopTyping();
+        }, 1200);
+    }
+
+    function stopTyping() {
+        if (typingStoppedTimeoutRef.current) {
+            window.clearTimeout(typingStoppedTimeoutRef.current);
+            typingStoppedTimeoutRef.current = null;
+        }
+
+        if (!isTypingRef.current) return;
+
+        typingStopped(chatId);
+        isTypingRef.current = false;
     }
 
     return (
@@ -77,8 +120,13 @@ function MessageInput({selectedChatId, setMessages}: MessageInputProps) {
                        label=""
                        variant="filled"
                        value={message}
-                       onChange={(event) => setMessage(event.target.value)}/>
-            <Button onClick={handleSubmit} sx={{maxWidth: "40px"}} variant="outlined">
+                       onChange={handleInput}
+                       onBlur={stopTyping}
+            />
+            <Button onClick={handleSubmit}
+                    sx={{maxWidth: "40px"}}
+                    variant="outlined"
+            >
                 <SendIcon/>
 
             </Button>
