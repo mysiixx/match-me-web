@@ -65,6 +65,15 @@ public class WebSocketIntegrationTests extends IntegrationTestSupport {
                 any(MessageDto.class)
         );
         verify(chatWebSocketService).sendChatUpdated(
+                eq(sender.id()),
+                eq(chatId),
+                "hello over ws",
+                any(Instant.class),
+                sender.id(),
+                eq(0L)
+        );
+        verify(chatWebSocketService).sendChatUpdated(
+                eq(receiver.id()),
                 eq(chatId),
                 "hello over ws",
                 any(Instant.class),

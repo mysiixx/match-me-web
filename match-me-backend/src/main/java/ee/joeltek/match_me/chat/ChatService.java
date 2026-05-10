@@ -85,10 +85,12 @@ public class ChatService {
         Long recipientId = chat.getConnection().getSenderId().equals(senderId)
             ? chat.getConnection().getReceiverId()
             : chat.getConnection().getSenderId();
-        long unreadCount = messageRepository.countUnreadMessagesForUserInChat(chat.getId(), recipientId);
+        long senderUnreadCount = messageRepository.countUnreadMessagesForUserInChat(chat.getId(), senderId);
+        long recipientUnreadCount = messageRepository.countUnreadMessagesForUserInChat(chat.getId(), recipientId);
 
         webSocketService.sendMessageSent(chatId, dto);
-        webSocketService.sendChatUpdated(chatId, savedMessage.getContent(), chat.getLastMessageAt(), senderId, unreadCount);
+        webSocketService.sendChatUpdated(senderId, chatId, savedMessage.getContent(), chat.getLastMessageAt(), senderId, senderUnreadCount);
+        webSocketService.sendChatUpdated(recipientId, chatId, savedMessage.getContent(), chat.getLastMessageAt(), senderId, recipientUnreadCount);
 
         return dto;
     }

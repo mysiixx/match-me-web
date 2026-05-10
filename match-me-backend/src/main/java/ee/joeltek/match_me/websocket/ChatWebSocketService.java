@@ -28,9 +28,9 @@ public class ChatWebSocketService {
         );
     }
 
-    public void sendChatUpdated(Long chatId, String lastMessage, Instant lastMessageAt, Long lastMessageSenderId, long unreadCount) {
+    public void sendChatUpdated(Long userId, Long chatId, String lastMessage, Instant lastMessageAt, Long lastMessageSenderId, long unreadCount) {
         messagingTemplate.convertAndSend(
-            "/topic/chats/" + chatId + "/chat.updated",
+            "/topic/users/" + userId + "/chats/" + chatId + "/chat.updated",
             new ChatUpdatedEvent(chatId, lastMessage, lastMessageAt, lastMessageSenderId, unreadCount)
         );
     }

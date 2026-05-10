@@ -9,7 +9,7 @@ import { WS_BASE_URL } from "../../config/realtime";
 //const subscriptionsByChatId = new Map<number, StompSubscription[]>();
 // and add an unsubscribeFromChat(chatId) method.
 
-export const createWsClient = (token: string, onEvent: (event: RealtimeEvent) => void
+export const createWsClient = (token: string, userId: number, onEvent: (event: RealtimeEvent) => void
     , onStatusChange: (status: RealtimeConnectionStatus) => void) => {
     const desiredChatIds = new Set<number>();
     let isConnected = false;
@@ -60,7 +60,7 @@ export const createWsClient = (token: string, onEvent: (event: RealtimeEvent) =>
         desiredChatIds.add(chatId);
         if (!isConnected) return;
 
-        stompClient.subscribe(`/topic/chats/${chatId}/chat.updated`, (msg) => {
+        stompClient.subscribe(`/topic/users/${userId}/chats/${chatId}/chat.updated`, (msg) => {
             const payload = JSON.parse(msg.body);
             onEvent({ type: "chat.updated", payload });
         });
@@ -102,4 +102,3 @@ export const createWsClient = (token: string, onEvent: (event: RealtimeEvent) =>
         subscribeToChat,
     };
 }
-

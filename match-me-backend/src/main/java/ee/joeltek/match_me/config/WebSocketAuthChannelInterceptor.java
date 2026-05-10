@@ -2,7 +2,6 @@ package ee.joeltek.match_me.config;
 
 
 import ee.joeltek.match_me.chat.ChatAccessService;
-import ee.joeltek.match_me.chat.ChatService;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessageDeliveryException;
@@ -18,7 +17,6 @@ import org.springframework.stereotype.Component;
 import lombok.RequiredArgsConstructor;
 
 import java.security.Principal;
-import java.util.Optional;
 
 import static java.lang.Long.parseLong;
 
@@ -52,22 +50,60 @@ public class WebSocketAuthChannelInterceptor implements ChannelInterceptor {
             Principal principal = accessor.getUser();
             String destination = accessor.getDestination();
 
-            if (principal instanceof JwtAuthenticationToken auth && destination != null) {
-                Long userId = Long.valueOf(auth.getToken().getSubject());
-                Optional<Long> chatId = extractChatId(destination);
-                if (chatId.isPresent()){
-                    boolean allowed = chatAccessService.isParticipant(chatId.get(), userId);
-                    if (!allowed) throw new MessageDeliveryException("Not allowed to access this chat");
+            if (destination != null && isChatDestination(destination)) {
+                if (!(principal instanceof JwtAuthenticationToken auth)) {
+                    throw new MessageDeliveryException("Missing authenticated WebSocket user");
                 }
+
+                Long userId = Long.valueOf(auth.getToken().getSubject());
+                authorizeChatDestination(destination, userId);
             }
         }
         return message;
     }
 
-    private Optional<Long> extractChatId(String destination) {
+    private boolean isChatDestination(String destination) {
         String[] parts = destination.split("/");
-        if (parts.length <= 4 || !parts[2].equals("chats")) return Optional.empty();
+        return parts.length >= 4 && ("chats".equals(parts[2]) || "users".equals(parts[2]));
+    }
 
-        return Optional.of(parseLong(parts[3]));
+    private void authorizeChatDestination(String destination, Long userId) {
+        String[] parts = destination.split("/");
+
+        if (parts.length >= 4 && "chats".equals(parts[2])) {
+            Long chatId = parseDestinationId(parts[3]);
+            requireChatParticipant(chatId, userId);
+            return;
+        }
+
+        if (parts.length >= 6 && "users".equals(parts[2]) && "chats".equals(parts[4])) {
+            Long destinationUserId = parseDestinationId(parts[3]);
+            Long chatId = parseDestinationId(parts[5]);
+
+            if (!destinationUserId.equals(userId)) {
+                throw new MessageDeliveryException("Not allowed to access another user's chat updates");
+            }
+
+            requireChatParticipant(chatId, userId);
+            return;
+        }
+
+        if ("users".equals(parts[2])) {
+            throw new MessageDeliveryException("Invalid chat update destination");
+        }
+    }
+
+    private Long parseDestinationId(String value) {
+        try {
+            return parseLong(value);
+        } catch (NumberFormatException e) {
+            throw new MessageDeliveryException("Invalid chat destination");
+        }
+    }
+
+    private void requireChatParticipant(Long chatId, Long userId) {
+        if (!chatAccessService.isParticipant(chatId, userId)) {
+            throw new MessageDeliveryException("Not allowed to access this chat");
+        }
     }
 }
