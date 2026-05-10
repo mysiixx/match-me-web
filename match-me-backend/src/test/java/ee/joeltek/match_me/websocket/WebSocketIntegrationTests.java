@@ -1,8 +1,10 @@
 package ee.joeltek.match_me.websocket;
 
+import ee.joeltek.match_me.chat.ChatAccessService;
 import ee.joeltek.match_me.chat.MessageDto;
 import ee.joeltek.match_me.support.IntegrationTestSupport;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -26,6 +28,9 @@ public class WebSocketIntegrationTests extends IntegrationTestSupport {
     @MockitoSpyBean
     private ChatWebSocketService chatWebSocketService;
 
+    @Autowired
+    private ChatAccessService chatAccessService;
+
     @Test
     void typingStartedDelegatesToWebSocketServiceWithPrincipalUserId() throws Exception {
         RegisteredUser sender = registerAndLogin();
@@ -39,7 +44,7 @@ public class WebSocketIntegrationTests extends IntegrationTestSupport {
                 .subject(String.valueOf(sender.id()))
                 .build();
 
-        new ChatWebSocketController(chatWebSocketService)
+        new ChatWebSocketController(chatWebSocketService, chatAccessService)
                 .typingStarted(chatId, new JwtAuthenticationToken(jwt));
 
         verify(chatWebSocketService).sendTypingStarted(chatId, sender.id());
@@ -61,7 +66,9 @@ public class WebSocketIntegrationTests extends IntegrationTestSupport {
         );
         verify(chatWebSocketService).sendChatUpdated(
                 eq(chatId),
+                "hello over ws",
                 any(Instant.class),
+                sender.id(),
                 eq(1L)
         );
     }

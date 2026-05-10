@@ -30,7 +30,9 @@ export type RealtimeEvent =
 
 export type ChatUpdatedEvent = {
     chatId: number,
+    lastMessage: string,
     lastMessageAt: string,
+    lastMessageSenderId: number,
     unreadCount: number
 }
 

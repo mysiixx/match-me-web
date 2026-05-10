@@ -28,10 +28,10 @@ public class ChatWebSocketService {
         );
     }
 
-    public void sendChatUpdated(Long chatId, Instant lastMessageAt, long unreadCount) {
+    public void sendChatUpdated(Long chatId, String lastMessage, Instant lastMessageAt, Long lastMessageSenderId, long unreadCount) {
         messagingTemplate.convertAndSend(
             "/topic/chats/" + chatId + "/chat.updated",
-            new ChatUpdatedEvent(chatId, lastMessageAt, unreadCount)
+            new ChatUpdatedEvent(chatId, lastMessage, lastMessageAt, lastMessageSenderId, unreadCount)
         );
     }
 

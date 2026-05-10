@@ -19,7 +19,7 @@ function ChatsPage() {
     const selectedChatId = useParams().chatId;
     const token: string | null = useAuth().token;
     const [chats, setChats] = useState<ChatSummary[]>([]);
-    const { seedUsers, setUserPresence, subscribeToChat } = useRealtime();
+    const { seedUsers, setUserPresence, subscribeToChat, addEventListener } = useRealtime();
     const selectedChat = chats.find((chat) => chat.id.toString() === selectedChatId);
 
     const handleChatSelect = (chatId: string) => {
@@ -51,6 +51,26 @@ function ChatsPage() {
         void loadChats(token);
 
     }, [token, seedUsers, setUserPresence, subscribeToChat]);
+
+    useEffect(() => {
+        return addEventListener((event) => {
+            if (event.type !== "chat.updated") return;
+
+            setChats(prev =>
+                prev.map(chat => {
+                    if (chat.id !== event.payload.chatId) return chat;
+
+                    return {
+                        ...chat,
+                        lastMessage: event.payload.lastMessage,
+                        lastMessageAt: event.payload.lastMessageAt,
+                        lastMessageSenderId: event.payload.lastMessageSenderId,
+                        unreadCount: event.payload.unreadCount,
+                    };
+                })
+            );
+        });
+    }, [addEventListener]);
 
     return (
         <Container

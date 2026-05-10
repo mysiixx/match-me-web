@@ -88,7 +88,7 @@ public class ChatService {
         long unreadCount = messageRepository.countUnreadMessagesForUserInChat(chat.getId(), recipientId);
 
         webSocketService.sendMessageSent(chatId, dto);
-        webSocketService.sendChatUpdated(chatId, chat.getLastMessageAt(), unreadCount);
+        webSocketService.sendChatUpdated(chatId, savedMessage.getContent(), chat.getLastMessageAt(), senderId, unreadCount);
 
         return dto;
     }
