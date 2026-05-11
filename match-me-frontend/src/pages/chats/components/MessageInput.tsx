@@ -23,6 +23,10 @@ function MessageInput({selectedChatId, setMessages, consumePendingReadAt}: Messa
     const typingStoppedTimeoutRef = useRef<number | null>(null);
     const chatId = Number(selectedChatId);
 
+    function getTemporaryId (){
+        return -Date.now();
+    }
+
     async function handleSubmit(event: SubmitEvent | MouseEvent) {
         event.preventDefault();
         stopTyping();
@@ -30,7 +34,7 @@ function MessageInput({selectedChatId, setMessages, consumePendingReadAt}: Messa
         const content = message.trim();
         if (!content || !userId) return;
 
-        const temporaryId = -Date.now();
+        const temporaryId = getTemporaryId();
 
         const optimisticMessage: Message = {
             id: temporaryId,

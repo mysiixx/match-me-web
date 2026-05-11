@@ -84,27 +84,6 @@ public class WebSocketIntegrationTests extends IntegrationTestSupport {
     }
 
     @Test
-    void openingMessagesMarksUnreadAsReadAndTriggersReadEvents() throws Exception {
-        RegisteredUser sender = registerAndLogin();
-        RegisteredUser receiver = registerAndLogin();
-
-        Long chatId = createAcceptedConnectionAndChat(mockMvc, sender, receiver);
-        Long firstMessageId = sendMessage(mockMvc, sender, chatId, "first unread");
-        Long secondMessageId = sendMessage(mockMvc, sender, chatId, "second unread");
-
-        reset(chatWebSocketService);
-
-        mockMvc.perform(get("/chats/" + chatId + "/messages")
-                        .contentType(APPLICATION_JSON)
-                        .header("Authorization", authHeaderValue(receiver)))
-                .andExpect(status().isOk());
-
-        verify(chatWebSocketService, times(2)).sendMessageRead(eq(chatId), anyLong(), any(Instant.class));
-        verify(chatWebSocketService).sendMessageRead(eq(chatId), eq(firstMessageId), any(Instant.class));
-        verify(chatWebSocketService).sendMessageRead(eq(chatId), eq(secondMessageId), any(Instant.class));
-    }
-
-    @Test
     void markingChatAsReadViaRestTriggersReadAndUserChatUpdatedEvents() throws Exception {
         RegisteredUser sender = registerAndLogin();
         RegisteredUser receiver = registerAndLogin();

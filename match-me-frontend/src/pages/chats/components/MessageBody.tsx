@@ -1,7 +1,7 @@
 import MessageBubble from "./MessageBubble.tsx";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import {useCallback, useEffect, useRef, useState, UIEvent} from "react";
+import {useCallback, useEffect, useRef, useState, type UIEvent} from "react";
 import {useAuth} from "../../../features/auth/UseAuth.tsx";
 import {getMessages} from "../../../api/chats.ts";
 import type {Message, Messages} from "../../../features/chat/chatTypes.ts";

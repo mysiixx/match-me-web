@@ -99,7 +99,7 @@ function MessageWindow({onBack, chat, selectedChatId}: MessageWindowProps) {
         return () => {
             removeEventListener();
         };
-    }, [selectedChatId, addEventListener, userId]);
+    }, [selectedChatId, addEventListener, userId, token]);
 
     if (!selectedChatId) return null;
 

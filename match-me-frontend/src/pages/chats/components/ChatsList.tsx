@@ -1,7 +1,7 @@
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import ChatLabel from "./ChatLabel.tsx";
-import { useParams } from "react-router-dom";
+//import { useParams } from "react-router-dom";
 import type { ChatSummary } from "../../../features/chat/chatTypes.ts";
 
 interface ChatsListProps {
@@ -10,10 +10,11 @@ interface ChatsListProps {
 }
 
 function ChatsList({ onChatSelect, chatsList }: ChatsListProps) {
-    const selectedChatId = useParams().chatId;
+    //const selectedChatId = useParams().chatId;
     const sortedChatsList: ChatSummary[] = chatsList.length > 0 ? [...chatsList] : [];
 
     sortedChatsList.sort((a, b) => {
+        /*
         //sort chatsList so selected chat is first
         if (a.id.toString() === selectedChatId) return -1;
         if (b.id.toString() === selectedChatId) return 1;
@@ -25,7 +26,7 @@ function ChatsList({ onChatSelect, chatsList }: ChatsListProps) {
         const bHasMessage = Boolean(b.lastMessage?.trim());
         if (aHasMessage && !bHasMessage) return -1;
         if (bHasMessage && !aHasMessage) return 1;
-        if (!aHasMessage && !bHasMessage) return 0;
+        if (!aHasMessage && !bHasMessage) return 0;*/
         //sort chatsList newest messages first
         const aLastMessageAt = new Date(a.lastMessageAt).getTime();
         const bLastMessageAt = new Date(b.lastMessageAt).getTime();
