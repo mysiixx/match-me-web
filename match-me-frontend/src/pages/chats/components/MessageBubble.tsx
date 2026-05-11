@@ -23,11 +23,15 @@ function MessageBubble({message}: MessageBubbleProps) {
     const isMine = message.senderId === userId;
     const [showTimestamp, setShowTimestamp] = useState(false);
     const timestamp = formatMessageSentAt(message.sentAt);
-    const statusText = isMine && message.readAt == null ? "Sent" : "";
+    const showSent = isMine && message.readAt == null;
 
     return (
         <Box sx={{mx: 2, display: "flex", justifyContent: message.senderId === userId ? "flex-end" : "flex-start"}}>
-            <Box sx={{display: "flex", flexDirection: "column", alignItems: message.senderId === userId ? "end" : "start"}}>
+            <Box sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: message.senderId === userId ? "end" : "start"
+            }}>
                 <Typography
                     variant="caption"
                     sx={{
@@ -49,9 +53,17 @@ function MessageBubble({message}: MessageBubbleProps) {
                         minHeight: "18px",
                         lineHeight: "18px",
                         textAlign: message.senderId === userId ? "end" : "start",
+                        opacity: 0,
+                        animation: showSent
+                            ? "sentFadeIn 120ms ease 500ms forwards"
+                            : "none",
+                        "@keyframes sentFadeIn": {
+                            from: {opacity: 0},
+                            to: {opacity: 1},
+                        },
                     }}
                 >
-                    {statusText}
+                    {showSent ? "Sent" : ""}
                 </Typography>
             </Box>
         </Box>

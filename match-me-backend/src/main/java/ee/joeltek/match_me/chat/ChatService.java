@@ -106,9 +106,6 @@ public class ChatService {
             throw new UnauthorizedOperationException("You are not a participant in this chat.");
         }
 
-        // Mark unread messages as read and send WebSocket event
-        markChatAsRead(chatId, userId);
-
         Page<Message> messagePage = messageRepository.findByChatIdOrderBySentAtDesc(chatId, PageRequest.of(page, size));
 
         List<MessageDto> items = messagePage.getContent().stream()
