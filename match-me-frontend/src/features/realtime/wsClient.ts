@@ -1,6 +1,6 @@
-import type { RealtimeConnectionStatus, RealtimeEvent } from "./realtimeTypes.ts";
-import { Client } from "@stomp/stompjs"
-import { WS_BASE_URL } from "../../config/realtime";
+import type {RealtimeConnectionStatus, RealtimeEvent} from "./realtimeTypes.ts";
+import {Client} from "@stomp/stompjs"
+import {WS_BASE_URL} from "../../config/realtime";
 
 // This client currently treats chat subscriptions as connection-scoped: when the
 // STOMP client disconnects, the backend session ends and those subscriptions are
@@ -9,8 +9,12 @@ import { WS_BASE_URL } from "../../config/realtime";
 //const subscriptionsByChatId = new Map<number, StompSubscription[]>();
 // and add an unsubscribeFromChat(chatId) method.
 
-export const createWsClient = (token: string, userId: number, onEvent: (event: RealtimeEvent) => void
-    , onStatusChange: (status: RealtimeConnectionStatus) => void) => {
+export const createWsClient = (
+    token: string,
+    userId: number,
+    onEvent: (event: RealtimeEvent) => void,
+    onStatusChange: (status: RealtimeConnectionStatus) => void
+) => {
     const desiredChatIds = new Set<number>();
     let isConnected = false;
 
@@ -59,37 +63,37 @@ export const createWsClient = (token: string, userId: number, onEvent: (event: R
 
         stompClient.subscribe(`/topic/users/${userId}/chats/${chatId}/chat.updated`, (msg) => {
             const payload = JSON.parse(msg.body);
-            onEvent({ type: "chat.updated", payload });
+            onEvent({type: "chat.updated", payload});
         });
 
         stompClient.subscribe(`/topic/chats/${chatId}/message.sent`, (msg) => {
             const payload = JSON.parse(msg.body);
-            onEvent({ type: "message.sent", payload });
+            onEvent({type: "message.sent", payload});
         });
 
         stompClient.subscribe(`/topic/chats/${chatId}/message.read`, (msg) => {
             const payload = JSON.parse(msg.body);
-            onEvent({ type: "message.read", payload });
+            onEvent({type: "message.read", payload});
         });
 
         stompClient.subscribe(`/topic/chats/${chatId}/typing.started`, (msg) => {
             const payload = JSON.parse(msg.body);
-            onEvent({ type: "typing.started", payload });
+            onEvent({type: "typing.started", payload});
         });
 
         stompClient.subscribe(`/topic/chats/${chatId}/typing.stopped`, (msg) => {
             const payload = JSON.parse(msg.body);
-            onEvent({ type: "typing.stopped", payload });
+            onEvent({type: "typing.stopped", payload});
         });
 
         stompClient.subscribe(`/topic/chats/${chatId}/user.online`, (msg) => {
             const payload = JSON.parse(msg.body);
-            onEvent({ type: "user.online", payload });
+            onEvent({type: "user.online", payload});
         });
 
         stompClient.subscribe(`/topic/chats/${chatId}/user.offline`, (msg) => {
             const payload = JSON.parse(msg.body);
-            onEvent({ type: "user.offline", payload });
+            onEvent({type: "user.offline", payload});
         });
     }
     const typingStarted = (chatId: number): void => {

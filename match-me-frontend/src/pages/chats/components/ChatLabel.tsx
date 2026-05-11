@@ -9,10 +9,15 @@ import type {ChatSummary} from "../../../features/chat/chatTypes.ts";
 import {useRealtime} from "../../../features/realtime/useRealtime.ts";
 import {useAuth} from "../../../features/auth/UseAuth.tsx";
 import UserAvatar from "../../../components/user/UserAvatar.tsx";
+import type { PaperProps } from "@mui/material/Paper";
+
+type ItemProps = PaperProps & {
+    selected: boolean;
+};
 
 const Item = styled(Paper, {
     shouldForwardProp: (prop) => prop !== "selected",
-})<{ selected: boolean }>(({theme, selected}) => ({
+})<ItemProps>(({ theme, selected }) => ({
     cursor: "pointer",
     backgroundColor: selected ? "#ebf5ff" : '#fff',
     '&:hover': {

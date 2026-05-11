@@ -115,7 +115,12 @@ function ChatsPage() {
                             overflow: "hidden",
                         }}
                     >
-                        <MessageWindow onBack={handleBack} chat={selectedChat} selectedChatId={selectedChatId}/>
+                        <MessageWindow
+                            key={selectedChatId ?? "no-chat"}
+                            onBack={handleBack}
+                            chat={selectedChat}
+                            selectedChatId={selectedChatId}
+                        />
                     </Box>
                 </Box>
             )}
@@ -134,7 +139,12 @@ function ChatsPage() {
                         <ChatsList onChatSelect={handleChatSelect} chatsList={chats}/>
                     )}
                     {selectedChatId != undefined && (
-                        <MessageWindow onBack={handleBack} chat={selectedChat} selectedChatId={selectedChatId}/>
+                        <MessageWindow
+                            key={selectedChatId ?? "no-chat"}
+                            onBack={handleBack}
+                            chat={selectedChat}
+                            selectedChatId={selectedChatId}
+                        />
                     )}
 
                 </Paper>

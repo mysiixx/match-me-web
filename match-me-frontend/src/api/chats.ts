@@ -2,10 +2,10 @@ import {authenticatedRequest} from "./request.ts";
 import type {
     ChatRequest,
     ChatSummary,
-    UserRequest,
     MessageRequest,
+    Messages,
     MessagesRequest,
-    Messages
+    UserRequest
 } from "../features/chat/chatTypes.ts";
 
 export type PresenceResponse = Record<number, boolean>;
@@ -69,7 +69,7 @@ export async function getMessages(token: string | null, chatId: number, page?: n
         "json"
     );
 
-    const messagesList: Messages = {
+    return {
         messages: [...messages.items].reverse().map((message) => ({
             id: message.id,
             senderId: message.senderId,
@@ -80,8 +80,6 @@ export async function getMessages(token: string | null, chatId: number, page?: n
         page: messages.page,
         hasMore: messages.page + 1 < messages.totalPages,
     };
-
-    return messagesList;
 }
 
 export async function markChatAsRead(token: string | null, chatId: number) {

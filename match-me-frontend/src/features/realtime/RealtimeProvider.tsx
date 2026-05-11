@@ -12,7 +12,7 @@ import {useAuth} from "../auth/UseAuth.tsx";
 export function RealtimeProvider({children}: { children: ReactNode }) {
     const [usersPresenceStatus, setUsersPresenceStatus] = useState<UserPresenceStatusType>({});
     const [socketConnectionStatus, setSocketConnectionStatus] = useState<RealtimeConnectionStatus>("disconnected");
-    const { token, userSummary } = useAuth();
+    const {token, userSummary} = useAuth();
 
     const realtimeClient = useRef<ReturnType<typeof createWsClient> | null>(null);
     const connectionStatus: RealtimeConnectionStatus = token ? socketConnectionStatus : "disconnected";
@@ -114,7 +114,16 @@ export function RealtimeProvider({children}: { children: ReactNode }) {
         addEventListener,
         typingStarted,
         typingStopped
-    }), [seedUsers, isUserOnline, setUserPresence, connectionStatus, subscribeToChat, addEventListener, typingStarted, typingStopped]);
+    }), [
+        seedUsers,
+        isUserOnline,
+        setUserPresence,
+        connectionStatus,
+        subscribeToChat,
+        addEventListener,
+        typingStarted,
+        typingStopped
+    ]);
 
 
     return (

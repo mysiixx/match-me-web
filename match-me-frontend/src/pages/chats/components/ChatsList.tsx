@@ -34,7 +34,7 @@ function ChatsList({ onChatSelect, chatsList }: ChatsListProps) {
 
     const chats = sortedChatsList.map((chat) => {
         return (
-            <ChatLabel key={`chat-summary-${chat.id}`} onChatSelect={onChatSelect} chat={chat} />
+            <ChatLabel key={chat.id} onChatSelect={onChatSelect} chat={chat} />
         )
     });
 

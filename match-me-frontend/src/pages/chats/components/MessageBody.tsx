@@ -1,7 +1,7 @@
 import MessageBubble from "./MessageBubble.tsx";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import {useCallback, useEffect, useRef, useState} from "react";
+import {useCallback, useEffect, useRef, useState, UIEvent} from "react";
 import {useAuth} from "../../../features/auth/UseAuth.tsx";
 import {getMessages} from "../../../api/chats.ts";
 import type {Message, Messages} from "../../../features/chat/chatTypes.ts";
@@ -25,24 +25,26 @@ function MessageBody({selectedChatId, messages, setMessages, isOtherUserTyping}:
     const [currentPage, setCurrentPage] = useState(0);
     const [hasMoreMessages, setHasMoreMessages] = useState(false);
     const [isLoadingOlderMessages, setIsLoadingOlderMessages] = useState(false);
-    const pendingPrependScrollRef = useRef<{scrollHeight: number; scrollTop: number} | null>(null);
+    const pendingPrependScrollRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
 
     useEffect(() => {
         let isActive = true;
 
         async function loadMessages() {
-            const newMessages: Messages | undefined = await getMessages(token, Number(selectedChatId), 0, MESSAGES_PAGE_SIZE);
-            if (isActive && newMessages != undefined) {
-                setMessages(newMessages.messages);
-                setCurrentPage(newMessages.page);
-                setHasMoreMessages(newMessages.hasMore);
-            }
+            const newMessages: Messages | undefined = await getMessages(
+                token,
+                Number(selectedChatId),
+                0,
+                MESSAGES_PAGE_SIZE
+            );
+
+            if (!isActive || newMessages == undefined) return;
+
+            setMessages(newMessages.messages);
+            setCurrentPage(newMessages.page);
+            setHasMoreMessages(newMessages.hasMore);
         }
 
-        setCurrentPage(0);
-        setHasMoreMessages(false);
-        setIsLoadingOlderMessages(false);
-        pendingPrependScrollRef.current = null;
         void loadMessages();
 
         return () => {
@@ -75,7 +77,14 @@ function MessageBody({selectedChatId, messages, setMessages, isOtherUserTyping}:
         setCurrentPage(olderMessages.page);
         setHasMoreMessages(olderMessages.hasMore);
         setIsLoadingOlderMessages(false);
-    }, [currentPage, hasMoreMessages, isLoadingOlderMessages, selectedChatId, setMessages, token]);
+    }, [
+        currentPage,
+        hasMoreMessages,
+        isLoadingOlderMessages,
+        selectedChatId,
+        setMessages,
+        token
+    ]);
 
     useEffect(() => {
         if (!messages) return;
@@ -98,7 +107,7 @@ function MessageBody({selectedChatId, messages, setMessages, isOtherUserTyping}:
         }
     }, [messages, userId, isOtherUserTyping]);
 
-    function handleScroll(event: React.UIEvent<HTMLDivElement>) {
+    function handleScroll(event: UIEvent<HTMLDivElement>) {
         const element = event.currentTarget;
         const distanceFromBottom =
             element.scrollHeight - element.scrollTop - element.clientHeight;
@@ -129,7 +138,7 @@ function MessageBody({selectedChatId, messages, setMessages, isOtherUserTyping}:
             {messages.map((message) => (
                 <MessageBubble key={message.id} message={message}/>
             ))}
-            {isOtherUserTyping && <TypingIndicator />}
+            {isOtherUserTyping && <TypingIndicator/>}
         </Box>
 
     );

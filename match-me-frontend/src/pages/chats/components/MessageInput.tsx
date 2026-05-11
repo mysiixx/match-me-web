@@ -11,7 +11,7 @@ import {useRealtime} from "../../../features/realtime/useRealtime.ts";
 interface MessageInputProps {
     selectedChatId: string,
     setMessages: (value: (((prevState: Message[]) => Message[]) | Message[])) => void,
-    consumePendingReadAt: (messageId: number) => string | null | undefined
+    consumePendingReadAt: (messageId: number) => (string | null | undefined)
 }
 
 function MessageInput({selectedChatId, setMessages, consumePendingReadAt}: MessageInputProps) {
@@ -51,16 +51,15 @@ function MessageInput({selectedChatId, setMessages, consumePendingReadAt}: Messa
             setMessages(prev =>
                 prev.map(existing => {
                     if (existing.id !== temporaryId) return existing;
-
                     const pendingReadAt = consumePendingReadAt(savedMessage.id);
 
                     return {
-                            id: savedMessage.id,
-                            senderId: savedMessage.senderId,
-                            content: savedMessage.content,
-                            sentAt: savedMessage.sentAt,
-                            readAt: pendingReadAt !== undefined ? pendingReadAt : savedMessage.readAt,
-                        };
+                        id: savedMessage.id,
+                        senderId: savedMessage.senderId,
+                        content: savedMessage.content,
+                        sentAt: savedMessage.sentAt,
+                        readAt: pendingReadAt !== undefined ? pendingReadAt : savedMessage.readAt,
+                    };
                 })
             );
         } catch {

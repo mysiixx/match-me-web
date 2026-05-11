@@ -23,6 +23,7 @@ function UserAvatar({
 }: UserAvatarProps) {
     const protectedImageUrl = useProtectedImage(profilePictureUrl);
     const initials = displayName ? deriveInitials(displayName) : "";
+    const badgeColor: "success" | "warning" = isOnline? "success" : "warning";
 
     const avatar = (
         <Avatar
@@ -49,7 +50,7 @@ function UserAvatar({
             overlap="circular"
             anchorOrigin={{vertical: "bottom", horizontal: "right"}}
             badgeContent=""
-            color={isOnline ? "success" : "warning"}
+            color={badgeColor}
         >
             {avatar}
         </Badge>
