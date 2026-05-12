@@ -17,10 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ee.joeltek.match_me.common.BusinessRuleException;
 import ee.joeltek.match_me.connection.dto.ConnectionCreateRequest;
-import ee.joeltek.match_me.connection.dto.ConnectionIdResponse;
-import ee.joeltek.match_me.connection.dto.ConnectionPendingResponse;
 import ee.joeltek.match_me.connection.dto.ConnectionResponse;
 import ee.joeltek.match_me.connection.dto.ConnectionUpdateRequest;
+import ee.joeltek.match_me.connection.dto.ConnectionWithUserResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -35,27 +34,21 @@ public class ConnectionController {
     private final ConnectionService connectionService;
 
     @GetMapping
-    public ResponseEntity<List<ConnectionIdResponse>> getAllAccepted(JwtAuthenticationToken auth) {
+    public ResponseEntity<List<ConnectionWithUserResponse>> getAllAccepted(JwtAuthenticationToken auth) {
         Long currentUserId = Long.valueOf(auth.getToken().getSubject());
-
-        return ResponseEntity.ok(
-            connectionService.getAllAccepted(currentUserId)
-                .stream()
-                .map(ConnectionIdResponse::new)
-                .toList()
-        );
+        return ResponseEntity.ok(connectionService.getAcceptedConnectionsWithProfiles(currentUserId));
     }
 
     @GetMapping("/requests")
-    public ResponseEntity<List<ConnectionPendingResponse>> getRequests(JwtAuthenticationToken auth) {
+    public ResponseEntity<List<ConnectionWithUserResponse>> getIncomingRequests(JwtAuthenticationToken auth) {
         Long currentUserId = Long.valueOf(auth.getToken().getSubject());
+        return ResponseEntity.ok(connectionService.getIncomingRequestsWithProfiles(currentUserId));
+    }
 
-        return ResponseEntity.ok(
-            connectionService.getAllPendingRequests(currentUserId)
-                .stream()
-                .map(ConnectionPendingResponse::new)
-                .toList()
-        );
+    @GetMapping("/requests/sent")
+    public ResponseEntity<List<ConnectionWithUserResponse>> getSentRequests(JwtAuthenticationToken auth) {
+        Long currentUserId = Long.valueOf(auth.getToken().getSubject());
+        return ResponseEntity.ok(connectionService.getSentRequestsWithProfiles(currentUserId));
     }
 
     @PostMapping

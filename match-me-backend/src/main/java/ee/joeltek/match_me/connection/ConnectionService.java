@@ -15,10 +15,16 @@ import ee.joeltek.match_me.profile.UserProfile;
 import ee.joeltek.match_me.profile.UserProfileRepository;
 import ee.joeltek.match_me.recommendation.RecommendationRepository;
 import ee.joeltek.match_me.user.UserRepository;
+import ee.joeltek.match_me.connection.dto.UserSummaryDto;
+import ee.joeltek.match_me.connection.dto.ConnectionWithUserResponse;
+import java.util.stream.Collectors;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class ConnectionService {
     private final RecommendationRepository recommendationRepository;
@@ -32,6 +38,49 @@ public class ConnectionService {
 
     public List<ConnectionEntity> getAllPendingRequests(Long receiverId) {
         return connectionRepository.findAllByReceiverIdAndStatus(receiverId, ConnectionStatus.PENDING);
+    }
+
+    public List<ConnectionEntity> getAllSentRequests(Long senderId) {
+        return connectionRepository.findAllBySenderIdAndStatus(senderId, ConnectionStatus.PENDING);
+    }
+
+    public List<ConnectionWithUserResponse> getAcceptedConnectionsWithProfiles(Long currentUserId) {
+        List<ConnectionEntity> connections = connectionRepository.findAllAcceptedForUser(ConnectionStatus.ACCEPTED, currentUserId);
+
+        // Find the IDs of everyone the current user is connected to
+        List<Long> otherUserIds = connections.stream()
+                .map(c -> c.getSenderId().equals(currentUserId) ? c.getReceiverId() : c.getSenderId())
+                .toList();
+
+        return mapConnectionsToUsers(connections, currentUserId, otherUserIds);
+    }
+
+    public List<ConnectionWithUserResponse> getIncomingRequestsWithProfiles(Long currentUserId) {
+        List<ConnectionEntity> connections = connectionRepository.findAllByReceiverIdAndStatus(currentUserId, ConnectionStatus.PENDING);
+        List<Long> senderIds = connections.stream().map(ConnectionEntity::getSenderId).toList();
+
+        return mapConnectionsToUsers(connections, currentUserId, senderIds);
+    }
+
+    public List<ConnectionWithUserResponse> getSentRequestsWithProfiles(Long currentUserId) {
+        List<ConnectionEntity> connections = connectionRepository.findAllBySenderIdAndStatus(currentUserId, ConnectionStatus.PENDING);
+        List<Long> receiverIds = connections.stream().map(ConnectionEntity::getReceiverId).toList();
+
+        return mapConnectionsToUsers(connections, currentUserId, receiverIds);
+    }
+
+    // --- Helper Method to Bulk Fetch Profiles ---
+    private List<ConnectionWithUserResponse> mapConnectionsToUsers(List<ConnectionEntity> connections, Long currentUserId, List<Long> targetUserIds) {
+        if (targetUserIds.isEmpty()) return List.of();
+
+        Map<Long, UserProfile> profileMap = profileRepository.findAllById(targetUserIds).stream()
+                .collect(Collectors.toMap(UserProfile::getUserId, p -> p));
+
+        return connections.stream().map(c -> {
+            Long otherUserId = c.getSenderId().equals(currentUserId) ? c.getReceiverId() : c.getSenderId();
+            UserProfile profile = profileMap.get(otherUserId);
+            return new ConnectionWithUserResponse(c, new UserSummaryDto(profile));
+        }).toList();
     }
 
     @Transactional
@@ -65,8 +114,13 @@ public class ConnectionService {
             throw new BusinessRuleException(HttpStatus.FORBIDDEN, "You can only connect with recommended users");
         }
 
-        ConnectionEntity connection = new ConnectionEntity(senderId, receiverId);
-        return connectionRepository.save(connection);
+        ConnectionEntity saved = connectionRepository.save(new ConnectionEntity(senderId, receiverId));
+
+        // Clean up recommendations in both directions
+        recommendationRepository.deleteByOwnerUserIdAndRecommendedUserId(senderId, receiverId);
+        recommendationRepository.deleteByOwnerUserIdAndRecommendedUserId(receiverId, senderId);
+        
+        return saved;
     }
 
     // Accept pending request
@@ -104,8 +158,10 @@ public class ConnectionService {
         if (!connection.getReceiverId().equals(currentUserId) && !connection.getSenderId().equals(currentUserId)) {
             throw new UnauthorizedOperationException("You are not part of this connection");
         }
-        if (connection.getStatus() != ConnectionStatus.ACCEPTED)
-            throw new BusinessRuleException("Connection is not accepted");
+
+        if (connection.getStatus() == ConnectionStatus.REJECTED) {
+            throw new BusinessRuleException("This connection has already been cancelled or rejected.");
+        }
 
         connection.rejectConnection();
     }

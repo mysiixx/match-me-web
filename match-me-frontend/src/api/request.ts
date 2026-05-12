@@ -48,7 +48,6 @@ async function doFetch(
     responseType: "json" | "blob" | "none"
 ) {
     const response = await fetch(url, requestOptions);
-
     if (!response.ok) {
         if (response.status === 401 || response.status === 403) {
             window.dispatchEvent(new Event("auth:unauthorized"));
@@ -61,7 +60,12 @@ async function doFetch(
             ?? errorResponse.detail
             ?? "Request failed");
     }
-    switch (responseType) {
+
+    if (response.status === 204) {
+        return null;
+    }
+
+    switch (responseType){
         case "json":
             return response.json();
         case "blob":

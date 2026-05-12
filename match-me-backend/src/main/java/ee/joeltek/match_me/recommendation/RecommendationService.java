@@ -88,7 +88,7 @@ public class RecommendationService {
 
         // 7. Return the response
         return newRecommendations.stream()
-                .map(r -> new RecommendationResponse(r.getRecommendedUserId()))
+                .map(r -> new RecommendationResponse(r.getRecommendedUserId(), r.getScore()))
                 .toList();
     }
 
@@ -100,10 +100,13 @@ public class RecommendationService {
                 .orElseThrow(() -> new BusinessRuleException(HttpStatus.FORBIDDEN, "Bio not found for user: " + userId));
     }
 
+    @Transactional
     public void dismissRecommendation(Long userId, Long targetUserId) {
         // Save the dismissal so this user doesn't show up in the feed again
+        // And remove the recommendation from database
         if (!dismissedRepository.existsByUserIdAndDismissedUserId(userId, targetUserId)) {
             dismissedRepository.save(new DismissedRecommendation(userId, targetUserId));
+            recommendationRepository.deleteByOwnerUserIdAndRecommendedUserId(userId, targetUserId);
         }
     }
 

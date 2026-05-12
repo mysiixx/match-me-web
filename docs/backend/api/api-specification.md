@@ -114,8 +114,10 @@ Clients should prepend the API base URL when requesting the image.
 ### RecommendationsResponseDto
 ```json
 [
-  { "id": 12 },
-  { "id": 44 }
+  {
+    "id": 12,
+    "score": 90.5   // Match percentage
+  }
 ]
 ```
 
