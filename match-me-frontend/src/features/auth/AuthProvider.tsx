@@ -1,15 +1,28 @@
-import {type ReactNode, useEffect, useState} from "react";
-import {getToken, removeToken, saveToken} from "./authStorage.ts";
-import {AuthContext} from "./AuthContext.tsx";
-import {getMe, type GetMeResponseType} from "../../api/auth.ts";
+import { type ReactNode, useEffect, useState } from "react";
+import { getToken, removeToken, saveToken } from "./authStorage.ts";
+import { AuthContext } from "./AuthContext.tsx";
+import { getMe, type GetMeResponseType } from "../../api/auth.ts";
 
-function AuthProvider({children}: { children: ReactNode }) {
+function AuthProvider({ children }: { children: ReactNode }) {
     // Keep the token in React state so auth-dependent UI can re-render immediately.
     // The initial value is read from localStorage on the first render.
     const [token, setToken] = useState<string | null>(getToken());
     const [isAuthLoading, setIsAuthLoading] = useState(true);
     const isAuthenticated: boolean = token != null;
     const [userSummary, setUserSummary] = useState<GetMeResponseType | null>(null);
+
+    useEffect(() => {
+        function handleUnauthorized() {
+            logout();
+        }
+
+        window.addEventListener("auth:unauthorized", handleUnauthorized);
+
+        return () => {
+            window.removeEventListener("auth:unauthorized", handleUnauthorized);
+        };
+    }, []);
+
     useEffect(() => {
         // No token means there is nothing to validate with the backend.
         if (token === null) {
@@ -71,7 +84,7 @@ function AuthProvider({children}: { children: ReactNode }) {
     }
 
     return (
-        <AuthContext value={{token, isAuthenticated, isAuthLoading, userSummary, login, logout}}>
+        <AuthContext value={{ token, isAuthenticated, isAuthLoading, userSummary, login, logout }}>
             {children}
         </AuthContext>
     )

@@ -2,15 +2,11 @@ package ee.joeltek.match_me.websocket;
 
 import java.time.Instant;
 
+import ee.joeltek.match_me.websocket.event.*;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import ee.joeltek.match_me.chat.MessageDto;
-import ee.joeltek.match_me.websocket.event.ChatUpdatedEvent;
-import ee.joeltek.match_me.websocket.event.MessageReadEvent;
-import ee.joeltek.match_me.websocket.event.MessageSentEvent;
-import ee.joeltek.match_me.websocket.event.TypingStartedEvent;
-import ee.joeltek.match_me.websocket.event.TypingStoppedEvent;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -32,10 +28,10 @@ public class ChatWebSocketService {
         );
     }
 
-    public void sendChatUpdated(Long chatId, Instant lastMessageAt, long unreadCount) {
+    public void sendChatUpdated(Long userId, Long chatId, String lastMessage, Instant lastMessageAt, Long lastMessageSenderId, long unreadCount) {
         messagingTemplate.convertAndSend(
-            "/topic/chats/" + chatId + "/chat.updated",
-            new ChatUpdatedEvent(chatId, lastMessageAt, unreadCount)
+            "/topic/users/" + userId + "/chats/" + chatId + "/chat.updated",
+            new ChatUpdatedEvent(chatId, lastMessage, lastMessageAt, lastMessageSenderId, unreadCount)
         );
     }
 
@@ -50,6 +46,20 @@ public class ChatWebSocketService {
         messagingTemplate.convertAndSend(
             "/topic/chats/" + chatId + "/typing.stopped",
             new TypingStoppedEvent(chatId, userId)
+        );
+    }
+
+    public void sendUserOnline(Long chatId, Long userId) {
+        messagingTemplate.convertAndSend(
+                "/topic/chats/" + chatId + "/user.online",
+                new UserOnlineEvent(userId)
+        );
+    }
+
+    public void sendUserOffline(Long chatId, Long userId) {
+        messagingTemplate.convertAndSend(
+                "/topic/chats/" + chatId + "/user.offline",
+                new UserOfflineEvent(userId)
         );
     }
 }

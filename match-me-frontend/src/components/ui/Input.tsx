@@ -1,12 +1,10 @@
 import { TextField, type TextFieldProps } from "@mui/material";
 
 export type InputProps = Omit<TextFieldProps, "variant"> & {
-    errorMessage?: string;
-    InputLabelProps?: Record<string, any>;
-    inputProps?: Record<string, any>;
+    errorMessage?: string,
 };
 
-export function Input({ errorMessage, ...props }: InputProps) {
+export function Input({errorMessage, ...props}: InputProps) {
     return (
         <TextField
             fullWidth

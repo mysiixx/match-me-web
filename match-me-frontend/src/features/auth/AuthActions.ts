@@ -2,7 +2,12 @@ import {login as loginRequest, type LoginRegisterRequestType, register as regist
 import type {AuthContextType} from "./AuthContext.tsx"
 import type {NavigateFunction} from "react-router-dom";
 
-export async function handleLoginSubmit( remember: boolean, auth: AuthContextType, navigate: NavigateFunction, credentials: LoginRegisterRequestType) {
+export async function handleLoginSubmit(
+    remember: boolean,
+    auth: AuthContextType,
+    navigate: NavigateFunction,
+    credentials: LoginRegisterRequestType
+) {
     // First authenticate against the backend and receive a JWT.
     const response = await loginRequest(credentials);
     // Then hand the token and remember choice to the auth layer so it can persist it
@@ -12,7 +17,12 @@ export async function handleLoginSubmit( remember: boolean, auth: AuthContextTyp
     navigate("/profile");
 }
 
-export async function handleRegisterSubmit(remember: boolean, auth: AuthContextType, navigate: NavigateFunction, credentials: LoginRegisterRequestType) {
+export async function handleRegisterSubmit(
+    remember: boolean,
+    auth: AuthContextType,
+    navigate: NavigateFunction,
+    credentials: LoginRegisterRequestType
+) {
     await registerRequest(credentials);
     await handleLoginSubmit(remember, auth, navigate, credentials);
 }

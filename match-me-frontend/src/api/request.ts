@@ -1,6 +1,10 @@
 import {API_BASE_URL} from "../config/api.ts";
 
-export async function request(endpoint: string, method: string, body?: unknown) {
+export async function request(
+    endpoint: string,
+    method: string,
+    body?: unknown
+) {
     const requestOptions: RequestInit = {
         method: method
     };
@@ -14,7 +18,13 @@ export async function request(endpoint: string, method: string, body?: unknown) 
     return doFetch(API_BASE_URL + endpoint, requestOptions, "json");
 }
 
-export async function authenticatedRequest(endpoint: string, method: string, token: string, responseType: "json" | "blob", body?: unknown ) {
+export async function authenticatedRequest(
+    endpoint: string,
+    method: string,
+    token: string,
+    responseType: "json" | "blob" | "none",
+    body?: unknown
+) {
     const headers: Record<string, string> = {
         "Authorization": `Bearer ${token}`
     }
@@ -32,9 +42,17 @@ export async function authenticatedRequest(endpoint: string, method: string, tok
     return doFetch(API_BASE_URL + endpoint, requestOptions, responseType);
 }
 
-async function doFetch (url: string, requestOptions: RequestInit, responseType: "json" | "blob"){
+async function doFetch(
+    url: string,
+    requestOptions: RequestInit,
+    responseType: "json" | "blob" | "none"
+) {
     const response = await fetch(url, requestOptions);
     if (!response.ok) {
+        if (response.status === 401 || response.status === 403) {
+            window.dispatchEvent(new Event("auth:unauthorized"));
+            throw new Error("Unauthorized");
+        }
         const errorResponse = await response.json();
         throw new Error(
             errorResponse.errors?.email?.[0]
@@ -52,6 +70,8 @@ async function doFetch (url: string, requestOptions: RequestInit, responseType: 
             return response.json();
         case "blob":
             return response.blob();
+        case "none":
+            return response.bytes();
     }
     return response.bytes();
 }

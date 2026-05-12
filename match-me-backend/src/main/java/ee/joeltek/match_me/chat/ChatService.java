@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -73,22 +74,24 @@ public class ChatService {
         chatRepository.save(chat);
 
         MessageDto dto = new MessageDto(
-            savedMessage.getId(),
-            chat.getId(),
-            savedMessage.getSenderId(),
-            savedMessage.getContent(),
-            savedMessage.getSentAt(),
-            savedMessage.getReadAt()
+                savedMessage.getId(),
+                chat.getId(),
+                savedMessage.getSenderId(),
+                savedMessage.getContent(),
+                savedMessage.getSentAt(),
+                savedMessage.getReadAt()
         );
 
         // Send WebSocket chat.updated, message.sent events
         Long recipientId = chat.getConnection().getSenderId().equals(senderId)
-            ? chat.getConnection().getReceiverId()
-            : chat.getConnection().getSenderId();
-        long unreadCount = messageRepository.countUnreadMessagesForUserInChat(chat.getId(), recipientId);
+                ? chat.getConnection().getReceiverId()
+                : chat.getConnection().getSenderId();
+        long senderUnreadCount = messageRepository.countUnreadMessagesForUserInChat(chat.getId(), senderId);
+        long recipientUnreadCount = messageRepository.countUnreadMessagesForUserInChat(chat.getId(), recipientId);
 
         webSocketService.sendMessageSent(chatId, dto);
-        webSocketService.sendChatUpdated(chatId, chat.getLastMessageAt(), unreadCount);
+        webSocketService.sendChatUpdated(senderId, chatId, savedMessage.getContent(), chat.getLastMessageAt(), senderId, senderUnreadCount);
+        webSocketService.sendChatUpdated(recipientId, chatId, savedMessage.getContent(), chat.getLastMessageAt(), senderId, recipientUnreadCount);
 
         return dto;
     }
@@ -103,17 +106,6 @@ public class ChatService {
             throw new UnauthorizedOperationException("You are not a participant in this chat.");
         }
 
-        // Mark unread messages as read and send WebSocket event
-        List<Message> unreadMessages = messageRepository.findAllUnreadMessagesForUserInChat(chatId, userId);
-        Instant now = Instant.now();
-        if(!unreadMessages.isEmpty()) {
-            unreadMessages.forEach(m -> {
-                m.setReadAt(now);
-                webSocketService.sendMessageRead(chatId, m.getId(), now);
-            });
-            messageRepository.saveAll(unreadMessages);
-        }
-
         Page<Message> messagePage = messageRepository.findByChatIdOrderBySentAtDesc(chatId, PageRequest.of(page, size));
 
         List<MessageDto> items = messagePage.getContent().stream()
@@ -126,6 +118,46 @@ public class ChatService {
                 messagePage.getSize(),
                 messagePage.getTotalElements(),
                 messagePage.getTotalPages()
+        );
+    }
+
+    // Mark unread messages as read and send WebSocket event
+    @Transactional
+    public void markChatAsRead(Long chatId, Long userId) {
+        Chat chat = chatRepository.findById(chatId)
+                .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
+
+        if (!chat.getConnection().getSenderId().equals(userId)
+                && !chat.getConnection().getReceiverId().equals(userId)) {
+            throw new UnauthorizedOperationException("You are not a participant in this chat.");
+        }
+
+        List<Message> unreadMessages = messageRepository.findAllUnreadMessagesForUserInChat(chatId, userId);
+
+        if (unreadMessages.isEmpty()) {
+            return;
+        }
+
+        Instant now = Instant.now();
+
+        unreadMessages.forEach(message -> message.setReadAt(now));
+        messageRepository.saveAll(unreadMessages);
+
+        unreadMessages.forEach(message ->
+                webSocketService.sendMessageRead(chatId, message.getId(), now)
+        );
+
+        Message lastMessage = messageRepository.findFirstByChat_IdOrderBySentAtDesc(chatId)
+                .orElseThrow(() -> new ResourceNotFoundException("Last message not found"));
+
+        long unreadCount = messageRepository.countUnreadMessagesForUserInChat(chatId, userId);
+        webSocketService.sendChatUpdated(
+                userId,
+                chatId,
+                lastMessage.getContent(),
+                lastMessage.getSentAt(),
+                lastMessage.getSenderId(),
+                unreadCount
         );
     }
 }

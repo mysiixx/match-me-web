@@ -3,9 +3,10 @@ package ee.joeltek.match_me.recommendation;
 import ee.joeltek.match_me.bio.BioRepository;
 import ee.joeltek.match_me.bio.BioService;
 import ee.joeltek.match_me.bio.UserBio;
+import ee.joeltek.match_me.connection.ConnectionRepository;
+import ee.joeltek.match_me.connection.ConnectionStatus;
 import ee.joeltek.match_me.location.UserLocationRepository;
 import ee.joeltek.match_me.common.BusinessRuleException;
-import ee.joeltek.match_me.connection.ConnectionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -29,17 +30,18 @@ public class RecommendationService {
 
     @Transactional
     public List<RecommendationResponse> getRecommendationsForUser(Long userId) {
-        // 1. Check if we already have recommendations generated
-        List<Recommendation> existingRecs = recommendationRepository.findAllByOwnerUserIdOrderByRankOrderAsc(userId);
-        if (!existingRecs.isEmpty()) {
-            return existingRecs.stream().map(r -> new RecommendationResponse(r.getRecommendedUserId(), r.getScore())).toList();
-        }
-
-        // 2. Validate prerequisites (Must have a Bio and Location)
+        // 1. Validate prerequisites (Must have a Bio and Location)
         UserBio myBio = validateRecommendationPrerequisites(userId);
 
-        // 3. GET NEARBY USER IDs
+        // 2. Rebuild the recommendation snapshot from the current relationship state.
+        recommendationRepository.deleteAllByOwnerUserId(userId);
+
+        // 3. Get nearby user IDs
         List<Long> nearbyUserIds = userLocationRepository.findMutualUserIdsWithinRadius(userId);
+        List<Long> connectedOrPendingUserIds = connectionRepository.findConnectedAndPendingUserIdsByUserId(
+                userId,
+                List.of(ConnectionStatus.ACCEPTED, ConnectionStatus.PENDING)
+        );
 
         // 4. Calculate Match Scores
         record MatchCandidate(Long targetUserId, double score) {}
@@ -47,11 +49,9 @@ public class RecommendationService {
 
         for (Long targetUserId : nearbyUserIds) {
 
-            // Skip if already dismissed or recommended before
-            if (dismissedRepository.existsByUserIdAndDismissedUserId(userId, targetUserId) ||
-                    recommendationRepository.existsByOwnerUserIdAndRecommendedUserId(userId, targetUserId) ||
-                    connectionRepository.existsBySenderIdAndReceiverId(userId, targetUserId) ||
-                    connectionRepository.existsBySenderIdAndReceiverId(targetUserId, userId)) {
+            // Skip if already dismissed or already in an active relationship flow.
+            if (dismissedRepository.existsByUserIdAndDismissedUserId(userId, targetUserId)
+                    || connectedOrPendingUserIds.contains(targetUserId)) {
                 continue;
             }
 

@@ -1,11 +1,12 @@
-import {useAuth} from "../features/auth/UseAuth.tsx";
-import {useEffect, useState} from "react";
-import {authenticatedRequest} from "../api/request.ts";
+import { useAuth } from "../features/auth/UseAuth.tsx";
+import { useEffect, useRef, useState } from "react";
+import { authenticatedRequest } from "../api/request.ts";
 
 
 function useProtectedImage(url: string | undefined) {
     const token = useAuth().token;
     const [profileImageUrl, setProfileImageUrl] = useState<string | undefined>(undefined);
+    const objectUrlRef = useRef<string | undefined>(undefined);
 
     useEffect(() => {
         // Without a token or image URL, there is nothing to fetch.
@@ -34,7 +35,10 @@ function useProtectedImage(url: string | undefined) {
                 }
             } finally {
                 // Only publish the object URL if the hook instance is still mounted.
-                if (isActive && objectUrl) setProfileImageUrl(objectUrl);
+                if (isActive && objectUrl) {
+                    objectUrlRef.current = objectUrl;
+                    setProfileImageUrl(objectUrl);
+                }
             }
         }
 
@@ -43,9 +47,17 @@ function useProtectedImage(url: string | undefined) {
         // Revoke the temporary browser URL when the effect is replaced or unmounted.
         return () => {
             isActive = false;
-            if (objectUrl) URL.revokeObjectURL(objectUrl);
         };
     }, [token, url]);
+
+    useEffect(() => {
+        return () => {
+            if (objectUrlRef.current) {
+                //URL.revokeObjectURL(objectUrlRef.current);
+            }
+        };
+    }, []);
+
 
     return profileImageUrl;
 }

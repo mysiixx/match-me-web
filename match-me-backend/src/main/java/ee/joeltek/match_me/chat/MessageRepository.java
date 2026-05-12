@@ -1,6 +1,7 @@
 package ee.joeltek.match_me.chat;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,4 +20,6 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 
     @Query("SELECT m FROM Message m WHERE m.chat.id = :chatId AND m.senderId != :userId AND m.readAt IS NULL")
     List<Message> findAllUnreadMessagesForUserInChat(@Param("chatId") Long chatId, @Param("userId") Long userId);
+
+    Optional<Message> findFirstByChat_IdOrderBySentAtDesc (Long chatId);
 }

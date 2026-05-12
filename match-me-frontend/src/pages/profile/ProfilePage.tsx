@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import {type ChangeEvent, useEffect, useState} from "react";
 import type { SyntheticEvent } from "react";
 import { getToken } from "../../features/auth/authStorage";
 
@@ -62,7 +62,7 @@ function ProfilePage() {
     const archetypeFallback = getArchetypeImageUrl(fullProfile?.archetype || null);
     const initials = getInitials(fullProfile?.displayName);
 
-    function handleChange(e: any) {
+    function handleChange(e: ChangeEvent<HTMLInputElement>) {
         const { name, value } = e.target;
         setFormData((prev: UpdateProfileRequestType) => ({ ...prev, [name]: value }));
     }
@@ -182,7 +182,7 @@ function ProfilePage() {
                             onChange={handleChange}
                             multiline
                             rows={4}
-                            inputProps={{ maxLength: 500 }}
+                            slotProps={{ htmlInput: { maxLength: 500 } }}
                         />
                         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'right', mt: 0.5 }}>
                             {formData.aboutMe?.length || 0} / 500

@@ -1,8 +1,10 @@
 package ee.joeltek.match_me.websocket;
 
+import ee.joeltek.match_me.chat.ChatAccessService;
 import ee.joeltek.match_me.chat.MessageDto;
 import ee.joeltek.match_me.support.IntegrationTestSupport;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -19,12 +21,16 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public class WebSocketIntegrationTests extends IntegrationTestSupport {
 
     @MockitoSpyBean
     private ChatWebSocketService chatWebSocketService;
+
+    @Autowired
+    private ChatAccessService chatAccessService;
 
     @Test
     void typingStartedDelegatesToWebSocketServiceWithPrincipalUserId() throws Exception {
@@ -39,7 +45,7 @@ public class WebSocketIntegrationTests extends IntegrationTestSupport {
                 .subject(String.valueOf(sender.id()))
                 .build();
 
-        new ChatWebSocketController(chatWebSocketService)
+        new ChatWebSocketController(chatWebSocketService, chatAccessService)
                 .typingStarted(chatId, new JwtAuthenticationToken(jwt));
 
         verify(chatWebSocketService).sendTypingStarted(chatId, sender.id());
@@ -60,14 +66,25 @@ public class WebSocketIntegrationTests extends IntegrationTestSupport {
                 any(MessageDto.class)
         );
         verify(chatWebSocketService).sendChatUpdated(
+                eq(sender.id()),
                 eq(chatId),
+                eq("hello over ws"),
                 any(Instant.class),
+                eq(sender.id()),
+                eq(0L)
+        );
+        verify(chatWebSocketService).sendChatUpdated(
+                eq(receiver.id()),
+                eq(chatId),
+                eq("hello over ws"),
+                any(Instant.class),
+                eq(sender.id()),
                 eq(1L)
         );
     }
 
     @Test
-    void openingMessagesMarksUnreadAsReadAndTriggersReadEvents() throws Exception {
+    void markingChatAsReadViaRestTriggersReadAndUserChatUpdatedEvents() throws Exception {
         RegisteredUser sender = registerAndLogin();
         RegisteredUser receiver = registerAndLogin();
 
@@ -77,13 +94,21 @@ public class WebSocketIntegrationTests extends IntegrationTestSupport {
 
         reset(chatWebSocketService);
 
-        mockMvc.perform(get("/chats/" + chatId + "/messages")
+        mockMvc.perform(post("/chats/" + chatId + "/read")
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", authHeaderValue(receiver)))
-                .andExpect(status().isOk());
+                .andExpect(status().isNoContent());
 
         verify(chatWebSocketService, times(2)).sendMessageRead(eq(chatId), anyLong(), any(Instant.class));
         verify(chatWebSocketService).sendMessageRead(eq(chatId), eq(firstMessageId), any(Instant.class));
         verify(chatWebSocketService).sendMessageRead(eq(chatId), eq(secondMessageId), any(Instant.class));
+        verify(chatWebSocketService).sendChatUpdated(
+                eq(receiver.id()),
+                eq(chatId),
+                eq("second unread"),
+                any(Instant.class),
+                eq(sender.id()),
+                eq(0L)
+        );
     }
 }

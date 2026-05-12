@@ -14,5 +14,13 @@ public interface ChatRepository extends JpaRepository<Chat, Long> {
     @Query("SELECT c FROM Chat c WHERE c.connection.senderId = :userId OR c.connection.receiverId = :userId ORDER BY c.lastMessageAt DESC")
     List<Chat> findAllChatsForUser(@Param("userId") Long userId);
 
+    @Query("""
+                select count(c) > 0
+                from Chat c
+                where c.id = :chatId
+                  and (c.connection.senderId = :userId or c.connection.receiverId = :userId)
+            """)
+    boolean existsParticipant(Long chatId, Long userId);
+
     Optional<Chat> findByConnectionId(Long connectionId);
 }
