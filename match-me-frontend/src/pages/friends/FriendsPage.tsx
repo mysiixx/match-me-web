@@ -160,7 +160,7 @@ function FriendsPage() {
                                                 user={conn.user}
                                                 actionButtons={
                                                     <Box>
-                                                        <Button variant="contained" size="small" sx={{ mr: 1 }} onClick={() => navigate(`/chat/${conn.user.id}`)}>
+                                                        <Button variant="contained" size="small" sx={{ mr: 1 }} onClick={() => navigate(`/chats/${conn.user.id}`)}>
                                                             Message
                                                         </Button>
                                                         <Button variant="outlined" color="error" size="small" onClick={() => handleRemoveFriend(conn.id)}>
