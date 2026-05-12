@@ -1,11 +1,10 @@
 package ee.joeltek.match_me.user;
 
+import ee.joeltek.match_me.bio.BioService;
 import ee.joeltek.match_me.bio.UserBio;
-import ee.joeltek.match_me.profile.DisplayNameGenerator;
-import ee.joeltek.match_me.profile.ProfileImageResolver;
-import ee.joeltek.match_me.profile.UserProfile;
-import ee.joeltek.match_me.profile.UserProfileRepository;
+import ee.joeltek.match_me.profile.*;
 
+import ee.joeltek.match_me.user.dto.OnboardingStatusResponse;
 import ee.joeltek.match_me.user.dto.UserResponse;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +24,8 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final ProfileImageResolver profileImageResolver;
     private final DisplayNameGenerator displayNameGenerator;
+    private final UserProfileService userProfileService;
+    private final BioService bioService;
 
     @Transactional
     public UserEntity createUser(String email, String password) {
@@ -62,5 +63,20 @@ public class UserService {
                         new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found"));
 
         return new UserResponse(user.getUserId(), profile.getDisplayName(), profileImageResolver.resolveProfileImageUrl(profile));
+    }
+
+    public OnboardingStatusResponse getMyOnboardingStatus(Long userId) {
+
+        UserProfile profile = userProfileRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found"));
+
+        boolean profileComplete = userProfileService.isProfileComplete(profile);
+        boolean bioComplete = bioService.isBioComplete(userId);
+
+        return new OnboardingStatusResponse(
+                profileComplete,
+                bioComplete
+                );
     }
 }

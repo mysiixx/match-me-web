@@ -2,6 +2,9 @@ package ee.joeltek.match_me.user;
 
 import ee.joeltek.match_me.support.IntegrationTestSupport;
 import org.junit.jupiter.api.Test;
+
+import static ee.joeltek.match_me.support.ProfileBioFixtures.completeBio;
+import static ee.joeltek.match_me.support.ProfileBioFixtures.completeProfile;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -20,7 +23,9 @@ public class MeControllerIntegrationTests extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.id").isNotEmpty())
                 .andExpect(jsonPath("$.displayName").exists())
                 .andExpect(jsonPath("$.displayName").isNotEmpty())
-                .andExpect(jsonPath("$.profilePictureUrl").hasJsonPath());
+                .andExpect(jsonPath("$.profilePictureUrl").hasJsonPath())
+                .andExpect(jsonPath("$.profileComplete").doesNotExist())
+                .andExpect(jsonPath("$.bioComplete").doesNotExist());
     }
 
     @Test
@@ -32,6 +37,43 @@ public class MeControllerIntegrationTests extends IntegrationTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").doesNotExist())
                 .andExpect(jsonPath("$.passwordHash").doesNotExist());
+    }
+
+    @Test
+    void getMyOnboardingStatusReturnsIncompleteForNewUser() throws Exception {
+        RegisteredUser user = registerAndLogin();
+
+        mockMvc.perform(get("/me/onboarding-status")
+                        .contentType(APPLICATION_JSON)
+                        .header("Authorization", authHeaderValue(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.profileComplete").value(false))
+                .andExpect(jsonPath("$.bioComplete").value(false));
+    }
+
+    @Test
+    void getMyOnboardingStatusReturnsCompleteAfterProfileAndBioAreCompleted() throws Exception {
+        RegisteredUser user = registerAndLogin();
+        completeProfile(mockMvc, user.token());
+        completeBio(mockMvc, user.token());
+
+        mockMvc.perform(get("/me/onboarding-status")
+                        .contentType(APPLICATION_JSON)
+                        .header("Authorization", authHeaderValue(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.profileComplete").value(true))
+                .andExpect(jsonPath("$.bioComplete").value(true));
+    }
+
+    @Test
+    void getMyOnboardingStatusWithoutTokenReturns401() throws Exception {
+        mockMvc.perform(get("/me/onboarding-status")
+                        .contentType(APPLICATION_JSON))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.trace").doesNotExist());
     }
 
     @Test
@@ -69,6 +111,8 @@ public class MeControllerIntegrationTests extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.displayName").exists())
                 .andExpect(jsonPath("$.displayName").isNotEmpty())
                 .andExpect(jsonPath("$.profilePictureUrl").hasJsonPath())
+                .andExpect(jsonPath("$.profileComplete").doesNotExist())
+                .andExpect(jsonPath("$.bioComplete").doesNotExist())
                 .andExpect(jsonPath("$.email").doesNotExist())
                 .andExpect(jsonPath("$.passwordHash").doesNotExist());
     }
