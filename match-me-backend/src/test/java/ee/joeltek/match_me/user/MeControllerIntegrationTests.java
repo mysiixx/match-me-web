@@ -3,8 +3,7 @@ package ee.joeltek.match_me.user;
 import ee.joeltek.match_me.support.IntegrationTestSupport;
 import org.junit.jupiter.api.Test;
 
-import static ee.joeltek.match_me.support.ProfileBioFixtures.completeBio;
-import static ee.joeltek.match_me.support.ProfileBioFixtures.completeProfile;
+import static ee.joeltek.match_me.support.ProfileBioFixtures.completeProfileAndBio;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -52,10 +51,9 @@ public class MeControllerIntegrationTests extends IntegrationTestSupport {
     }
 
     @Test
-    void getMyOnboardingStatusReturnsCompleteAfterProfileAndBioAreCompleted() throws Exception {
+    void getMyOnboardingStatusReturnsCompleteAfterRequiredOnboardingIsCompleted() throws Exception {
         RegisteredUser user = registerAndLogin();
-        completeProfile(mockMvc, user.token());
-        completeBio(mockMvc, user.token());
+        completeProfileAndBio(mockMvc, user.token());
 
         mockMvc.perform(get("/me/onboarding-status")
                         .contentType(APPLICATION_JSON)

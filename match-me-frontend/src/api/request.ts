@@ -49,14 +49,16 @@ async function doFetch(
 ) {
     const response = await fetch(url, requestOptions);
     if (!response.ok) {
+        const errorResponse = await response.json();
         if (response.status === 401) {
             window.dispatchEvent(new Event("auth:unauthorized"));
             throw new Error("Unauthorized");
         }
         if ( response.status === 403) {
-            throw new Error("Not allowed / profile incomplete");
+            throw new Error(
+                errorResponse.detail??
+                "Not allowed / profile incomplete");
         }
-        const errorResponse = await response.json();
         throw new Error(
             errorResponse.errors?.email?.[0]
             ?? errorResponse.errors?.password?.[0]
