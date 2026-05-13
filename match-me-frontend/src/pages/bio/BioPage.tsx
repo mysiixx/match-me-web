@@ -5,10 +5,12 @@ import { SubmitButton } from "../../components/ui/SubmitButton";
 import { useAuth } from "../../features/auth/UseAuth";
 import { QUIZ_QUESTIONS } from "../../data/quizQuestions";
 import { submitQuiz } from "../../api/profile";
+import {useOnboarding} from "../../features/onboarding/useOnboarding.ts";
 
 function BioPage() {
     const navigate = useNavigate();
     const { token } = useAuth();
+    const refreshOnboardingStatus = useOnboarding().refreshOnboardingStatus;
 
     const [currentIndex, setCurrentIndex] = useState(0);
     const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -41,6 +43,7 @@ function BioPage() {
 
         try {
             await submitQuiz(token, answersArray);
+            await refreshOnboardingStatus();
             navigate("/profile");
         } catch (err) {
             setError("Failed to save quiz results. " + (err as Error).message);

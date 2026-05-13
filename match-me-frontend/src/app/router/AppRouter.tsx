@@ -8,22 +8,30 @@ import DiscoveryPage from "../../pages/discovery/DiscoveryPage.tsx";
 import ProtectedRoute from "./ProtectedRoute.tsx";
 import AuthenticatedLayout from "../../components/layout/AuthenticatedLayout.tsx";
 import PublicProfilePage from "../../pages/profile/PublicProfilePage.tsx";
+import OnboardingProvider from "../../features/onboarding/OnboardingProvider.tsx";
+import RequireOnboardingComplete from "./RequireOnboardingComplete.tsx";
 
 function AppRouter() {
     return (
         <Routes>
             <Route path="/login" element={<LoginPage/>}/>
             <Route element={<ProtectedRoute/>}>
-                <Route element={<AuthenticatedLayout/>}>
+                <Route element={
+                    <OnboardingProvider>
+                        <AuthenticatedLayout/>
+                    </OnboardingProvider>
+                }>
                     <Route path="/" element={<Navigate to="/profile" replace/>}/>
-                    <Route path="/profile" element={<ProfilePage/>}/>
                     <Route path="/profile" element={<ProfilePage/>}/>
                     <Route path="/profile/:id" element={<PublicProfilePage/>}/>
                     <Route path="/bio" element={<BioPage/>}/>
-                    <Route path="/chats" element={<ChatsPage/>}/>
-                    <Route path="/chats/:chatId" element={<ChatsPage/>}/>
-                    <Route path="/friends" element={<FriendsPage/>}/>
-                    <Route path="/discovery" element={<DiscoveryPage/>}/>
+                    <Route element={<RequireOnboardingComplete/>}>
+
+                        <Route path="/chats" element={<ChatsPage/>}/>
+                        <Route path="/chats/:chatId" element={<ChatsPage/>}/>
+                        <Route path="/friends" element={<FriendsPage/>}/>
+                        <Route path="/discovery" element={<DiscoveryPage/>}/>
+                    </Route>
                     <Route path="*" element={<Navigate to="/profile" replace/>}/>
                 </Route>
             </Route>

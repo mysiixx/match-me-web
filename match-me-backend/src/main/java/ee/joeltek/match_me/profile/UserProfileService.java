@@ -2,6 +2,7 @@ package ee.joeltek.match_me.profile;
 
 import ee.joeltek.match_me.common.ResourceExistsException;
 import ee.joeltek.match_me.common.ResourceNotFoundException;
+import ee.joeltek.match_me.location.UserLocationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,9 @@ public class UserProfileService {
 
     private final UserProfileRepository userProfileRepository;
     private final ProfileImageResolver profileImageResolver;
+    private final UserLocationRepository userLocationRepository;
+
+
     @Value("${app.upload-url-prefix}")
     String uploadUrlPrefix;
 
@@ -80,7 +84,8 @@ public class UserProfileService {
                 userProfile.getLastName() != null &&
                 !userProfile.getLastName().isBlank() &&
                 userProfile.getCity() != null &&
-                !userProfile.getCity().isBlank();
+                !userProfile.getCity().isBlank()&&
+                userLocationRepository.existsById(userProfile.getUserId());
     }
 
     public List<Long> usersInSameCity(Long id) {

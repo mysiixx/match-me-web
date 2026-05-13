@@ -1,13 +1,16 @@
 package ee.joeltek.match_me.bio;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+@RequiredArgsConstructor
 @Service
 public class BioService {
+    private final BioRepository bioRepository;
 
     public Archetype updateBioScores(UserBio bio, List<Integer> answers) {
         if (answers == null || answers.size() != 18) {
@@ -83,5 +86,21 @@ public class BioService {
         return new ArchetypeResult(archetype, score, variance);
     }
 
-    private record ArchetypeResult(Archetype archetype, int score, int variance) {}
+    private record ArchetypeResult(Archetype archetype, int score, int variance) {
+    }
+
+    public boolean isBioComplete(Long userId) {
+        return bioRepository.findById(userId)
+                .map(this::hasAllPositiveScores)
+                .orElse(false);
+    }
+
+    private boolean hasAllPositiveScores(UserBio bio) {
+        return bio.getVisionaryScore() > 0
+                && bio.getChallengerScore() > 0
+                && bio.getArchitectScore() > 0
+                && bio.getHarmonizerScore() > 0
+                && bio.getExplorerScore() > 0
+                && bio.getExecutorScore() > 0;
+    }
 }

@@ -14,10 +14,12 @@ import { Avatar } from '@mui/material';
 import useProtectedImage from "../../hooks/useProtectedImage.ts";
 import { getArchetypeImageUrl, getInitials } from "../../utils/profileHelpers";
 import { SubmitButton } from "../../components/ui/SubmitButton";
+import {useOnboarding} from "../../features/onboarding/useOnboarding.ts";
 
 function ProfilePage() {
     const navigate = useNavigate();
     const token = getToken();
+    const refreshOnboardingStatus = useOnboarding().refreshOnboardingStatus;
 
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
@@ -76,6 +78,7 @@ function ProfilePage() {
         try {
             const updatedProfile = await updateProfile(token, formData);
             setFullProfile(updatedProfile);
+            await refreshOnboardingStatus();
             setSuccessMessage("Profile updated successfully!");
         } catch (err) {
             setError("Failed to save profile. " + (err as Error).message);
