@@ -63,7 +63,11 @@ public class ChatService {
         Chat chat = chatRepository.findById(chatId)
                 .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
 
-        if (!chat.getConnection().getSenderId().equals(senderId) && !chat.getConnection().getReceiverId().equals(senderId)) {
+        if (
+            !chat.getConnection().getSenderId().equals(senderId)
+            && !chat.getConnection().getReceiverId().equals(senderId)
+            || !chat.getConnection().getStatus().equals(ConnectionStatus.ACCEPTED)
+        ) {
             throw new UnauthorizedOperationException("You are not a participant in this chat.");
         }
 
@@ -102,7 +106,11 @@ public class ChatService {
         Chat chat = chatRepository.findById(chatId)
                 .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
 
-        if (!chat.getConnection().getSenderId().equals(userId) && !chat.getConnection().getReceiverId().equals(userId)) {
+        if (
+                !chat.getConnection().getSenderId().equals(userId)
+                && !chat.getConnection().getReceiverId().equals(userId)
+                || !chat.getConnection().getStatus().equals(ConnectionStatus.ACCEPTED)
+        ) {
             throw new UnauthorizedOperationException("You are not a participant in this chat.");
         }
 

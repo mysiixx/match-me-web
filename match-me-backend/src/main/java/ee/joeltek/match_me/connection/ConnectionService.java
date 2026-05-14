@@ -2,6 +2,7 @@ package ee.joeltek.match_me.connection;
 
 import java.util.List;
 
+import ee.joeltek.match_me.chat.Chat;
 import ee.joeltek.match_me.chat.ChatRepository;
 import ee.joeltek.match_me.chat.ChatService;
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,8 @@ import ee.joeltek.match_me.recommendation.RecommendationRepository;
 import ee.joeltek.match_me.user.UserRepository;
 import ee.joeltek.match_me.connection.dto.UserSummaryDto;
 import ee.joeltek.match_me.connection.dto.ConnectionWithUserResponse;
+
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;

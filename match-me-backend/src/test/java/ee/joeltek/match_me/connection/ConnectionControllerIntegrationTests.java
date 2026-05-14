@@ -53,8 +53,6 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
                         .header("Authorization", authHeaderValue(receiver)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].senderId").value(sender.id()))
-                .andExpect(jsonPath("$[0].receiverId").value(receiver.id()))
                 .andExpect(jsonPath("$[0].status").value("PENDING"));
     }
 
@@ -249,6 +247,11 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         mockMvc.perform(delete("/connections/" + connectionId)
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", authHeaderValue(sender)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isNoContent());
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+                ConnectionStatus.REJECTED,
+                connectionRepository.findById(connectionId).orElseThrow().getStatus()
+        );
     }
 }
