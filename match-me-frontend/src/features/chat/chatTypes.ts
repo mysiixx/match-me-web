@@ -56,3 +56,10 @@ export interface userPresenceEvent {
     userId: number;
     isOnline: boolean;
 }
+
+export interface createChatResponse {
+    "id": number;
+    "otherUserId": number;
+    "lastMessageAt": string;
+    "unreadCount": number;
+}

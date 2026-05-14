@@ -1,7 +1,7 @@
 import {authenticatedRequest} from "./request.ts";
 import type {
     ChatRequest,
-    ChatSummary,
+    ChatSummary, createChatResponse,
     MessageRequest,
     Messages,
     MessagesRequest,
@@ -90,5 +90,19 @@ export async function markChatAsRead(token: string | null, chatId: number) {
         "POST",
         token,
         "none"
+    );
+}
+
+export async function createOrResumeChat(token: string | null, targetUserId: number):Promise<createChatResponse | undefined> {
+    if (token == null) return;
+
+    return await authenticatedRequest(
+        `/chats`,
+        "POST",
+        token,
+        "json",
+        {
+            "targetUserId": targetUserId
+        }
     );
 }
