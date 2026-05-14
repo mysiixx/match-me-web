@@ -71,7 +71,8 @@ public class ConnectionController {
             JwtAuthenticationToken auth) {
 
         Long currentUserId = Long.valueOf(auth.getToken().getSubject());
-                
+        System.out.println(currentUserId);
+
         ConnectionResponse response = switch(dto.getStatus()) {
             case ACCEPTED -> new ConnectionResponse(
                 connectionService.acceptConnection(connectionId, currentUserId)

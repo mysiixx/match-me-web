@@ -2,6 +2,9 @@ package ee.joeltek.match_me.connection;
 
 import java.util.List;
 
+import ee.joeltek.match_me.chat.Chat;
+import ee.joeltek.match_me.chat.ChatRepository;
+import ee.joeltek.match_me.chat.ChatService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +20,8 @@ import ee.joeltek.match_me.recommendation.RecommendationRepository;
 import ee.joeltek.match_me.user.UserRepository;
 import ee.joeltek.match_me.connection.dto.UserSummaryDto;
 import ee.joeltek.match_me.connection.dto.ConnectionWithUserResponse;
+
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +36,8 @@ public class ConnectionService {
     private final ConnectionRepository connectionRepository;
     private final UserRepository userRepository;
     private final UserProfileRepository profileRepository;
+    private final ChatRepository chatRepository;
+    private final ChatService chatService;
 
     public List<ConnectionEntity> getAllAccepted(Long userId) {
         return connectionRepository.findAllAcceptedForUser(ConnectionStatus.ACCEPTED, userId);
@@ -123,7 +130,7 @@ public class ConnectionService {
         return saved;
     }
 
-    // Accept pending request
+    // Accept pending request and create chat between users
     @Transactional
     public ConnectionEntity acceptConnection(Long connectionId, Long currentUserId) {
         ConnectionEntity connection = connectionRepository.findById(connectionId)
@@ -133,7 +140,11 @@ public class ConnectionService {
             throw new UnauthorizedOperationException("Only the receiver can respond to this request");
 
         connection.acceptConnection();
-        return connectionRepository.save(connection);
+        ConnectionEntity savedConnection = connectionRepository.save(connection);
+
+        chatService.createChat(currentUserId, connection.getSenderId());
+
+        return savedConnection;
     }
 
     // Reject pending request
