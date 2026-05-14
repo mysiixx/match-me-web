@@ -23,4 +23,6 @@ public interface ChatRepository extends JpaRepository<Chat, Long> {
     boolean existsParticipant(Long chatId, Long userId);
 
     Optional<Chat> findByConnectionId(Long connectionId);
+
+    boolean existsByConnectionId(Long connectionId);
 }
