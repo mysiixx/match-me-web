@@ -1,4 +1,4 @@
-import {useState, useEffect, type SyntheticEvent, type ReactNode} from "react";
+import {useState, useEffect, type SyntheticEvent, type ReactNode, useCallback} from "react";
 import {
     Container,
     Typography,
@@ -42,7 +42,7 @@ function FriendsPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const fetchNetworkData = async () => {
+    const fetchNetworkData = useCallback( async () => {
         if (!token) return;
         setIsLoading(true);
         setError(null);
@@ -62,11 +62,11 @@ function FriendsPage() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [token]);
 
     useEffect(() => {
-        fetchNetworkData();
-    }, [token]);
+        void fetchNetworkData();
+    }, [fetchNetworkData]);
 
     const handleTabChange = (_event: SyntheticEvent, newValue: number) => {
         setActiveTab(newValue);
@@ -181,7 +181,7 @@ function FriendsPage() {
                                                         <Button variant="contained" size="small" sx={{mr: 1}}
                                                                 onClick={async () => {
                                                                     const chat = await createOrResumeChat(token, conn.user.id);
-                                                                    if ("id" in chat) {
+                                                                    if ( chat && "id" in chat) {
                                                                         navigate(`/chats/${chat.id}`);
                                                                     }
                                                                 }}>
