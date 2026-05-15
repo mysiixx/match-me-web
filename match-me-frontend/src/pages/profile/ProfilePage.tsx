@@ -1,20 +1,18 @@
 import {type ChangeEvent, useEffect, useState} from "react";
-import type { SyntheticEvent } from "react";
-import { getToken } from "../../features/auth/authStorage";
+import type {SyntheticEvent} from "react";
+import {getToken} from "../../features/auth/authStorage";
 
-import { getProfile, updateProfile } from "../../api/profile.ts";
-import type { UpdateProfileRequestType, UserProfileType } from "../../api/profile.ts";
-import { NavLink } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import {getProfile, updateProfile} from "../../api/profile.ts";
+import type {UpdateProfileRequestType, UserProfileType} from "../../api/profile.ts";
+import {NavLink} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 
-import { Input } from "../../components/ui/Input";
-import { Button, Container, Typography, Alert, Stack, Divider, Box } from "@mui/material";
+import {Input} from "../../components/ui/Input";
+import {Button, Container, Typography, Alert, Stack, Divider, Box} from "@mui/material";
 
-import { Avatar } from '@mui/material';
-import useProtectedImage from "../../hooks/useProtectedImage.ts";
-import { getArchetypeImageUrl, getInitials } from "../../utils/profileHelpers";
-import { SubmitButton } from "../../components/ui/SubmitButton";
+import {SubmitButton} from "../../components/ui/SubmitButton";
 import {useOnboarding} from "../../features/onboarding/useOnboarding.ts";
+import UserAvatar from "../../components/user/UserAvatar.tsx";
 
 function ProfilePage() {
     const navigate = useNavigate();
@@ -57,16 +55,13 @@ function ProfilePage() {
                 setIsLoading(false);
             }
         }
+
         void fetchProfile();
     }, [token]);
 
-    const safeImageUrl = useProtectedImage(fullProfile?.profilePictureUrl);
-    const archetypeFallback = getArchetypeImageUrl(fullProfile?.archetype || null);
-    const initials = getInitials(fullProfile?.displayName);
-
     function handleChange(e: ChangeEvent<HTMLInputElement>) {
-        const { name, value } = e.target;
-        setFormData((prev: UpdateProfileRequestType) => ({ ...prev, [name]: value }));
+        const {name, value} = e.target;
+        setFormData((prev: UpdateProfileRequestType) => ({...prev, [name]: value}));
     }
 
     async function handleSave() {
@@ -87,30 +82,29 @@ function ProfilePage() {
         }
     }
 
-    if (isLoading) return <Typography sx={{ mt: 4, textAlign: 'center' }}>Loading profile...</Typography>;
+    if (isLoading) return <Typography sx={{mt: 4, textAlign: 'center'}}>Loading profile...</Typography>;
 
     return (
-        <Container maxWidth="sm" sx={{ py: 4 }}>
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 }}>
-                <Avatar
-                    src={safeImageUrl || archetypeFallback}
-                    sx={{ width: 120, height: 120, border: 4, borderColor: "primary.main", mb: 2 }}
-                >
-                    {initials}
-                </Avatar>
-                <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>
+        <Container maxWidth="sm" sx={{py: 4}}>
+            <Box sx={{display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4}}>
+                <UserAvatar
+                    displayName={fullProfile?.displayName}
+                    profilePictureUrl={fullProfile?.profilePictureUrl}
+                    size={140}
+                />
+                <Typography variant="h4" component="h1" sx={{fontWeight: 'bold'}}>
                     My Profile
                 </Typography>
             </Box>
 
             {fullProfile?.archetype ? (
-                <Alert severity="info" sx={{ mb: 3 }}>
+                <Alert severity="info" sx={{mb: 3}}>
                     <strong>Your Archetype: </strong> {fullProfile.archetype}
                 </Alert>
             ) : (
                 <Alert
                     severity="warning"
-                    sx={{ mb: 3, alignItems: 'center', py: 1 }}
+                    sx={{mb: 3, alignItems: 'center', py: 1}}
                     action={
                         <SubmitButton
                             text="TAKE QUIZ"
@@ -128,8 +122,8 @@ function ProfilePage() {
                 </Alert>
             )}
 
-            {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
-            {successMessage && <Alert severity="success" sx={{ mb: 3 }}>{successMessage}</Alert>}
+            {error && <Alert severity="error" sx={{mb: 3}}>{error}</Alert>}
+            {successMessage && <Alert severity="success" sx={{mb: 3}}>{successMessage}</Alert>}
 
             <form onSubmit={(e: SyntheticEvent) => {
                 e.preventDefault();
@@ -185,9 +179,10 @@ function ProfilePage() {
                             onChange={handleChange}
                             multiline
                             rows={4}
-                            slotProps={{ htmlInput: { maxLength: 500 } }}
+                            slotProps={{htmlInput: {maxLength: 500}}}
                         />
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'right', mt: 0.5 }}>
+                        <Typography variant="caption" color="text.secondary"
+                                    sx={{display: 'block', textAlign: 'right', mt: 0.5}}>
                             {formData.aboutMe?.length || 0} / 500
                         </Typography>
                     </Box>
@@ -196,12 +191,12 @@ function ProfilePage() {
                         isLoading={isSaving}
                         text="Save Profile"
                         size="large"
-                        sx={{ mt: 2 }}
+                        sx={{mt: 2}}
                     />
                 </Stack>
             </form>
 
-            <Divider sx={{ my: 2 }} />
+            <Divider sx={{my: 2}}/>
 
             <Button
                 component={NavLink}
@@ -212,7 +207,7 @@ function ProfilePage() {
                 sx={{
                     bgcolor: "darkcyan",
                     color: "white",
-                    "&:hover": { bgcolor: "teal" }
+                    "&:hover": {bgcolor: "teal"}
                 }}
             >
                 View Public Profile

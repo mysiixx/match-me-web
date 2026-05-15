@@ -69,6 +69,7 @@ function ChatLabel({onChatSelect, chat}: ChatLabelProps) {
                 <Grid container spacing={2}>
                     <Grid size={2}>
                         <UserAvatar
+                            size={48}
                             displayName={displayName}
                             profilePictureUrl={chat.profilePictureUrl}
                             showPresence

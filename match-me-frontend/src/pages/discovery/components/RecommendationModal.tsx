@@ -9,16 +9,17 @@ import Chip from '@mui/material/Chip';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import CircularProgress from '@mui/material/CircularProgress';
-import { RadarChart } from '@mui/x-charts';
+import {RadarChart} from '@mui/x-charts';
 
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import NotInterestedIcon from '@mui/icons-material/NotInterested';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import CloseIcon from '@mui/icons-material/Close';
 
-import { useGetPublicProfile } from "../../../features/recommendations/useProfile";
-import { useGetUserBio, useGetMyBio } from '../../../features/recommendations/useBio';
+import {useGetPublicProfile} from "../../../features/recommendations/useProfile";
+import {useGetUserBio, useGetMyBio} from '../../../features/recommendations/useBio';
 import useProtectedImage from '../../../hooks/useProtectedImage';
+import UserAvatar from "../../../components/user/UserAvatar.tsx";
 
 
 type RecommendationModalProps = {
@@ -30,7 +31,14 @@ type RecommendationModalProps = {
     onDismiss: (e: React.MouseEvent) => void;
 }
 
-export default function RecommendationModal({ userId, score, open, onClose, onRequest, onDismiss }: RecommendationModalProps) {
+export default function RecommendationModal({
+                                                userId,
+                                                score,
+                                                open,
+                                                onClose,
+                                                onRequest,
+                                                onDismiss
+                                            }: RecommendationModalProps) {
     const profile = useGetPublicProfile(userId);
     const userBio = useGetUserBio(userId);
     const myBio = useGetMyBio();
@@ -39,34 +47,44 @@ export default function RecommendationModal({ userId, score, open, onClose, onRe
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth={!!profile || !!userBio || !!myBio}>
             {!profile || !userBio || !myBio ? (
-                <DialogContent sx={{ display: "flex", justifyContent: "center", alignItems: "center", p: 5 }}>
-                    <CircularProgress /> 
+                <DialogContent sx={{display: "flex", justifyContent: "center", alignItems: "center", p: 5}}>
+                    <CircularProgress/>
                 </DialogContent>
             ) : (
                 <Box>
-                    <Box sx={{ height: 90, bgcolor: "primary.light", position: "relative" }}>
+                    <Box sx={{height: 90, bgcolor: "primary.light", position: "relative"}}>
                         <IconButton
                             onClick={onClose}
-                            sx={{ top: 5, right: 5, position: "absolute", color: "white" }}
+                            sx={{top: 5, right: 5, position: "absolute", color: "white"}}
                         >
-                            <CloseIcon />
+                            <CloseIcon/>
                         </IconButton>
-                        <Avatar src={img} sx={{ position: "absolute", width: 80, height: 80, bottom: -32, left: 24, border: "1px solid black" }} />
+                        <UserAvatar
+                            displayName={profile.displayName}
+                            profilePictureUrl={profile.profilePictureUrl}
+                            size={80}
+                            sx={{
+                                position: "absolute",
+                                bottom: -32,
+                                left: 24,
+                                border: "1px solid black",
+                            }}
+                        />
                     </Box>
 
-                    <DialogContent sx={{ pt: 5 }}>
+                    <DialogContent sx={{pt: 5}}>
                         <Typography variant="h5">
                             {profile.displayName}
                         </Typography>
-                        <Stack direction={"row"} spacing={1} sx={{ mb: 1 }}>
-                            {(profile.city && 
-                                <Chip label={profile.city} icon={<LocationOnIcon />} size="small" variant="outlined" />
+                        <Stack direction="row" spacing={1} sx={{mb: 1}}>
+                            {(profile.city &&
+                                <Chip label={profile.city} icon={<LocationOnIcon/>} size="small" variant="outlined"/>
                             )}
-                            {(profile.archetype && 
-                                <Chip label={profile.archetype} size="small" color="primary" />
+                            {(profile.archetype &&
+                                <Chip label={profile.archetype} size="small" color="primary"/>
                             )}
                             {(score &&
-                                <Chip 
+                                <Chip
                                     label={`${score}% match`}
                                     size="small"
                                     color={score >= 80 ? "success" : score >= 50 ? "warning" : "default"}>
@@ -78,8 +96,8 @@ export default function RecommendationModal({ userId, score, open, onClose, onRe
                         </Typography>
                         <RadarChart
                             height={300}
-                            series={[{ 
-                                label: profile.firstName, 
+                            series={[{
+                                label: profile.firstName,
                                 data: [
                                     userBio.visionaryScore,
                                     userBio.challengerScore,
@@ -89,17 +107,17 @@ export default function RecommendationModal({ userId, score, open, onClose, onRe
                                     userBio.executorScore
                                 ]
                             },
-                            {
-                                label: "You",
-                                data: [
-                                    myBio.visionaryScore,
-                                    myBio.challengerScore,
-                                    myBio.architectScore,
-                                    myBio.harmonizerScore,
-                                    myBio.explorerScore,
-                                    myBio.executorScore
-                                ]
-                            }]}
+                                {
+                                    label: "You",
+                                    data: [
+                                        myBio.visionaryScore,
+                                        myBio.challengerScore,
+                                        myBio.architectScore,
+                                        myBio.harmonizerScore,
+                                        myBio.explorerScore,
+                                        myBio.executorScore
+                                    ]
+                                }]}
                             radar={{
                                 max: 30,
                                 metrics: ["Visionary", "Challenger", "Architect", "Harmonizer", "Explorer", "Executor"]
@@ -107,11 +125,11 @@ export default function RecommendationModal({ userId, score, open, onClose, onRe
                         />
                     </DialogContent>
 
-                    <DialogActions sx={{ pt: 0 }}>
-                        <Button startIcon={<NotInterestedIcon />} onClick={onDismiss} color="inherit">
+                    <DialogActions sx={{pt: 0}}>
+                        <Button startIcon={<NotInterestedIcon/>} onClick={onDismiss} color="inherit">
                             Not Interested
                         </Button>
-                        <Button startIcon={<PersonAddIcon />} onClick={onRequest} variant="contained">
+                        <Button startIcon={<PersonAddIcon/>} onClick={onRequest} variant="contained">
                             Connect
                         </Button>
                     </DialogActions>
