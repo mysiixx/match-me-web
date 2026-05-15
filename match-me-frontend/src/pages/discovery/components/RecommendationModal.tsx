@@ -1,4 +1,3 @@
-import Avatar from '@mui/material/Avatar';
 import Stack from '@mui/material/Stack';
 import Box from '@mui/material/Box';
 import Dialog from '@mui/material/Dialog';
@@ -18,7 +17,6 @@ import CloseIcon from '@mui/icons-material/Close';
 
 import {useGetPublicProfile} from "../../../features/recommendations/useProfile";
 import {useGetUserBio, useGetMyBio} from '../../../features/recommendations/useBio';
-import useProtectedImage from '../../../hooks/useProtectedImage';
 import UserAvatar from "../../../components/user/UserAvatar.tsx";
 
 
@@ -42,7 +40,6 @@ export default function RecommendationModal({
     const profile = useGetPublicProfile(userId);
     const userBio = useGetUserBio(userId);
     const myBio = useGetMyBio();
-    const img = useProtectedImage(profile?.profilePictureUrl);
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth={!!profile || !!userBio || !!myBio}>

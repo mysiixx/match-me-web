@@ -1,4 +1,4 @@
-import {useState, MouseEvent} from 'react';
+import {useState, type MouseEvent} from 'react';
 
 import Stack from '@mui/material/Stack';
 import Card from '@mui/material/Card';

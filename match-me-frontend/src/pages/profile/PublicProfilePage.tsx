@@ -4,7 +4,7 @@ import { useAuth } from "../../features/auth/UseAuth";
 import { getPublicProfile, type UserProfileType } from "../../api/profile";
 
 import {
-    Container, Typography, Alert, Box, Paper, Avatar, Divider, Button, Skeleton
+    Container, Typography, Alert, Box, Paper, Divider, Button, Skeleton
 } from "@mui/material";
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import UserAvatar from "../../components/user/UserAvatar.tsx";
