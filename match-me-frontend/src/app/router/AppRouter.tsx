@@ -10,6 +10,7 @@ import AuthenticatedLayout from "../../components/layout/AuthenticatedLayout.tsx
 import PublicProfilePage from "../../pages/profile/PublicProfilePage.tsx";
 import OnboardingProvider from "../../features/onboarding/OnboardingProvider.tsx";
 import RequireOnboardingComplete from "./RequireOnboardingComplete.tsx";
+import NotFoundRoute from "./NotFoundRoute.tsx";
 
 function AppRouter() {
     return (
@@ -25,16 +26,16 @@ function AppRouter() {
                     <Route path="/profile" element={<ProfilePage/>}/>
                     <Route path="/profile/:id" element={<PublicProfilePage/>}/>
                     <Route path="/bio" element={<BioPage/>}/>
-                    <Route element={<RequireOnboardingComplete/>}>
 
+                    <Route element={<RequireOnboardingComplete/>}>
                         <Route path="/chats" element={<ChatsPage/>}/>
                         <Route path="/chats/:chatId" element={<ChatsPage/>}/>
                         <Route path="/friends" element={<FriendsPage/>}/>
                         <Route path="/discovery" element={<DiscoveryPage/>}/>
                     </Route>
-                    <Route path="*" element={<Navigate to="/profile" replace/>}/>
                 </Route>
             </Route>
+            <Route path="*" element={<NotFoundRoute/>}/>
         </Routes>
     );
 }
