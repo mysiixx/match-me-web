@@ -16,7 +16,7 @@ interface UserAvatarProps {
 function UserAvatar({
     displayName,
     profilePictureUrl,
-    size = 42,
+    size = 64,
     showPresence = false,
     isOnline = false,
     sx,
@@ -31,8 +31,6 @@ function UserAvatar({
                 {
                     width: size,
                     height: size,
-                    border: 3,
-                    borderColor: "primary.main",
                 },
                 ...(Array.isArray(sx) ? sx : [sx]),
             ]}

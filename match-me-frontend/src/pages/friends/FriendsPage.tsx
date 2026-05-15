@@ -8,7 +8,6 @@ import {
     List,
     ListItem,
     ListItemAvatar,
-    Avatar,
     ListItemText,
     Button,
     Paper,
@@ -17,7 +16,6 @@ import {
     CircularProgress
 } from "@mui/material";
 import {useNavigate} from "react-router-dom";
-import {getInitials, getArchetypeImageUrl} from "../../utils/profileHelpers";
 import {useAuth} from "../../features/auth/UseAuth";
 import {
     getConnections,
@@ -30,6 +28,7 @@ import {
     type UserSummaryDto
 } from "../../api/connections";
 import {createOrResumeChat} from "../../api/chats.ts";
+import UserAvatar from "../../components/user/UserAvatar.tsx";
 
 function FriendsPage() {
     const {token} = useAuth();
@@ -123,16 +122,14 @@ function FriendsPage() {
         user: UserSummaryDto,
         actionButtons: ReactNode
     }) => {
-        const initials = getInitials(user.displayName);
-        const archetypeFallback = getArchetypeImageUrl(user.archetype || null);
-
         return (
             <ListItem sx={{px: 0}} secondaryAction={actionButtons}>
                 <ListItemAvatar sx={{cursor: 'pointer'}} onClick={() => navigate(`/profile/${user.id}`)}>
-                    <Avatar src={user.profilePictureUrl || archetypeFallback}
-                            sx={{border: 2, borderColor: 'primary.main'}}>
-                        {initials}
-                    </Avatar>
+                    <UserAvatar
+                        displayName={user.displayName}
+                        profilePictureUrl={user.profilePictureUrl ?? undefined}
+                        size={52}
+                    />
                 </ListItemAvatar>
                 <ListItemText
                     primary={<Typography sx={{fontWeight: 'bold', cursor: 'pointer'}}
@@ -183,7 +180,7 @@ function FriendsPage() {
                                                     <Box>
                                                         <Button variant="contained" size="small" sx={{mr: 1}}
                                                                 onClick={async () => {
-                                                                    const chat = await createOrResumeChat( token, conn.user.id);
+                                                                    const chat = await createOrResumeChat(token, conn.user.id);
                                                                     if ("id" in chat) {
                                                                         navigate(`/chats/${chat.id}`);
                                                                     }

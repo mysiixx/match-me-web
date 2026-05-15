@@ -10,7 +10,6 @@ interface ChatsListProps {
 }
 
 function ChatsList({ onChatSelect, chatsList }: ChatsListProps) {
-    //const selectedChatId = useParams().chatId;
     const sortedChatsList: ChatSummary[] = chatsList.length > 0 ? [...chatsList] : [];
 
     sortedChatsList.sort((a, b) => {

@@ -5,6 +5,7 @@ import java.util.List;
 import ee.joeltek.match_me.chat.Chat;
 import ee.joeltek.match_me.chat.ChatRepository;
 import ee.joeltek.match_me.chat.ChatService;
+import ee.joeltek.match_me.profile.ProfileImageResolver;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,8 +37,8 @@ public class ConnectionService {
     private final ConnectionRepository connectionRepository;
     private final UserRepository userRepository;
     private final UserProfileRepository profileRepository;
-    private final ChatRepository chatRepository;
     private final ChatService chatService;
+    private final ProfileImageResolver profileImageResolver;
 
     public List<ConnectionEntity> getAllAccepted(Long userId) {
         return connectionRepository.findAllAcceptedForUser(ConnectionStatus.ACCEPTED, userId);
@@ -86,7 +87,8 @@ public class ConnectionService {
         return connections.stream().map(c -> {
             Long otherUserId = c.getSenderId().equals(currentUserId) ? c.getReceiverId() : c.getSenderId();
             UserProfile profile = profileMap.get(otherUserId);
-            return new ConnectionWithUserResponse(c, new UserSummaryDto(profile));
+            String profilePictureUrl = profileImageResolver.resolveProfileImageUrl(profile);
+            return new ConnectionWithUserResponse(c, new UserSummaryDto(profile, profilePictureUrl));
         }).toList();
     }
 

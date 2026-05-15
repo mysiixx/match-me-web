@@ -11,12 +11,12 @@ public class UserSummaryDto {
     private String profilePictureUrl;
     private String city;
 
-    public UserSummaryDto(UserProfile profile) {
+    public UserSummaryDto(UserProfile profile, String profilePictureUrl) {
         if (profile != null) {
             this.id = profile.getUserId();
             this.displayName = profile.getDisplayName();
             this.archetype = profile.getArchetype();
-            this.profilePictureUrl = profile.getCustomProfilePictureUrl();
+            this.profilePictureUrl = profilePictureUrl;
             this.city = profile.getCity();
         }
     }

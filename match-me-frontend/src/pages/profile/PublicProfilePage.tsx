@@ -2,13 +2,12 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../features/auth/UseAuth";
 import { getPublicProfile, type UserProfileType } from "../../api/profile";
-import useProtectedImage from "../../hooks/useProtectedImage";
-import { getArchetypeImageUrl, getInitials } from "../../utils/profileHelpers";
 
 import {
     Container, Typography, Alert, Box, Paper, Avatar, Divider, Button, Skeleton
 } from "@mui/material";
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import UserAvatar from "../../components/user/UserAvatar.tsx";
 
 function PublicProfilePage() {
     const { id } = useParams<{ id: string }>(); // Grabs the ID from the URL
@@ -18,8 +17,6 @@ function PublicProfilePage() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
     const [profile, setProfile] = useState<UserProfileType | null>(null);
-
-    const profileImageUrl = useProtectedImage(profile?.profilePictureUrl);
 
     useEffect(() => {
         async function fetchProfile() {
@@ -58,9 +55,6 @@ function PublicProfilePage() {
         );
     }
 
-    const initials = getInitials(profile.displayName);
-    const archetypeFallback = getArchetypeImageUrl(profile.archetype || null);
-
     return (
         <Container maxWidth="sm" sx={{ py: 4 }}>
             {/* Optional: Back Button */}
@@ -69,13 +63,12 @@ function PublicProfilePage() {
             </Button>
 
             <Paper elevation={3} sx={{ p: 4, borderRadius: 3, textAlign: 'center' }}>
-                <Avatar
-                    src={profileImageUrl || archetypeFallback}
-                    alt={profile.displayName}
-                    sx={{ width: 120, height: 120, mx: 'auto', mb: 2, border: 4, borderColor: "primary.main", fontSize: '2.5rem' }}
-                >
-                    {initials}
-                </Avatar>
+                <UserAvatar
+                    displayName={profile.displayName}
+                    profilePictureUrl={profile.profilePictureUrl}
+                    size={140}
+                    sx={{mx: 'auto'}}
+                />
 
                 <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 'bold' }}>
                     {profile.displayName}
