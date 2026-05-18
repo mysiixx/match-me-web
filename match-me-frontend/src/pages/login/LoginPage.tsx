@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import Logo from './components/Logo';
+import Logo from '../../components/ui/Logo';
 import { AuthForm } from '../../features/auth/AuthForm';
 
 function LoginPage() {
