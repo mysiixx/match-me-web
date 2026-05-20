@@ -18,9 +18,8 @@ import { AuthForm } from '../../../features/auth/AuthForm';
 
 /**
  * TODO
- * - Add functionality to buttons
- * - Add auth modal
  * - Maybe add privacy section?
+ * - Change logo text
  */
 
 function PublicWelcome() {
