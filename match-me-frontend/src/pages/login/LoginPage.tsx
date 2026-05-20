@@ -23,7 +23,7 @@ function LoginPage() {
                 maxWidth: "450px"
             }} spacing={2}>
                 <Logo />
-                <AuthForm />
+                <AuthForm initialMode="Sign In" redirectOnSuccess={true} />
             </Stack>
         </Box>
     );

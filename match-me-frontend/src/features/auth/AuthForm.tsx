@@ -9,12 +9,14 @@ import Typography from '@mui/material/Typography';
 import Link from '@mui/material/Link';
 
 interface AuthFormProps {
+    initialMode: "Sign In" | "Register";
     onSuccess?: () => void;
+    redirectOnSuccess?: boolean;
 }
 
 
-export function AuthForm({ onSuccess }: AuthFormProps) {
-    const [regime, setRegime] = useState("Sign In");
+export function AuthForm({ initialMode, onSuccess, redirectOnSuccess }: AuthFormProps) {
+    const [regime, setRegime] = useState(initialMode);
     const [emailError, setEmailError] = useState(false);
     const [emailErrorMessage, setEmailErrorMessage] = useState('');
     const [passwordError, setPasswordError] = useState(false);
@@ -68,8 +70,7 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
 
         if (regime === "Sign In" && email && password) {
             try {
-                await handleLoginSubmit(remember, auth, navigate, { email, password });
-                onSuccess?.();
+                await handleLoginSubmit(remember, auth, navigate, { email, password }, onSuccess, redirectOnSuccess);
             } catch (error) {
                 if (error instanceof Error) {
                     setApiError(true);
@@ -81,8 +82,7 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
             }
         } if (regime === "Register" && email && password) {
             try {
-                await handleRegisterSubmit(remember, auth, navigate, { email, password });
-                onSuccess?.();
+                await handleRegisterSubmit(remember, auth, navigate, { email, password }, onSuccess, redirectOnSuccess);
             } catch (error) {
                 if (error instanceof Error) {
                     setApiError(true);

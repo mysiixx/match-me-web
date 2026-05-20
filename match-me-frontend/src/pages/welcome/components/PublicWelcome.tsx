@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Grid from '@mui/material/Grid';
@@ -6,8 +8,12 @@ import CardContent from '@mui/material/CardContent';
 import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
 
 import Logo from '../../../components/ui/Logo';
+import { AuthForm } from '../../../features/auth/AuthForm';
 
 
 /**
@@ -18,6 +24,8 @@ import Logo from '../../../components/ui/Logo';
  */
 
 function PublicWelcome() {
+    const [authMode, setAuthMode] = useState<"Sign In" | "Register" | null>(null);
+
     return (
         <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
 
@@ -28,8 +36,8 @@ function PublicWelcome() {
                 </Box>
 
                 <Stack direction="row" spacing={1}>
-                    <Button variant="outlined" size="small">Sign in</Button>
-                    <Button variant="outlined" size="small">Create account</Button>
+                    <Button onClick={() => setAuthMode("Sign In")} variant="outlined" size="small">Sign in</Button>
+                    <Button onClick={() => setAuthMode("Register")} variant="outlined" size="small">Create account</Button>
                 </Stack>
             </Box>
 
@@ -43,8 +51,8 @@ function PublicWelcome() {
                 </Typography>
 
                 <Box sx={{ display: "flex", gap: 1.5, justifyContent: "center", flexWrap: "wrap" }}>
-                    <Button variant="outlined">Sign in</Button>
-                    <Button variant="outlined">Create account</Button>
+                    <Button onClick={() => setAuthMode("Sign In")} variant="outlined">Sign in</Button>
+                    <Button onClick={() => setAuthMode("Register")} variant="outlined">Create account</Button>
                 </Box>
             </Box>
 
@@ -79,6 +87,14 @@ function PublicWelcome() {
                     </Grid>
                 </Box>
             </Box>
+
+            {/* Auth Modal */}
+            <Dialog open={authMode !== null} onClose={() => setAuthMode(null)} fullWidth maxWidth="xs">
+                <DialogTitle>{authMode}</DialogTitle>
+                <DialogContent>
+                    {authMode && <AuthForm initialMode={authMode} onSuccess={() => setAuthMode(null)} />}
+                </DialogContent>
+            </Dialog>
         </Box>
     );
 }
