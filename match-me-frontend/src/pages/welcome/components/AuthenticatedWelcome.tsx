@@ -14,30 +14,50 @@ import Logo from '../../../components/ui/Logo';
 import { useAuth } from '../../../features/auth/UseAuth';
 import { deriveInitials } from '../../../utils/deriveInitials';
 import { getProfile } from '../../../api/profile';
-
-import type { UserProfileType } from '../../../api/profile';
+import { getChats } from '../../../api/chats';
+import { getIncomingRequests } from '../../../api/connections';
+import { getRecommendations } from '../../../api/recommendations';
 
 /**
  * TODO
- * - Add number of connection requests
  * - Add number of new recommendations
- * - Add number of unread messages
+ * - Icons for action cards?
+ * - Styling for action cards
+ * - Add button functionality to cards
+ * - Loading screen top bar missing
+ * - Handle errors when profile is not complete
  */
 
 function AuthenticatedWelcome() {
     const auth = useAuth();
     const token = auth.token;
-
-    const [profile, setProfile] = useState<UserProfileType | null>(null);
+    
+    const [displayName, setDisplayName] = useState<string | undefined>(undefined);
+    const [incomingRequestCount, setIncomingRequestCount] = useState<number>(0);
+    const [recommendationCount, setRecommendationCount] = useState<number>(0);
+    const [unreadCount, setUnreadCount] = useState<number>(0);
     const [isLoading, setIsLoading] = useState(true);
 
-    // Get profile data
     useEffect(() => {
-        async function fetchProfile() {
+        async function fetchData() {
             if (!token) return;
             try {
-                const data = await getProfile(token);
-                setProfile(data);
+                // Gets displayName from profile
+                const profileData = await getProfile(token);
+                setDisplayName(profileData.displayName);
+
+                // Gets incomingRequestCount from incoming requests
+                const inRequests = await getIncomingRequests(token);
+                setIncomingRequestCount(inRequests.length);
+
+                // Gets recommendationCount from recommendation array
+                const recommendations = await getRecommendations(token);
+                setRecommendationCount(recommendations.length);
+
+                // Gets sum of unreadCount from chats array
+                const chats = await getChats(token);
+                const totalUnread: number = chats?.reduce((sum, chat) => sum + chat.unreadCount, 0) ?? 0;
+                setUnreadCount(totalUnread);
             } catch (err) {
                 console.error(err);
             } finally {
@@ -45,10 +65,10 @@ function AuthenticatedWelcome() {
             }
         }
 
-        void fetchProfile();
+        void fetchData();
     }, [token]);
 
-    // When no profile data, show a loading screen
+    // When no data can be gathered, show a loading screen
     if (isLoading) return (
         <Box sx={{
             display: "flex",
@@ -58,14 +78,15 @@ function AuthenticatedWelcome() {
             "@supports (height: 100dvh)": {
                 height: "100dvh"
             },
-            paddingBottom: "55px"
         }}>
             <CircularProgress />
         </Box>
     );
 
-    const displayName = profile?.displayName;
     const initials = displayName ? deriveInitials(displayName) : undefined;
+    const requestText = incomingRequestCount > 0 ? "People who want to connect with you are waiting for your response" : "You don't have incoming requests";
+    const recommendationText = recommendationCount > 0 ? "Fresh matches based on your profile" : "You don't have new matches";
+    const unreadText = unreadCount > 0 ? "Open your chats to see what's new" : "You don't have new messages";
 
     return (
         <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
@@ -85,15 +106,35 @@ function AuthenticatedWelcome() {
 
             </Box>
 
-            {/* Main */}
+            {/* Authenticated Hero */}
             <Box sx={{ textAlign: "center", display: "flex", flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", my: 6 }}>
                 <Typography variant="h4" gutterBottom sx={{ maxWidth: 400 }}>
                     Welcome back, {displayName}
                 </Typography>
                 <Typography sx={{ maxWidth: 400, mx: "auto", mb: 4 }}>
-                    You have * connection requests and * unread messages
+                    You have {incomingRequestCount} connection requests and {unreadCount} unread messages
                 </Typography>
 
+                <Grid container spacing={2}>
+                    {[
+                        { title: "My profile", body: "Edit your profile", path: "/profile" },
+                        { title: "Find matches", body: "Look for new matches", path: "/discovery" },
+                        { title: "Chats", body: "Open your chats", path: "/chats" },
+                    ].map(card => (
+                        <Grid size={{ xs: 12, sm: 4, md: 4 }} key={card.title} sx={{ display: "flex", justifyContent: "center" }}>
+                            <Card variant="outlined" sx={{ maxWidth: 250, width: "100%", height: "100%", borderRadius: 2 }}>
+                                <CardContent>
+                                    <Typography variant="subtitle2" gutterBottom>
+                                        {card.title}
+                                    </Typography>
+                                    <Typography variant="body2" color="textSecondary" sx={{ lineHeight: 1.5 }}>
+                                        {card.body}
+                                    </Typography>
+                                </CardContent>
+                            </Card>
+                        </Grid>
+                    ))}
+                </Grid>
             </Box>
 
             {/* Activity */}
@@ -104,9 +145,9 @@ function AuthenticatedWelcome() {
                     </Typography>
                     <Grid container spacing={2}>
                         {[
-                            { n: "0", title: "Connection requests", body: "" },
-                            { n: "0", title: "New recommendations", body: "" },
-                            { n: "0", title: "Unread messages", body: "" },
+                            { n: `${incomingRequestCount}`, title: "Connection requests", body: `${requestText}` },
+                            { n: `${recommendationCount}`, title: "New recommendations", body: `${recommendationText}` },
+                            { n: `${unreadCount}`, title: "Unread messages", body: `${unreadText}` },
                         ].map(card => (
                             <Grid size={{ xs: 12, sm: 4, md: 4 }} key={card.title} sx={{ display: "flex", justifyContent: "center" }}>
                                 <Card variant="outlined" sx={{ maxWidth: 250, width: "100%", height: "100%", borderRadius: 2 }}>
