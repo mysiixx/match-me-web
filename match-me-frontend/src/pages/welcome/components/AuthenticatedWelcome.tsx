@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
+import { NavLink } from 'react-router-dom';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Grid from '@mui/material/Grid';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
+import CardActionArea from '@mui/material/CardActionArea';
 import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
@@ -20,10 +22,7 @@ import { getRecommendations } from '../../../api/recommendations';
 
 /**
  * TODO
- * - Add number of new recommendations
  * - Icons for action cards?
- * - Styling for action cards
- * - Add button functionality to cards
  * - Loading screen top bar missing
  * - Handle errors when profile is not complete
  */
@@ -121,16 +120,35 @@ function AuthenticatedWelcome() {
                         { title: "Find matches", body: "Look for new matches", path: "/discovery" },
                         { title: "Chats", body: "Open your chats", path: "/chats" },
                     ].map(card => (
-                        <Grid size={{ xs: 12, sm: 4, md: 4 }} key={card.title} sx={{ display: "flex", justifyContent: "center" }}>
+                        <Grid
+                            size={{ xs: 12, sm: 4, md: 4 }}
+                            key={card.title}
+                            sx={{
+                                display: "flex",
+                                justifyContent: "center",
+                                borderRadius: 2,
+                                cursor: "pointer",
+                                transition: "-shadow 0.2s, transform 0.2s",
+                                "&:hover": {
+                                    boxShadow: 6,
+                                    transform: "translateY(-2px)"
+                                }
+                            }}>
                             <Card variant="outlined" sx={{ maxWidth: 250, width: "100%", height: "100%", borderRadius: 2 }}>
-                                <CardContent>
-                                    <Typography variant="subtitle2" gutterBottom>
-                                        {card.title}
-                                    </Typography>
-                                    <Typography variant="body2" color="textSecondary" sx={{ lineHeight: 1.5 }}>
-                                        {card.body}
-                                    </Typography>
-                                </CardContent>
+                                <CardActionArea 
+                                    sx={{ display: "flex", height: "inherit", alignItems: "flex-start" }}
+                                    component={NavLink}
+                                    to={card.path}
+                                >
+                                    <CardContent sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                        <Typography  variant="subtitle2" gutterBottom>
+                                            {card.title}
+                                        </Typography>
+                                        <Typography variant="body2" color="textSecondary" sx={{ lineHeight: 1.5 }}>
+                                            {card.body}
+                                        </Typography>
+                                    </CardContent>
+                                </CardActionArea>
                             </Card>
                         </Grid>
                     ))}
