@@ -16,16 +16,30 @@ import { getChats } from '../../../api/chats';
 import { getIncomingRequests } from '../../../api/connections';
 import { getRecommendations } from '../../../api/recommendations';
 import TopNav from '../../../components/layout/TopNav';
+import { useOnboarding } from '../../../features/onboarding/useOnboarding';
 
 /**
  * TODO
  * - Icons for action cards?
- * - Handle errors when profile is not complete
  */
+
+type HeroCardType = {
+    title: string;
+    body: string;
+    path: string;
+};
+
+type ActivityDataType = {
+    n: string;
+    title: string;
+    body: string;
+}
+
 
 function AuthenticatedWelcome() {
     const auth = useAuth();
     const token = auth.token;
+    const isProfileComplete = useOnboarding().isOnboardingComplete;
 
     const [displayName, setDisplayName] = useState<string | undefined>(undefined);
     const [incomingRequestCount, setIncomingRequestCount] = useState<number>(0);
@@ -41,18 +55,20 @@ function AuthenticatedWelcome() {
                 const profileData = await getProfile(token);
                 setDisplayName(profileData.displayName);
 
-                // Gets incomingRequestCount from incoming requests
-                const inRequests = await getIncomingRequests(token);
-                setIncomingRequestCount(inRequests.length);
+                if (isProfileComplete) {
+                    // Gets incomingRequestCount from incoming requests
+                    const inRequests = await getIncomingRequests(token);
+                    setIncomingRequestCount(inRequests.length);
 
-                // Gets recommendationCount from recommendation array
-                const recommendations = await getRecommendations(token);
-                setRecommendationCount(recommendations.length);
+                    // Gets recommendationCount from recommendation array
+                    const recommendations = await getRecommendations(token);
+                    setRecommendationCount(recommendations.length);
 
-                // Gets sum of unreadCount from chats array
-                const chats = await getChats(token);
-                const totalUnread: number = chats?.reduce((sum, chat) => sum + chat.unreadCount, 0) ?? 0;
-                setUnreadCount(totalUnread);
+                    // Gets sum of unreadCount from chats array
+                    const chats = await getChats(token);
+                    const totalUnread: number = chats?.reduce((sum, chat) => sum + chat.unreadCount, 0) ?? 0;
+                    setUnreadCount(totalUnread);
+                }
             } catch (err) {
                 console.error(err);
             } finally {
@@ -61,7 +77,7 @@ function AuthenticatedWelcome() {
         }
 
         void fetchData();
-    }, [token]);
+    }, [token, isProfileComplete]);
 
     // When no data can be gathered, show a loading screen
     if (isLoading) {
@@ -84,12 +100,24 @@ function AuthenticatedWelcome() {
     const recommendationText = recommendationCount > 0 ? "Fresh matches based on your profile" : "You don't have new matches";
     const unreadText = unreadCount > 0 ? "Open your chats to see what's new" : "You don't have new messages";
 
+    const heroCardData: HeroCardType[] = [
+        { title: "My profile", body: isProfileComplete ? "Edit your profile" : "Complete your profile", path: "/profile" },
+        { title: "Find matches", body: "Look for new matches", path: "/discovery" },
+        { title: "Chats", body: "Open your chats", path: "/chats" },
+    ];
+
+    const activityCardData: ActivityDataType[] = [
+        { n: `${incomingRequestCount}`, title: "Connection requests", body: `${requestText}` },
+        { n: `${recommendationCount}`, title: "New recommendations", body: `${recommendationText}` },
+        { n: `${unreadCount}`, title: "Unread messages", body: `${unreadText}` }
+    ];
+
     return (
         <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
             <TopNav />
 
             {/* Authenticated Hero */}
-            <Box sx={{ textAlign: "center", display: "flex", flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", borderTop: "1px solid lightgray" }}>
+            <Box sx={{ textAlign: "center", display: "flex", flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", py: 6, borderTop: "1px solid lightgray" }}>
                 <Typography variant="h4" gutterBottom sx={{ maxWidth: 400 }}>
                     Welcome back, {displayName}
                 </Typography>
@@ -98,43 +126,27 @@ function AuthenticatedWelcome() {
                 </Typography>
 
                 <Grid container spacing={2}>
-                    {[
-                        { title: "My profile", body: "Edit your profile", path: "/profile" },
-                        { title: "Find matches", body: "Look for new matches", path: "/discovery" },
-                        { title: "Chats", body: "Open your chats", path: "/chats" },
-                    ].map(card => (
-                        <Grid
-                            size={{ xs: 12, sm: 4, md: 4 }}
-                            key={card.title}
-                            sx={{
-                                display: "flex",
-                                justifyContent: "center",
-                                borderRadius: 2,
-                                cursor: "pointer",
-                                transition: "-shadow 0.2s, transform 0.2s",
-                                "&:hover": {
-                                    boxShadow: 6,
-                                    transform: "translateY(-2px)"
-                                }
-                            }}>
-                            <Card variant="outlined" sx={{ maxWidth: 250, width: "100%", height: "100%", borderRadius: 2 }}>
-                                <CardActionArea
-                                    sx={{ display: "flex", height: "inherit", alignItems: "flex-start" }}
-                                    component={NavLink}
-                                    to={card.path}
-                                >
-                                    <CardContent sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                                        <Typography variant="subtitle2" gutterBottom>
-                                            {card.title}
-                                        </Typography>
-                                        <Typography variant="body2" color="textSecondary" sx={{ lineHeight: 1.5 }}>
-                                            {card.body}
-                                        </Typography>
-                                    </CardContent>
-                                </CardActionArea>
-                            </Card>
-                        </Grid>
-                    ))}
+                    {
+                        /* 
+                            If profile is complete, create all cards
+                            otherwise only edit profile card
+                        */
+                        !isProfileComplete
+                            ? createHeroCard(heroCardData[0])
+                            : heroCardData.map(card =>
+                                <Grid
+                                    size={{ xs: 12, sm: 4, md: 4 }}
+                                    key={card.title}
+                                    sx={{
+                                        display: "flex",
+                                        justifyContent: "center",
+                                        borderRadius: 2,
+                                        cursor: "pointer"
+                                    }}>
+                                    {createHeroCard(card)}
+                                </Grid>
+                            )
+                    }
                 </Grid>
             </Box>
 
@@ -145,11 +157,7 @@ function AuthenticatedWelcome() {
                         Your activity
                     </Typography>
                     <Grid container spacing={2}>
-                        {[
-                            { n: `${incomingRequestCount}`, title: "Connection requests", body: `${requestText}` },
-                            { n: `${recommendationCount}`, title: "New recommendations", body: `${recommendationText}` },
-                            { n: `${unreadCount}`, title: "Unread messages", body: `${unreadText}` },
-                        ].map(card => (
+                        {activityCardData.map(card => (
                             <Grid size={{ xs: 12, sm: 4, md: 4 }} key={card.title} sx={{ display: "flex", justifyContent: "center" }}>
                                 <Card variant="outlined" sx={{ maxWidth: 250, width: "100%", height: "100%", borderRadius: 2 }}>
                                     <CardContent>
@@ -171,6 +179,40 @@ function AuthenticatedWelcome() {
             </Box>
         </Box>
     );
+
+    function createHeroCard(card: HeroCardType) {
+        return (
+            <Card
+                variant="outlined"
+                sx={{
+                    maxWidth: 250,
+                    width: "100%",
+                    height: "100%",
+                    borderRadius: 2,
+                    transition: "box-shadow 0.2s, transform 0.2s",
+                    "&:hover": {
+                        boxShadow: 6,
+                        transform: "translateY(-2px)"
+                    }
+                }}>
+                <CardActionArea
+                    sx={{ display: "flex", height: "inherit", alignItems: "flex-start" }}
+                    component={NavLink}
+                    to={card.path}
+                >
+                    <CardContent sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                        <Typography variant="subtitle2" gutterBottom>
+                            {card.title}
+                        </Typography>
+                        <Typography variant="body2" color="textSecondary" sx={{ lineHeight: 1.5 }}>
+                            {card.body}
+                        </Typography>
+                    </CardContent>
+                </CardActionArea>
+            </Card>
+
+        );
+    }
 }
 
 export default AuthenticatedWelcome;
