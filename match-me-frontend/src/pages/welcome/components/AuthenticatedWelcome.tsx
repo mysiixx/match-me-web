@@ -18,22 +18,13 @@ import { getRecommendations } from '../../../api/recommendations';
 import TopNav from '../../../components/layout/TopNav';
 import { useOnboarding } from '../../../features/onboarding/useOnboarding';
 
+import type HeroCardType from './cardTypes';
+import type CardType from './cardTypes';
+
 /**
  * TODO
  * - Icons for action cards?
  */
-
-type HeroCardType = {
-    title: string;
-    body: string;
-    path: string;
-};
-
-type ActivityDataType = {
-    n: string;
-    title: string;
-    body: string;
-}
 
 
 function AuthenticatedWelcome() {
@@ -106,7 +97,7 @@ function AuthenticatedWelcome() {
         { title: "Chats", body: "Open your chats", path: "/chats" },
     ];
 
-    const activityCardData: ActivityDataType[] = [
+    const activityCardData: CardType[] = [
         { n: `${incomingRequestCount}`, title: "Connection requests", body: `${requestText}` },
         { n: `${recommendationCount}`, title: "New recommendations", body: `${recommendationText}` },
         { n: `${unreadCount}`, title: "Unread messages", body: `${unreadText}` }

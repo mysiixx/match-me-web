@@ -12,26 +12,43 @@ import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 
-import Logo from '../../../components/ui/Logo';
 import { AuthForm } from '../../../features/auth/AuthForm';
 
+import type CardType from './types.ts';
 
 /**
  * TODO
  * - Maybe add privacy section?
- * - Change logo text
  */
 
 function PublicWelcome() {
     const [authMode, setAuthMode] = useState<"Sign In" | "Register" | null>(null);
 
+    const cardData: CardType[] = [
+        { n: "1", title: "Build your profile", body: "Share your interests, personality and what you're looking for in the about me section." },
+        { n: "2", title: "Get matched", body: "We show the most compatible people close to you based on 6 personality archetype scores" },
+        { n: "3", title: "Connect and chat", body: "Send a request. Once accepted start a conversation" },
+    ];
+
     return (
         <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
 
             {/* Top bar */}
-            <Box sx={{ borderBottom: "1px solid lightgray", display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", px: 2, py: 1.5 }}>
-                <Box sx={{ display: "flex", alignItems: "center" }}>
-                    <Logo />
+            <Box sx={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", px: 2, py: 1.5, borderBottom: "1px solid lightgray" }}>
+                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1.5, cursor: "default" }}>
+                    <Avatar alt="Archetype Match" src="/logo.png"></Avatar>
+                    <Typography
+                        variant="h6"
+                        sx={{
+                            display: {
+                                xs: "none"
+                            },
+                            "@media (min-width: 350px)": {
+                                display: "block"
+                            }
+                        }}>
+                        Archetype Match
+                    </Typography>
                 </Box>
 
                 <Stack direction="row" spacing={1}>
@@ -62,11 +79,7 @@ function PublicWelcome() {
                         How it works
                     </Typography>
                     <Grid container spacing={2}>
-                        {[
-                            { n: "1", title: "Build your profile", body: "Share your interests, personality and what you're looking for in the about me section." },
-                            { n: "2", title: "Get matched", body: "We show the most compatible people close to you based on 6 personality archetype scores" },
-                            { n: "3", title: "Connect and chat", body: "Send a request. Once accepted start a conversation" },
-                        ].map(card => (
+                        {cardData.map(card => (
                             <Grid size={{ xs: 12, sm: 4, md: 4 }} key={card.n} sx={{ display: "flex", justifyContent: "center" }}>
                                 <Card variant="outlined" sx={{ maxWidth: 250, width: "100%", height: "100%", borderRadius: 2 }}>
                                     <CardContent>
