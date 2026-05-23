@@ -85,4 +85,11 @@ public class UserLocationService {
                 .map(this::mapToUserLocationResponseDto)
                 .toList();
     }
+
+    public UserLocationResponse getUserLocation(Long userId) {
+        UserLocation userLocation = userLocationRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not set for user"));
+
+        return mapToUserLocationResponseDto(userLocation);
+    }
 }
