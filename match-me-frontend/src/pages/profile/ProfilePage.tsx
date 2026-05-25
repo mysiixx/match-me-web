@@ -90,7 +90,7 @@ function ProfilePage() {
                     // Fallback: If they have a profile city but no location set yet
                     setLocationData(prev => ({ ...prev, selectedCity: matchedCity }));
                 }
-            } catch (err) {
+            } catch {
                 setError("Could not load profile data.");
             } finally {
                 setIsLoading(false);

@@ -12,7 +12,7 @@ export function useGetRecommendations() {
     const token = useAuth().token;
 
     // Function for getting new recommendations
-    const fetchRecommendations: RecommendationsResponse[] = useCallback(async () => {
+    const fetchRecommendations = useCallback(async (): Promise<RecommendationsResponse | undefined> => {
         if(!token) return;
         const res = await getRecommendations(token);
         
@@ -21,19 +21,23 @@ export function useGetRecommendations() {
     }, [token]);
 
     useEffect(() => {
-        try {                           // Disabled ESLint warning since it doesnt apply here with async context
-            fetchRecommendations();     // eslint-disable-line react-hooks/set-state-in-effect
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Something went wrong");
-        } finally {
-            setIsLoading(false);
+        async function loadRecommendations() {
+            try {
+                await fetchRecommendations();
+            } catch (err) {
+                setError(err instanceof Error ? err.message : "Something went wrong");
+            } finally {
+                setIsLoading(false);
+            }
         }
+
+        void loadRecommendations();
     }, [fetchRecommendations]);
 
     // Function for removing a recommendation when dismissed or added
     function removeRecommendation(id: number) {
         setRecommendations(prev => prev.filter(r => r.id !== id));
-        fetchRecommendations();
+        void fetchRecommendations();
     }
 
     return { recommendations, removeRecommendation, isLoading, error };

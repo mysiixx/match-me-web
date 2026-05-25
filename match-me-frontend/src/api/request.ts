@@ -1,5 +1,13 @@
 import {API_BASE_URL} from "../config/api.ts";
 
+type AuthRefreshHandler = () => Promise<string | null>;
+
+let authRefreshHandler: AuthRefreshHandler | null = null;
+
+export function setAuthRefreshHandler(handler: AuthRefreshHandler | null): void {
+    authRefreshHandler = handler;
+}
+
 export async function request(
     endpoint: string,
     method: string,
@@ -15,7 +23,7 @@ export async function request(
         requestOptions.body = JSON.stringify(body);
     }
 
-    return doFetch(API_BASE_URL + endpoint, requestOptions, "json");
+    return doFetch(API_BASE_URL + endpoint, requestOptions, "json", false);
 }
 
 export async function authenticatedRequest(
@@ -39,19 +47,52 @@ export async function authenticatedRequest(
     if (body != undefined) {
         requestOptions.body = JSON.stringify(body);
     }
-    return doFetch(API_BASE_URL + endpoint, requestOptions, responseType);
+    try {
+        return await doFetch(API_BASE_URL + endpoint, requestOptions, responseType, false);
+    } catch (error) {
+        if (!(error instanceof Error) || error.message !== "Unauthorized") {
+            throw error;
+        }
+
+        if (!authRefreshHandler) {
+            window.dispatchEvent(new Event("auth:unauthorized"));
+            throw error;
+        }
+
+        const refreshedToken = await authRefreshHandler();
+
+        if (!refreshedToken) {
+            window.dispatchEvent(new Event("auth:unauthorized"));
+            throw error;
+        }
+
+        const retryHeaders = {
+            ...headers,
+            "Authorization": `Bearer ${refreshedToken}`
+        };
+
+        return doFetch(
+            API_BASE_URL + endpoint,
+            { ...requestOptions, headers: retryHeaders },
+            responseType,
+            true
+        );
+    }
 }
 
 async function doFetch(
     url: string,
     requestOptions: RequestInit,
-    responseType: "json" | "blob" | "none"
+    responseType: "json" | "blob" | "none",
+    dispatchUnauthorized: boolean = true
 ) {
     const response = await fetch(url, requestOptions);
     if (!response.ok) {
         const errorResponse = await response.json();
         if (response.status === 401) {
-            window.dispatchEvent(new Event("auth:unauthorized"));
+            if (dispatchUnauthorized) {
+                window.dispatchEvent(new Event("auth:unauthorized"));
+            }
             throw new Error("Unauthorized");
         }
         if ( response.status === 403) {
