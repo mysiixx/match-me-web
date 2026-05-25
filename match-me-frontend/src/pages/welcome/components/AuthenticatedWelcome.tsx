@@ -121,7 +121,7 @@ function AuthenticatedWelcome() {
                             If profile is complete, create all cards
                             otherwise only edit profile card
                         */
-                        isProfileComplete
+                        !isProfileComplete
                             ? createHeroCard(heroCardData[0])
                             : heroCardData.map(card =>
                                 <Grid
