@@ -1,7 +1,8 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { getToken, removeToken, saveToken } from "./authStorage.ts";
+import { getRefreshToken, getToken, removeToken, saveAuthTokens } from "./authStorage.ts";
 import { AuthContext } from "./AuthContext.tsx";
-import { getMe, type GetMeResponseType } from "../../api/auth.ts";
+import { getMe, refreshAccessToken, type GetMeResponseType } from "../../api/auth.ts";
+import { setAuthRefreshHandler } from "../../api/request.ts";
 
 function AuthProvider({ children }: { children: ReactNode }) {
     // Keep the token in React state so auth-dependent UI can re-render immediately.
@@ -20,6 +21,32 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
         return () => {
             window.removeEventListener("auth:unauthorized", handleUnauthorized);
+        };
+    }, []);
+
+    useEffect(() => {
+        setAuthRefreshHandler(async () => {
+            const savedRefreshToken = getRefreshToken();
+
+            if (!savedRefreshToken) {
+                return null;
+            }
+
+            try {
+                const response = await refreshAccessToken(savedRefreshToken);
+                saveAuthTokens(response.accessToken, response.refreshToken, true);
+                setToken(response.accessToken);
+                return response.accessToken;
+            } catch {
+                removeToken();
+                setUserSummary(null);
+                setToken(null);
+                return null;
+            }
+        });
+
+        return () => {
+            setAuthRefreshHandler(null);
         };
     }, []);
 
@@ -68,11 +95,11 @@ function AuthProvider({ children }: { children: ReactNode }) {
         };
     }, [token]);
 
-    function login(token: string, remember: boolean) {
+    function login(accessToken: string, refreshToken: string | null, remember: boolean) {
         // After a successful login, persist the token and update React state
         // so protected routes become available immediately. [token] effect also updates userSummary
-        saveToken(token, remember);
-        setToken(token);
+        saveAuthTokens(accessToken, refreshToken, remember);
+        setToken(accessToken);
     }
 
     function logout() {

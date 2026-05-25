@@ -7,7 +7,7 @@ export type AuthContextType = {
     isAuthenticated: boolean;
     isAuthLoading: boolean;
     userSummary: GetMeResponseType | null,
-    login: (token: string, remember: boolean) => void;
+    login: (accessToken: string, refreshToken: string | null, remember: boolean) => void;
     logout: () => void;
 };
 

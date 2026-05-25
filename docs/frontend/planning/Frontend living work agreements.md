@@ -280,20 +280,22 @@ Siia lähevad tüübid, mida kasutatakse mitmes kohas.
 
 ## Auth tokeni hoidmine
 
-Praegune kokkulepe on hoida JWT tokenit frontendis kahel viisil:
+Praegune kokkulepe on hoida auth tokenid frontendis kahel viisil:
 
-- `localStorage`, kui kasutaja valib `remember me`
-- `sessionStorage`, kui kasutaja `remember me` valikut ei tee
+- access token on lühikese elueaga JWT
+- `remember me` korral salvestatakse access token ja refresh token `localStorage`-isse
+- ilma `remember me` valikuta salvestatakse ainult access token `sessionStorage`-isse
 
-`AuthProvider` taastab sessiooni rakenduse käivitumisel storage'ist ja valideerib tokeni `GET /me` endpointiga.
+`AuthProvider` taastab sessiooni rakenduse käivitumisel storage'ist ja valideerib access tokeni `GET /me` endpointiga. Kui kaitstud päring saab `401 Unauthorized` vastuse ja kasutajal on refresh token, proovib frontend enne logout'i `POST /auth/refresh` endpointi kaudu uue access tokeni küsida ning algse päringu ühe korra uuesti teha.
 
 See on teadlik kompromiss, mitte productioni ideaalvariant. Nii `localStorage` kui `sessionStorage` on XSS rünnete korral haavatavamad kui `httpOnly` cookie, seega peame vältima kasutaja sisendi toore HTML-na renderdamist ja hoidma Reacti vaikimisi turvalise renderduse kasutuses.
 
 Praegune auth state mudel:
 
-- storage hoiab tokeni üle refreshi
+- storage hoiab tokenid üle lehe refreshi vastavalt `remember me` valikule
 - `AuthContext` hoiab jooksvat auth state'i Reacti sees
-- app bootstrap loeb tokeni storage'ist ja kontrollib selle kehtivust backendiga
+- app bootstrap loeb access tokeni storage'ist ja kontrollib selle kehtivust backendiga
+- refresh tokenit kasutatakse ainult access tokeni uuendamiseks; logout eemaldab mõlemad tokenid
 
 ### `utils`
 

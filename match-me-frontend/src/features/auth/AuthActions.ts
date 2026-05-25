@@ -11,10 +11,10 @@ export async function handleLoginSubmit(
     redirectOnSuccess: boolean = true
 ) {
     // First authenticate against the backend and receive a JWT.
-    const response = await loginRequest(credentials);
+    const response = await loginRequest({ ...credentials, rememberMe: remember });
     // Then hand the token and remember choice to the auth layer so it can persist it
     // and update the app-wide authenticated state.
-    auth.login(response.token, remember);
+    auth.login(response.accessToken ?? response.token, response.refreshToken, remember);
     // Navigate only after the auth state has been updated.
     if(onSuccess) {
         onSuccess();
