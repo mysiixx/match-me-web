@@ -7,8 +7,10 @@ import type { RecommendationsResponse } from '../../api/recommendations';
 // Gets recommendations and returns ids
 export function useGetRecommendations() {
     const [recommendations, setRecommendations] = useState<RecommendationsResponse>([]);
+    const [isLoading, setIsLoading] = useState(true);
     const token = useAuth().token;
 
+    // Function for getting new recommendations
     const fetchRecommendations = useCallback(async () => {
         if(!token) return;
         const res = await getRecommendations(token);
@@ -18,6 +20,7 @@ export function useGetRecommendations() {
 
     useEffect(() => {               // Disabled ESLint warning since it doesnt apply here with async context
         fetchRecommendations();     // eslint-disable-line react-hooks/set-state-in-effect
+        setIsLoading(false);
     }, [fetchRecommendations]);
 
     // Function for removing a recommendation when dismissed or added
@@ -25,7 +28,7 @@ export function useGetRecommendations() {
         setRecommendations(prev => prev.filter(r => r.id !== id));
     }
 
-    return { recommendations, removeRecommendation, fetchRecommendations };
+    return { recommendations, removeRecommendation, fetchRecommendations, isLoading };
 }
 
 // Dismisses a recommendation

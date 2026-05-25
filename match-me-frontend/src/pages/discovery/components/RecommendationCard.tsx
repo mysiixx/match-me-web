@@ -1,5 +1,6 @@
 import {useState, type MouseEvent} from 'react';
 
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
@@ -52,7 +53,7 @@ export default function RecommendationCard({rec, onActioned}: RecommendationCard
 
 
     return (
-        <>
+        <Box sx={{ height: "100%" }}>
             <Card
                 onClick={() => setProfileOpen(true)}
                 sx={{
@@ -116,6 +117,6 @@ export default function RecommendationCard({rec, onActioned}: RecommendationCard
                 onRequest={handleRequest}
                 onDismiss={handleDismiss}
             />
-        </>
+        </Box>
     );
 }
