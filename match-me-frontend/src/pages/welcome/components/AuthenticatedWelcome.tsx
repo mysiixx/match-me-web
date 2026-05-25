@@ -10,6 +10,10 @@ import Avatar from '@mui/material/Avatar';
 import Typography from '@mui/material/Typography';
 import CircularProgress from '@mui/material/CircularProgress';
 
+import PersonIcon from '@mui/icons-material/Person';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import ChatIcon from '@mui/icons-material/Chat';
+
 import { useAuth } from '../../../features/auth/UseAuth';
 import { getProfile } from '../../../api/profile';
 import { getChats } from '../../../api/chats';
@@ -18,13 +22,8 @@ import { getRecommendations } from '../../../api/recommendations';
 import TopNav from '../../../components/layout/TopNav';
 import { useOnboarding } from '../../../features/onboarding/useOnboarding';
 
-import type HeroCardType from './cardTypes';
-import type CardType from './cardTypes';
-
-/**
- * TODO
- * - Icons for action cards?
- */
+import type { HeroCardType } from './cardTypes';
+import type { CardType } from './cardTypes';
 
 
 function AuthenticatedWelcome() {
@@ -87,15 +86,15 @@ function AuthenticatedWelcome() {
         );
     }
 
+    const heroCardData: HeroCardType[] = [
+        { icon: PersonIcon, title: "My profile", body: isProfileComplete ? "Edit your profile" : "Complete your profile", path: "/profile" },
+        { icon: AutoAwesomeIcon,title: "Find matches", body: "Look for new matches", path: "/discovery" },
+        { icon: ChatIcon, title: "Chats", body: "Open your chats", path: "/chats" },
+    ];
+
     const requestText = incomingRequestCount > 0 ? "People who want to connect with you are waiting for your response" : "You don't have incoming requests";
     const recommendationText = recommendationCount > 0 ? "Fresh matches based on your profile" : "You don't have new matches";
     const unreadText = unreadCount > 0 ? "Open your chats to see what's new" : "You don't have new messages";
-
-    const heroCardData: HeroCardType[] = [
-        { title: "My profile", body: isProfileComplete ? "Edit your profile" : "Complete your profile", path: "/profile" },
-        { title: "Find matches", body: "Look for new matches", path: "/discovery" },
-        { title: "Chats", body: "Open your chats", path: "/chats" },
-    ];
 
     const activityCardData: CardType[] = [
         { n: `${incomingRequestCount}`, title: "Connection requests", body: `${requestText}` },
@@ -122,7 +121,7 @@ function AuthenticatedWelcome() {
                             If profile is complete, create all cards
                             otherwise only edit profile card
                         */
-                        !isProfileComplete
+                        isProfileComplete
                             ? createHeroCard(heroCardData[0])
                             : heroCardData.map(card =>
                                 <Grid
@@ -172,6 +171,8 @@ function AuthenticatedWelcome() {
     );
 
     function createHeroCard(card: HeroCardType) {
+        const { icon: Icon } = card;
+        
         return (
             <Card
                 variant="outlined"
@@ -192,6 +193,7 @@ function AuthenticatedWelcome() {
                     to={card.path}
                 >
                     <CardContent sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                        {Icon && <Icon />}
                         <Typography variant="subtitle2" gutterBottom>
                             {card.title}
                         </Typography>

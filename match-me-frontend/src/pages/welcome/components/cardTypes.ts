@@ -1,3 +1,5 @@
+import { type SvgIconComponent } from '@mui/icons-material';
+
 export type CardType = {
     n: string;
     title: string;
@@ -5,6 +7,7 @@ export type CardType = {
 };
 
 export type HeroCardType = {
+    icon?: SvgIconComponent;
     title: string;
     body: string;
     path: string;

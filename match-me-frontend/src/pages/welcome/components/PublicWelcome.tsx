@@ -14,7 +14,7 @@ import DialogContent from '@mui/material/DialogContent';
 
 import { AuthForm } from '../../../features/auth/AuthForm';
 
-import type CardType from './types.ts';
+import type { CardType } from './cardTypes.ts';
 
 /**
  * TODO
