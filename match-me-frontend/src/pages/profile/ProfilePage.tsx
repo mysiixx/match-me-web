@@ -1,18 +1,18 @@
-import {type ChangeEvent, useEffect, useState} from "react";
-import type {SyntheticEvent} from "react";
-import {getToken} from "../../features/auth/authStorage";
+import { type ChangeEvent, useEffect, useState, type SyntheticEvent } from "react";
+import { getToken } from "../../features/auth/authStorage";
+import { getProfile, updateProfile } from "../../api/profile.ts";
+import type { UpdateProfileRequestType, UserProfileType } from "../../api/profile.ts";
+import { getMyLocation, updateMyLocation } from "../../api/location.ts";
+import { NavLink, useNavigate } from "react-router-dom";
 
-import {getProfile, updateProfile} from "../../api/profile.ts";
-import type {UpdateProfileRequestType, UserProfileType} from "../../api/profile.ts";
-import {NavLink} from "react-router-dom";
-import {useNavigate} from "react-router-dom";
-
-import {Input} from "../../components/ui/Input";
-import {Button, Container, Typography, Alert, Stack, Divider, Box} from "@mui/material";
-
-import {SubmitButton} from "../../components/ui/SubmitButton";
-import {useOnboarding} from "../../features/onboarding/useOnboarding.ts";
+import { Input } from "../../components/ui/Input";
+import { Button, Container, Typography, Alert, Stack, Divider, Box } from "@mui/material";
+import { SubmitButton } from "../../components/ui/SubmitButton";
+import { useOnboarding } from "../../features/onboarding/useOnboarding.ts";
 import UserAvatar from "../../components/user/UserAvatar.tsx";
+
+import LocationSection, { type LocationFormState } from './LocationSection';
+import { ESTONIAN_CITIES } from "../../data/cities.ts";
 
 function ProfilePage() {
     const navigate = useNavigate();
@@ -23,6 +23,7 @@ function ProfilePage() {
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
+    const [cityError, setCityError] = useState(false); // NEW: Track if city is missing
     const [fullProfile, setFullProfile] = useState<UserProfileType | null>(null);
     const [isDateFocused, setIsDateFocused] = useState(false);
 
@@ -35,141 +36,178 @@ function ProfilePage() {
         aboutMe: ""
     });
 
+    const [locationData, setLocationData] = useState<LocationFormState>({
+        selectedCity: null,
+        gpsEnabled: false,
+        gpsLatitude: null,
+        gpsLongitude: null,
+        preferredRadiusMeters: 50000
+    });
+
     useEffect(() => {
-        async function fetchProfile() {
+        async function fetchData() {
             if (!token) return;
             try {
-                const data = await getProfile(token);
-                setFullProfile(data);
-                setFormData({
-                    displayName: data.displayName || "",
-                    firstName: data.firstName || "",
-                    lastName: data.lastName || "",
-                    city: data.city || "",
-                    birthDate: data.birthDate || "",
-                    aboutMe: data.aboutMe || ""
-                });
+                const [profileRes, locationRes] = await Promise.allSettled([
+                    getProfile(token),
+                    getMyLocation(token)
+                ]);
+
+                let savedCityName = "";
+                let matchedCity = null;
+
+                if (profileRes.status === "fulfilled") {
+                    const data = profileRes.value;
+                    savedCityName = data.city || "";
+                    setFullProfile(data);
+                    setFormData({
+                        displayName: data.displayName || "",
+                        firstName: data.firstName || "",
+                        lastName: data.lastName || "",
+                        city: savedCityName,
+                        birthDate: data.birthDate || "",
+                        aboutMe: data.aboutMe || ""
+                    });
+
+                    // Match their saved string back to the city dropdown object
+                    if (savedCityName) {
+                        matchedCity = ESTONIAN_CITIES.find(c => c.displayName === savedCityName) || null;
+                    }
+                }
+
+                if (locationRes.status === "fulfilled") {
+                    const data = locationRes.value;
+                    const isBrowser = data.source === "BROWSER";
+
+                    setLocationData({
+                        selectedCity: matchedCity,
+                        gpsEnabled: isBrowser,
+                        gpsLatitude: isBrowser ? data.latitude : null,
+                        gpsLongitude: isBrowser ? data.longitude : null,
+                        preferredRadiusMeters: data.preferredRadiusMeters,
+                    });
+                } else if (matchedCity) {
+                    // Fallback: If they have a profile city but no location set yet
+                    setLocationData(prev => ({ ...prev, selectedCity: matchedCity }));
+                }
             } catch (err) {
-                setError("Could not load profile. " + (err as Error).message);
+                setError("Could not load profile data.");
             } finally {
                 setIsLoading(false);
             }
         }
-
-        void fetchProfile();
+        void fetchData();
     }, [token]);
 
     function handleChange(e: ChangeEvent<HTMLInputElement>) {
-        const {name, value} = e.target;
-        setFormData((prev: UpdateProfileRequestType) => ({...prev, [name]: value}));
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
     }
 
     async function handleSave() {
         if (!token) return;
+
+        // VALIDATION: Block save if no city is selected
+        if (!locationData.selectedCity) {
+            setCityError(true);
+            setError("You must select a city before saving.");
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+        setCityError(false);
+        // -----------------------------------------------------
+
         setIsSaving(true);
         setError("");
         setSuccessMessage("");
 
         try {
-            const updatedProfile = await updateProfile(token, formData);
+            // 1. Sync the selected city into the profile payload
+            const profilePayload = { ...formData };
+            profilePayload.city = locationData.selectedCity.displayName;
+
+            if (!profilePayload.birthDate) {
+                delete profilePayload.birthDate;
+            }
+
+            // 2. Save Profile
+            const updatedProfile = await updateProfile(token, profilePayload);
             setFullProfile(updatedProfile);
+
+            // 3. Save Location logic based on the toggle
+            const isUsingGps = locationData.gpsEnabled && locationData.gpsLatitude !== null && locationData.gpsLongitude !== null;
+
+            await updateMyLocation(token, {
+                latitude: isUsingGps ? locationData.gpsLatitude! : locationData.selectedCity.latitude,
+                longitude: isUsingGps ? locationData.gpsLongitude! : locationData.selectedCity.longitude,
+                preferredRadiusMeters: locationData.preferredRadiusMeters,
+                source: isUsingGps ? "BROWSER" : "MANUAL"
+            });
+
             await refreshOnboardingStatus();
-            setSuccessMessage("Profile updated successfully!");
+            setSuccessMessage("Profile and preferences updated successfully!");
         } catch (err) {
-            setError("Failed to save profile. " + (err as Error).message);
+            setError("Failed to save changes. " + (err as Error).message);
         } finally {
             setIsSaving(false);
         }
     }
 
-    if (isLoading) return <Typography sx={{mt: 4, textAlign: 'center'}}>Loading profile...</Typography>;
+    if (isLoading) return <Typography sx={{ mt: 4, textAlign: 'center' }}>Loading profile...</Typography>;
 
     return (
-        <Container maxWidth="sm" sx={{py: 4}}>
-            <Box sx={{display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4}}>
+        <Container maxWidth="sm" sx={{ py: 4 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 }}>
                 <UserAvatar
                     displayName={fullProfile?.displayName}
                     profilePictureUrl={fullProfile?.profilePictureUrl}
                     size={140}
                 />
-                <Typography variant="h4" component="h1" sx={{fontWeight: 'bold'}}>
+                <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>
                     My Profile
                 </Typography>
             </Box>
 
             {fullProfile?.archetype ? (
-                <Alert severity="info" sx={{mb: 3}}>
+                <Alert severity="info" sx={{ mb: 3 }}>
                     <strong>Your Archetype: </strong> {fullProfile.archetype}
                 </Alert>
             ) : (
                 <Alert
                     severity="warning"
-                    sx={{mb: 3, alignItems: 'center', py: 1}}
+                    sx={{ mb: 3, alignItems: 'center', py: 1 }}
                     action={
-                        <SubmitButton
-                            text="TAKE QUIZ"
-                            isLoading={false}
-                            onClick={() => navigate('/bio')}
-                            size="medium"
-                            sx={{
-                                fontWeight: 'bold',
-                                boxShadow: 2,
-                            }}
-                        />
+                        <SubmitButton text="TAKE QUIZ" isLoading={false} onClick={() => navigate('/bio')} size="medium" sx={{ fontWeight: 'bold', boxShadow: 2 }} />
                     }
                 >
                     <strong>Your Archetype: </strong> Not discovered yet!
                 </Alert>
             )}
 
-            {error && <Alert severity="error" sx={{mb: 3}}>{error}</Alert>}
-            {successMessage && <Alert severity="success" sx={{mb: 3}}>{successMessage}</Alert>}
+            {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+            {successMessage && <Alert severity="success" sx={{ mb: 3 }}>{successMessage}</Alert>}
 
             <form onSubmit={(e: SyntheticEvent) => {
                 e.preventDefault();
                 void handleSave();
             }}>
                 <Stack spacing={2}>
+                    <Input label="Display Name" name="displayName" value={formData.displayName} onChange={handleChange} required />
+
+                    <Stack direction="row" spacing={2}>
+                        <Input label="First Name" name="firstName" value={formData.firstName} onChange={handleChange} />
+                        <Input label="Last Name" name="lastName" value={formData.lastName} onChange={handleChange} />
+                    </Stack>
+
                     <Input
-                        label="Display Name"
-                        name="displayName"
-                        value={formData.displayName}
+                        label="Birth Date"
+                        name="birthDate"
+                        type={(formData.birthDate || isDateFocused) ? "date" : "text"}
+                        onFocus={() => setIsDateFocused(true)}
+                        onBlur={() => setIsDateFocused(false)}
+                        value={formData.birthDate}
                         onChange={handleChange}
-                        required
                     />
-
-                    <Stack direction="row" spacing={2}>
-                        <Input
-                            label="First Name"
-                            name="firstName"
-                            value={formData.firstName}
-                            onChange={handleChange}
-                        />
-                        <Input
-                            label="Last Name"
-                            name="lastName"
-                            value={formData.lastName}
-                            onChange={handleChange}
-                        />
-                    </Stack>
-
-                    <Stack direction="row" spacing={2}>
-                        <Input
-                            label="City"
-                            name="city"
-                            value={formData.city}
-                            onChange={handleChange}
-                        />
-                        <Input
-                            label="Birth Date"
-                            name="birthDate"
-                            type={(formData.birthDate || isDateFocused) ? "date" : "text"}
-                            onFocus={() => setIsDateFocused(true)}
-                            onBlur={() => setIsDateFocused(false)}
-                            value={formData.birthDate}
-                            onChange={handleChange}
-                        />
-                    </Stack>
 
                     <Box>
                         <Input
@@ -179,35 +217,42 @@ function ProfilePage() {
                             onChange={handleChange}
                             multiline
                             rows={4}
-                            slotProps={{htmlInput: {maxLength: 500}}}
+                            slotProps={{ htmlInput: { maxLength: 500 } }}
                         />
-                        <Typography variant="caption" color="text.secondary"
-                                    sx={{display: 'block', textAlign: 'right', mt: 0.5}}>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'right', mt: 0.5 }}>
                             {formData.aboutMe?.length || 0} / 500
                         </Typography>
                     </Box>
+
+                    {/* Passing down the cityError to highlight the dropdown if missed */}
+                    <LocationSection
+                        locationData={locationData}
+                        setLocationData={setLocationData}
+                        disabled={isSaving}
+                        cityError={cityError}
+                    />
 
                     <SubmitButton
                         isLoading={isSaving}
                         text="Save Profile"
                         size="large"
-                        sx={{mt: 2}}
+                        sx={{ mt: 2, mb: 4 }}
                     />
                 </Stack>
             </form>
 
-            <Divider sx={{my: 2}}/>
+            <Divider sx={{ my: 2 }} />
 
             <Button
                 component={NavLink}
-                to={`/profile/${fullProfile?.id || fullProfile?.id}`}
+                to={`/profile/${fullProfile?.id}`}
                 variant="contained"
                 fullWidth
                 disabled={!fullProfile}
                 sx={{
                     bgcolor: "darkcyan",
                     color: "white",
-                    "&:hover": {bgcolor: "teal"}
+                    "&:hover": { bgcolor: "teal" }
                 }}
             >
                 View Public Profile

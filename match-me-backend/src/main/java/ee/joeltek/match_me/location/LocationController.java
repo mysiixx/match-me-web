@@ -17,6 +17,13 @@ public class LocationController {
 
     private final UserLocationService userLocationService;
 
+    @GetMapping
+    public ResponseEntity<UserLocationResponse> getMyLocation(JwtAuthenticationToken auth) {
+        Long userId = Long.valueOf(auth.getToken().getSubject());
+
+        return ResponseEntity.ok(userLocationService.getUserLocation(userId));
+    }
+
     @PutMapping
     public ResponseEntity<UserLocationResponse> updateLocation(
             @Valid @RequestBody UpdateUserLocationRequest request,
