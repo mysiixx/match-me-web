@@ -56,6 +56,7 @@ public abstract class IntegrationTestSupport {
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "bios");
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "profiles");
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_locations");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "refresh_tokens");
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
 
     }
