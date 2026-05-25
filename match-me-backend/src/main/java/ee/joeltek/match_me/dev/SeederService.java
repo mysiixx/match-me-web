@@ -77,7 +77,7 @@ public class SeederService {
             profileRequest.setCity(user.city());
             profileRequest.setBirthDate(LocalDate.parse(user.birthDate()));
             profileRequest.setAboutMe("""
-                    I’m either planning something big, fixing something small, or thinking about both at the same time.                    
+                    I’m either planning something big, fixing something small, or thinking about both at the same time.
                     I appreciate good conversations, unexpected ideas, and people who know when to challenge and when to just enjoy the moment.
                     If we end up talking about something completely random at 2am, that’s usually a good sign.
                     """);
@@ -91,7 +91,7 @@ public class SeederService {
             userProfileService.updateArchetype(userId, winningArchetype.name());
 
             //set geolocation
-            UpdateUserLocationRequest locationRequest = new UpdateUserLocationRequest(user.longitude(), user.latitude(), user.preferred_radius_meters(), LocationSource.MANUAL);
+            UpdateUserLocationRequest locationRequest = new UpdateUserLocationRequest(user.latitude(), user.longitude(), user.preferred_radius_meters(), LocationSource.MANUAL);
             userLocationService.updateUserLocation(userId, locationRequest);
         }
     }
@@ -122,7 +122,7 @@ public class SeederService {
 
             profileRequest.setBirthDate(LocalDate.parse(BirthdateGenerator.generate()));
             profileRequest.setAboutMe("""
-                    I’m either planning something big, fixing something small, or thinking about both at the same time.                    
+                    I’m either planning something big, fixing something small, or thinking about both at the same time.
                     I appreciate good conversations, unexpected ideas, and people who know when to challenge and when to just enjoy the moment.
                     If we end up talking about something completely random at 2am, that’s usually a good sign.
                     """);
@@ -140,7 +140,7 @@ public class SeederService {
             int max = 200000; //200 km
             int preferred_radius_meters = random.nextInt(max - min + 1) + min;
 
-            UpdateUserLocationRequest locationRequest = new UpdateUserLocationRequest(userLocation.longitude(), userLocation.latitude(), preferred_radius_meters, LocationSource.MANUAL);
+            UpdateUserLocationRequest locationRequest = new UpdateUserLocationRequest(userLocation.latitude(), userLocation.longitude(), preferred_radius_meters, LocationSource.MANUAL);
             userLocationService.updateUserLocation(userId, locationRequest);
         }
     }

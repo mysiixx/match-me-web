@@ -7,6 +7,9 @@ import ee.joeltek.match_me.connection.ConnectionRepository;
 import ee.joeltek.match_me.connection.ConnectionStatus;
 import ee.joeltek.match_me.location.UserLocationRepository;
 import ee.joeltek.match_me.common.BusinessRuleException;
+import ee.joeltek.match_me.profile.UserProfile;
+import ee.joeltek.match_me.profile.UserProfileRepository;
+import ee.joeltek.match_me.profile.UserProfileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -27,6 +30,8 @@ public class RecommendationService {
     private final RecommendationRepository recommendationRepository;
     private final UserLocationRepository userLocationRepository;
     private final ConnectionRepository connectionRepository;
+    private final UserProfileService userProfileService;
+    private final UserProfileRepository userProfileRepository;
 
     @Transactional
     public List<RecommendationResponse> getRecommendationsForUser(Long userId) {
@@ -44,10 +49,15 @@ public class RecommendationService {
         );
 
         // 4. Calculate Match Scores
-        record MatchCandidate(Long targetUserId, double score) {}
+        record MatchCandidate(Long targetUserId, double score) {
+        }
         List<MatchCandidate> candidates = new ArrayList<>();
 
         for (Long targetUserId : nearbyUserIds) {
+            // Skip if target profile or bio not completed
+            if (!isRecommendationEligible(targetUserId)) {
+                continue;
+            }
 
             // Skip if already dismissed or already in an active relationship flow.
             if (dismissedRepository.existsByUserIdAndDismissedUserId(userId, targetUserId)
@@ -92,10 +102,25 @@ public class RecommendationService {
                 .toList();
     }
 
+    private boolean isRecommendationEligible(Long userId) {
+        return userProfileRepository.findById(userId)
+                .map(profile -> userProfileService.isProfileComplete(profile))
+                .orElse(false)
+                && bioService.isBioComplete(userId);
+    }
+
     private UserBio validateRecommendationPrerequisites(Long userId) {
-        if (!userLocationRepository.existsById(userId)) {
-            throw new BusinessRuleException(HttpStatus.FORBIDDEN, "Location not set for user: " + userId);
+        UserProfile profile = userProfileRepository.findById(userId)
+                .orElseThrow(() -> new BusinessRuleException(HttpStatus.FORBIDDEN, "Profile not found for user: " + userId));
+
+        if (!userProfileService.isProfileComplete(profile)) {
+            throw new BusinessRuleException(HttpStatus.FORBIDDEN, "Profile is incomplete for user: " + userId);
         }
+
+        if (!bioService.isBioComplete(userId)) {
+            throw new BusinessRuleException(HttpStatus.FORBIDDEN, "Bio is incomplete for user: " + userId);
+        }
+
         return bioRepository.findById(userId)
                 .orElseThrow(() -> new BusinessRuleException(HttpStatus.FORBIDDEN, "Bio not found for user: " + userId));
     }
