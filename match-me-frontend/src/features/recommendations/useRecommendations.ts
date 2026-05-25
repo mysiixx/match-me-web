@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../auth/UseAuth';
 import { getRecommendations, dismissRecommendation } from '../../api/recommendations';
-import type { RecommendationsResponse } from './types/Recommendation';
+
+import type { RecommendationsResponse } from '../../api/recommendations';
 
 // Gets recommendations and returns ids
 export function useGetRecommendations() {
@@ -10,7 +11,7 @@ export function useGetRecommendations() {
 
     const fetchRecommendations = useCallback(async () => {
         if(!token) return;
-        const res: RecommendationsResponse = await getRecommendations(token);
+        const res = await getRecommendations(token);
             
         setRecommendations(res);
     }, [token]);

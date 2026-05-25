@@ -1,6 +1,11 @@
 import { authenticatedRequest } from './request';
 
-export async function getRecommendations(token: string) {
+export type RecommendationsResponse = {
+    id: number;
+    score: number;
+}[]
+
+export async function getRecommendations(token: string): Promise<RecommendationsResponse> {
     return authenticatedRequest("/recommendations", "GET", token, "json");
 }
 

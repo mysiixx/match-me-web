@@ -1,4 +1,5 @@
-import {Navigate, Route, Routes} from "react-router-dom";
+import { Route, Routes} from "react-router-dom";
+import WelcomePage from "../../pages/welcome/WelcomePage.tsx";
 import BioPage from "../../pages/bio/BioPage.tsx";
 import ChatsPage from "../../pages/chats/ChatsPage.tsx";
 import FriendsPage from "../../pages/friends/FriendsPage.tsx";
@@ -15,6 +16,7 @@ import NotFoundRoute from "./NotFoundRoute.tsx";
 function AppRouter() {
     return (
         <Routes>
+            <Route path="/" element={<WelcomePage/>}/>
             <Route path="/login" element={<LoginPage/>}/>
             <Route element={<ProtectedRoute/>}>
                 <Route element={
@@ -22,7 +24,6 @@ function AppRouter() {
                         <AuthenticatedLayout/>
                     </OnboardingProvider>
                 }>
-                    <Route path="/" element={<Navigate to="/profile" replace/>}/>
                     <Route path="/profile" element={<ProfilePage/>}/>
                     <Route path="/profile/:id" element={<PublicProfilePage/>}/>
                     <Route path="/bio" element={<BioPage/>}/>

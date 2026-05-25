@@ -6,7 +6,9 @@ export async function handleLoginSubmit(
     remember: boolean,
     auth: AuthContextType,
     navigate: NavigateFunction,
-    credentials: LoginRegisterRequestType
+    credentials: LoginRegisterRequestType,
+    onSuccess?: () => void,
+    redirectOnSuccess: boolean = true
 ) {
     // First authenticate against the backend and receive a JWT.
     const response = await loginRequest(credentials);
@@ -14,15 +16,21 @@ export async function handleLoginSubmit(
     // and update the app-wide authenticated state.
     auth.login(response.token, remember);
     // Navigate only after the auth state has been updated.
-    navigate("/profile");
+    if(onSuccess) {
+        onSuccess();
+    } else if(redirectOnSuccess) {
+        navigate("/profile");
+    }
 }
 
 export async function handleRegisterSubmit(
     remember: boolean,
     auth: AuthContextType,
     navigate: NavigateFunction,
-    credentials: LoginRegisterRequestType
+    credentials: LoginRegisterRequestType,
+    onSuccess?: () => void,
+    redirectOnSuccess: boolean = true
 ) {
     await registerRequest(credentials);
-    await handleLoginSubmit(remember, auth, navigate, credentials);
+    await handleLoginSubmit(remember, auth, navigate, credentials, onSuccess, redirectOnSuccess);
 }
