@@ -52,7 +52,7 @@ class SeederServiceIntegrationTests extends IntegrationTestSupport {
         UserEntity user = userService.createUser("seed-clear@test.com", "Password123!");
         userLocationService.updateUserLocation(
                 user.getUserId(),
-                new UpdateUserLocationRequest(24.7536, 59.4370, 10000, LocationSource.MANUAL)
+                new UpdateUserLocationRequest(59.4370, 24.7536, 10000, LocationSource.MANUAL)
         );
 
         Path uploadPath = Path.of(uploadDir);

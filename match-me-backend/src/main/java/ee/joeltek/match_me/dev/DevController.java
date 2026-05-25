@@ -42,8 +42,8 @@ public class DevController {
             case "saveLocation":
                 try {
                     UpdateUserLocationRequest request = new UpdateUserLocationRequest(
-                            longitude,
                             latitude,
+                            longitude,
                             preferredRadiusMeters,
                             source
                     );
