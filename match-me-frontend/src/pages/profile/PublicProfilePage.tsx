@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../features/auth/UseAuth";
 import { getPublicProfile, type UserProfileType } from "../../api/profile";
+import { createOrResumeChat } from "../../api/chats";
 
 import {
     Container, Typography, Alert, Box, Paper, Divider, Button, Skeleton
@@ -33,6 +34,19 @@ function PublicProfilePage() {
         }
         void fetchProfile();
     }, [token, id]);
+
+    const handleMessageClick = async () => {
+        if (!token || !profile?.id) return;
+
+        try {
+            const chat = await createOrResumeChat(token, profile.id);
+            if (chat && chat.id) {
+                navigate(`/chats/${chat.id}`);
+            }
+        } catch (err) {
+            console.error("Failed to open chat room.", err);
+        }
+    };
 
     if (isLoading) {
         return (
@@ -97,14 +111,18 @@ function PublicProfilePage() {
                     </Typography>
                 </Box>
 
-                {userSummary?.id === profile.id && (
-                    <Box sx={{ mt: 4 }}>
-                        <Divider sx={{ mb: 2 }} />
+                <Box sx={{ mt: 4 }}>
+                    <Divider sx={{ mb: 2 }} />
+                    {userSummary?.id === profile.id ? (
                         <Button variant="outlined" fullWidth onClick={() => navigate("/profile")}>
                             Edit My Profile
                         </Button>
-                    </Box>
-                )}
+                    ) : (
+                        <Button variant="contained" color="primary" fullWidth onClick={handleMessageClick}>
+                            Message
+                        </Button>
+                    )}
+                </Box>
             </Paper>
         </Container>
     );
