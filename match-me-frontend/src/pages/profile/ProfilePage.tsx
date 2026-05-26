@@ -9,6 +9,7 @@ import { Input } from "../../components/ui/Input";
 import { Button, Container, Typography, Alert, Stack, Divider, Box } from "@mui/material";
 import { SubmitButton } from "../../components/ui/SubmitButton";
 import { useOnboarding } from "../../features/onboarding/useOnboarding.ts";
+import { useAuth } from "../../features/auth/UseAuth.tsx";
 import UserAvatar from "../../components/user/UserAvatar.tsx";
 
 import LocationSection, { type LocationFormState } from './LocationSection';
@@ -17,6 +18,7 @@ import { ESTONIAN_CITIES } from "../../data/cities.ts";
 function ProfilePage() {
     const navigate = useNavigate();
     const token = getToken();
+    const { updateUserSummary } = useAuth();
     const refreshOnboardingStatus = useOnboarding().refreshOnboardingStatus;
 
     const [isLoading, setIsLoading] = useState(true);
@@ -120,6 +122,10 @@ function ProfilePage() {
         try {
             const updatedProfile = await updateProfilePicture(token, file);
             setFullProfile(updatedProfile);
+            updateUserSummary({
+                displayName: updatedProfile.displayName,
+                profilePictureUrl: addAvatarCacheKey(updatedProfile.profilePictureUrl),
+            });
             setAvatarRefreshKey(prev => prev + 1);
             setSuccessMessage("Profile picture updated successfully!");
         } catch (err) {
@@ -139,6 +145,10 @@ function ProfilePage() {
         try {
             const updatedProfile = await deleteProfilePicture(token);
             setFullProfile(updatedProfile);
+            updateUserSummary({
+                displayName: updatedProfile.displayName,
+                profilePictureUrl: updatedProfile.profilePictureUrl,
+            });
             setAvatarRefreshKey(prev => prev + 1);
             setSuccessMessage("Profile picture removed successfully!");
         } catch (err) {
@@ -177,6 +187,10 @@ function ProfilePage() {
             // 2. Save Profile
             const updatedProfile = await updateProfile(token, profilePayload);
             setFullProfile(updatedProfile);
+            updateUserSummary({
+                displayName: updatedProfile.displayName,
+                profilePictureUrl: updatedProfile.profilePictureUrl,
+            });
 
             // 3. Save Location logic based on the toggle
             const isUsingGps = locationData.gpsEnabled && locationData.gpsLatitude !== null && locationData.gpsLongitude !== null;
@@ -340,3 +354,10 @@ function ProfilePage() {
 }
 
 export default ProfilePage;
+
+function addAvatarCacheKey(profilePictureUrl: string | undefined): string | undefined {
+    if (!profilePictureUrl) return profilePictureUrl;
+
+    const separator = profilePictureUrl.includes("?") ? "&" : "?";
+    return `${profilePictureUrl}${separator}v=${Date.now()}`;
+}

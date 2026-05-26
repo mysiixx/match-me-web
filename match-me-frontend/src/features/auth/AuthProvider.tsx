@@ -110,8 +110,12 @@ function AuthProvider({ children }: { children: ReactNode }) {
         setUserSummary(null);
     }
 
+    function updateUserSummary(updates: Partial<GetMeResponseType>) {
+        setUserSummary(prev => prev ? { ...prev, ...updates } : prev);
+    }
+
     return (
-        <AuthContext value={{ token, isAuthenticated, isAuthLoading, userSummary, login, logout }}>
+        <AuthContext value={{ token, isAuthenticated, isAuthLoading, userSummary, login, logout, updateUserSummary }}>
             {children}
         </AuthContext>
     )
