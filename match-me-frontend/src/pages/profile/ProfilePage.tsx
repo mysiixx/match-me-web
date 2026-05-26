@@ -1,6 +1,6 @@
 import { type ChangeEvent, useEffect, useState, type SyntheticEvent } from "react";
 import { getToken } from "../../features/auth/authStorage";
-import { getProfile, updateProfile } from "../../api/profile.ts";
+import { deleteProfilePicture, getProfile, updateProfile, updateProfilePicture } from "../../api/profile.ts";
 import type { UpdateProfileRequestType, UserProfileType } from "../../api/profile.ts";
 import { getMyLocation, updateMyLocation } from "../../api/location.ts";
 import { NavLink, useNavigate } from "react-router-dom";
@@ -26,6 +26,8 @@ function ProfilePage() {
     const [cityError, setCityError] = useState(false); // NEW: Track if city is missing
     const [fullProfile, setFullProfile] = useState<UserProfileType | null>(null);
     const [isDateFocused, setIsDateFocused] = useState(false);
+    const [isPictureSaving, setIsPictureSaving] = useState(false);
+    const [avatarRefreshKey, setAvatarRefreshKey] = useState(0);
 
     const [formData, setFormData] = useState<UpdateProfileRequestType>({
         displayName: "",
@@ -104,6 +106,48 @@ function ProfilePage() {
         setFormData((prev) => ({ ...prev, [name]: value }));
     }
 
+    async function handlePictureChange(e: ChangeEvent<HTMLInputElement>) {
+        if (!token) return;
+
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+
+        setIsPictureSaving(true);
+        setError("");
+        setSuccessMessage("");
+
+        try {
+            const updatedProfile = await updateProfilePicture(token, file);
+            setFullProfile(updatedProfile);
+            setAvatarRefreshKey(prev => prev + 1);
+            setSuccessMessage("Profile picture updated successfully!");
+        } catch (err) {
+            setError("Failed to update profile picture. " + (err as Error).message);
+        } finally {
+            setIsPictureSaving(false);
+        }
+    }
+
+    async function handleRemovePicture() {
+        if (!token) return;
+
+        setIsPictureSaving(true);
+        setError("");
+        setSuccessMessage("");
+
+        try {
+            const updatedProfile = await deleteProfilePicture(token);
+            setFullProfile(updatedProfile);
+            setAvatarRefreshKey(prev => prev + 1);
+            setSuccessMessage("Profile picture removed successfully!");
+        } catch (err) {
+            setError("Failed to remove profile picture. " + (err as Error).message);
+        } finally {
+            setIsPictureSaving(false);
+        }
+    }
+
     async function handleSave() {
         if (!token) return;
 
@@ -159,6 +203,7 @@ function ProfilePage() {
         <Container maxWidth="sm" sx={{ py: 4 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 }}>
                 <UserAvatar
+                    key={avatarRefreshKey}
                     displayName={fullProfile?.displayName}
                     profilePictureUrl={fullProfile?.profilePictureUrl}
                     size={140}
@@ -193,6 +238,39 @@ function ProfilePage() {
             }}>
                 <Stack spacing={2}>
                     <Input label="Display Name" name="displayName" value={formData.displayName} onChange={handleChange} required />
+
+                    <Box>
+                        <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+                            Profile Picture
+                        </Typography>
+                        <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+                            <Button
+                                component="label"
+                                variant="outlined"
+                                disabled={isSaving || isPictureSaving}
+                            >
+                                {isPictureSaving ? "Uploading..." : "Upload or Change Picture"}
+                                <input
+                                    hidden
+                                    type="file"
+                                    accept="image/jpeg,image/png"
+                                    onChange={handlePictureChange}
+                                />
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="text"
+                                color="error"
+                                disabled={isSaving || isPictureSaving}
+                                onClick={() => void handleRemovePicture()}
+                            >
+                                Remove Custom Picture
+                            </Button>
+                        </Stack>
+                        <Typography variant="caption" color="text.secondary">
+                            JPG or PNG, up to 2 MB.
+                        </Typography>
+                    </Box>
 
                     <Stack direction="row" spacing={2}>
                         <Input label="First Name" name="firstName" value={formData.firstName} onChange={handleChange} />

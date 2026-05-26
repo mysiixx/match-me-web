@@ -80,6 +80,57 @@ export async function authenticatedRequest(
     }
 }
 
+export async function authenticatedFormRequest(
+    endpoint: string,
+    method: string,
+    token: string,
+    responseType: "json" | "blob" | "none",
+    body?: FormData
+) {
+    const headers: Record<string, string> = {
+        "Authorization": `Bearer ${token}`
+    };
+
+    const requestOptions: RequestInit = {
+        method: method,
+        headers: headers,
+        body: body
+    };
+
+    try {
+        return await doFetch(API_BASE_URL + endpoint, requestOptions, responseType, false);
+    } catch (error) {
+        if (!(error instanceof Error) || error.message !== "Unauthorized") {
+            throw error;
+        }
+
+        if (!authRefreshHandler) {
+            window.dispatchEvent(new Event("auth:unauthorized"));
+            throw error;
+        }
+
+        const refreshedToken = await authRefreshHandler();
+
+        if (!refreshedToken) {
+            window.dispatchEvent(new Event("auth:unauthorized"));
+            throw error;
+        }
+
+        return doFetch(
+            API_BASE_URL + endpoint,
+            {
+                ...requestOptions,
+                headers: {
+                    ...headers,
+                    "Authorization": `Bearer ${refreshedToken}`
+                }
+            },
+            responseType,
+            true
+        );
+    }
+}
+
 async function doFetch(
     url: string,
     requestOptions: RequestInit,
