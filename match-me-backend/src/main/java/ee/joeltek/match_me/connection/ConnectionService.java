@@ -121,10 +121,6 @@ public class ConnectionService {
             .or(() -> connectionRepository.findBySenderIdAndReceiverId(targetUserId, currentUserId))
             .orElseThrow(() -> new ResourceNotFoundException("Connection not found"));
 
-        if (!connection.getReceiverId().equals(currentUserId) && !connection.getSenderId().equals(currentUserId)) {
-            throw new UnauthorizedOperationException("You are not part of this connection");
-        }
-
         if (connection.getStatus() == ConnectionStatus.REJECTED) {
             throw new BusinessRuleException("This connection has already been cancelled or rejected.");
         }
