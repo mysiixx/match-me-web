@@ -3,8 +3,38 @@ import Link from '@mui/material/Link';
 import Box from "@mui/material/Box";
 import ProfileMenu from "./ProfileMenu.tsx";
 import {NavLink} from "react-router-dom";
+import Badge from "@mui/material/Badge";
+import { useEffect, useState } from "react";
+import { useAuth } from "../../features/auth/UseAuth";
+import { getIncomingRequests } from "../../api/connections";
 
 export default function TopNav() {
+
+    const { token } = useAuth();
+    const [pendingCount, setPendingCount] = useState(0);
+
+    // Fetch incoming requests to get the count
+    useEffect(() => {
+        async function fetchRequests() {
+            if (!token) return;
+            try {
+                const requests = await getIncomingRequests(token);
+                setPendingCount(requests.length);
+            } catch (error) {
+                console.error("Failed to fetch incoming requests", error);
+            }
+        }
+
+        void fetchRequests();
+
+        window.addEventListener('refresh-connections', fetchRequests);
+
+        return () => {
+            window.removeEventListener('refresh-connections', fetchRequests);
+        };
+
+    }, [token]);
+
     return (
         <Box sx={{display: "flex", alignItems: "center", justifyContent: "center", columnGap:{ xs: 1, sm: "5%"}}}>
             <Box sx={{display: "flex", alignItems: "center", whiteSpace: "nowrap"}}>
@@ -22,7 +52,13 @@ export default function TopNav() {
                 Discovery
             </Button>
             <Button component={NavLink} to="/friends">
+                <Badge
+                    badgeContent={pendingCount}
+                    color="error"
+                    sx={{ '& .MuiBadge-badge': { right: -12, top: 2 } }}
+                >
                 Friends
+                </Badge>
             </Button>
             <Button component={NavLink} to="/chats">
                 Chats

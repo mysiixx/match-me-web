@@ -77,6 +77,7 @@ function FriendsPage() {
         try {
             await acceptRequest(token, connectionId);
             await fetchNetworkData(); // Refresh lists to move user from Incoming to Connections
+            window.dispatchEvent(new Event('refresh-connections'));
         } catch {
             setError("Failed to accept request.");
         }
@@ -87,6 +88,7 @@ function FriendsPage() {
         try {
             await declineRequest(token, connectionId);
             await fetchNetworkData();
+            window.dispatchEvent(new Event('refresh-connections'));
         } catch {
             setError("Failed to decline request.");
         }
