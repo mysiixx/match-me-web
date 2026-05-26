@@ -7,6 +7,7 @@ import ee.joeltek.match_me.connection.ConnectionRepository;
 import ee.joeltek.match_me.connection.ConnectionStatus;
 import ee.joeltek.match_me.location.UserLocationRepository;
 import ee.joeltek.match_me.common.BusinessRuleException;
+import ee.joeltek.match_me.common.ResourceNotFoundException;
 import ee.joeltek.match_me.profile.UserProfile;
 import ee.joeltek.match_me.profile.UserProfileRepository;
 import ee.joeltek.match_me.profile.UserProfileService;
@@ -98,7 +99,7 @@ public class RecommendationService {
 
         // 7. Return the response
         return newRecommendations.stream()
-                .map(r -> new RecommendationResponse(r.getRecommendedUserId(), r.getScore()))
+                .map(r -> new RecommendationResponse(r.getRecommendedUserId()))
                 .toList();
     }
 
@@ -138,5 +139,13 @@ public class RecommendationService {
     public boolean isRecommended(Long requesterUserId, Long targetUserId) {
         // Checks if a recommendation exists between these two users
         return recommendationRepository.existsByOwnerUserIdAndRecommendedUserId(requesterUserId, targetUserId);
+    }
+
+    // Returns match percentage
+    public RecommendationScoreResponse getScore(Long currentUserId, Long recommendationId) {
+        Recommendation r = recommendationRepository.findByOwnerUserIdAndRecommendedUserId(currentUserId, recommendationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Recommendation not found with id: " + recommendationId));
+            
+        return new RecommendationScoreResponse(r.getScore());
     }
 }
