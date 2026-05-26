@@ -11,10 +11,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ConnectionRepository extends JpaRepository<ConnectionEntity, Long> {
     boolean existsBySenderIdAndReceiverId(Long senderId, Long receiverId);
-    boolean existsByReceiverIdAndSenderId(Long receiverId, Long senderId);
     boolean existsBySenderIdAndReceiverIdAndStatus(Long senderId, Long receiverId, ConnectionStatus status);
 
-    Optional<ConnectionEntity> findByIdAndStatus(Long id, ConnectionStatus status);
+    Optional<ConnectionEntity> findBySenderIdAndReceiverId(Long senderId, Long receiverId);
+    Optional<ConnectionEntity> findBySenderIdAndReceiverIdAndStatus(Long senderId, Long receiverId, ConnectionStatus status);
 
     List<ConnectionEntity> findAllByReceiverIdAndStatus(Long receiverId, ConnectionStatus status);
 
