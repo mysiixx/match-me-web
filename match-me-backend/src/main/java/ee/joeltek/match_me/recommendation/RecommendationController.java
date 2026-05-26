@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -29,6 +28,13 @@ public class RecommendationController {
         List<RecommendationResponse> matches = recommendationService.getRecommendationsForUser(userId);
 
         return ResponseEntity.ok(matches);
+    }
+
+    @GetMapping("/{recommendedUserId}/score")
+    public ResponseEntity<RecommendationScoreResponse> getScore(@PathVariable("recommendedUserId") Long recommendedUserId, JwtAuthenticationToken authentication) {
+        Long currentUserId = Long.valueOf(authentication.getToken().getSubject());
+
+        return ResponseEntity.ok(recommendationService.getScore(currentUserId, recommendedUserId));
     }
 
     @PostMapping("/{targetUserId}/dismiss")

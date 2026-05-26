@@ -1,23 +1,38 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../auth/UseAuth';
-import { getRecommendations, dismissRecommendation } from '../../api/recommendations';
+import { getRecommendations, getScore, dismissRecommendation } from '../../api/recommendations';
 
-import type { RecommendationsResponse } from '../../api/recommendations';
+export type RecommendationsWithScore = {
+    id: number;
+    score: number;
+};
+
 
 // Gets recommendations and returns ids
 export function useGetRecommendations() {
-    const [recommendations, setRecommendations] = useState<RecommendationsResponse>([]);
+    const [recommendations, setRecommendations] = useState<RecommendationsWithScore[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const token = useAuth().token;
 
     // Function for getting new recommendations
-    const fetchRecommendations = useCallback(async (): Promise<RecommendationsResponse | undefined> => {
-        if(!token) return;
+    const fetchRecommendations = useCallback(async () => {
+        if (!token) return;
         const res = await getRecommendations(token);
-        
-        setRecommendations(res);
-        return res;
+
+        const withScores = await Promise.all(
+            res.map(async (r) => {
+                const { score } = await getScore(token, r.id);
+                
+                return { 
+                    id: r.id,
+                    score
+                };
+            })
+        );
+
+        setRecommendations(withScores);
+        return withScores;
     }, [token]);
 
     useEffect(() => {
@@ -48,7 +63,7 @@ export function useDismissRecommendation() {
     const token = useAuth().token;
 
     async function dismiss(id: number) {
-        if(!token) return;
+        if (!token) return;
         await dismissRecommendation(token, id);
     }
 
