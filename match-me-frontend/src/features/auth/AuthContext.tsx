@@ -9,6 +9,7 @@ export type AuthContextType = {
     userSummary: GetMeResponseType | null,
     login: (accessToken: string, refreshToken: string | null, remember: boolean) => void;
     logout: () => void;
+    updateUserSummary: (updates: Partial<GetMeResponseType>) => void;
 };
 
 // The context shares auth state and auth actions across the component tree.

@@ -1,4 +1,4 @@
-import { authenticatedRequest } from "./request.ts";
+import { authenticatedFormRequest, authenticatedRequest } from "./request.ts";
 
 export interface UserProfileType {
     id: number;
@@ -27,6 +27,17 @@ export async function getProfile(token: string): Promise<UserProfileType> {
 
 export async function updateProfile(token: string, data: UpdateProfileRequestType): Promise<UserProfileType> {
     return authenticatedRequest("/me/profile", "PATCH", token, "json", data);
+}
+
+export async function updateProfilePicture(token: string, file: File): Promise<UserProfileType> {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    return authenticatedFormRequest("/me/profile/picture", "PUT", token, "json", formData);
+}
+
+export async function deleteProfilePicture(token: string): Promise<UserProfileType> {
+    return authenticatedRequest("/me/profile/picture", "DELETE", token, "json");
 }
 
 export async function getPublicProfile(token: string, userId: string): Promise<UserProfileType> {
