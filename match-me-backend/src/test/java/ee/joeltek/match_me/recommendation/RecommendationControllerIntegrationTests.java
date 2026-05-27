@@ -158,8 +158,9 @@ public class RecommendationControllerIntegrationTests extends IntegrationTestSup
                 .andExpect(jsonPath("$", hasSize(3)));
 
         createPendingConnection(mockMvc, owner, pendingCandidate);
-        Long acceptedConnectionId = createPendingConnection(mockMvc, owner, acceptedCandidate);
-        acceptConnection(mockMvc, acceptedConnectionId, acceptedCandidate);
+
+        createPendingConnection(mockMvc, owner, acceptedCandidate);
+        acceptConnection(mockMvc, owner.id(), acceptedCandidate);
 
         mockMvc.perform(get("/recommendations")
                         .contentType(APPLICATION_JSON)

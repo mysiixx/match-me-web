@@ -35,9 +35,10 @@ public final class ChatFixtures extends IntegrationTestSupport {
         completeProfileAndBio(mockMvc, initiator.token(), "Tallinn", MAXED_OUT_ANSWERS);
         completeProfileAndBio(mockMvc, target.token(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, initiator);
+        createPendingConnection(mockMvc, initiator, target);
 
-        Long connectionId = createPendingConnection(mockMvc, initiator, target);
-        acceptConnection(mockMvc, connectionId, target);
+        Long senderId = initiator.id();
+        acceptConnection(mockMvc, senderId, target);
 
         return createChat(mockMvc, initiator, target);
     }

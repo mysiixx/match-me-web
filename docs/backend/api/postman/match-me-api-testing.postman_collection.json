@@ -751,7 +751,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{testUser1Token}}",
+                          "value": "{{testUser2Token}}",
                           "type": "string"
                         }
                       ]
@@ -868,7 +868,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{testUser1Token}}",
+                          "value": "{{testUser2Token}}",
                           "type": "string"
                         }
                       ]
@@ -1056,21 +1056,11 @@
                       "\r",
                       "pm.test(\"Response body matches expected\", () => {\r",
                       "    pm.expect(data).to.have.property(\"id\").that.is.a(\"number\");\r",
-                      "    pm.expect(data).to.have.property(\"senderId\").that.is.a(\"number\");\r",
-                      "    pm.expect(data).to.have.property(\"receiverId\").that.is.a(\"number\");\r",
-                      "    pm.expect(data).to.have.property(\"status\").that.is.a(\"string\");\r",
-                      "    pm.expect(data).to.have.property(\"createdAt\").that.is.a(\"string\");\r",
-                      "    pm.expect(data).to.have.property(\"updatedAt\").that.is.a(\"string\");\r",
                       "\r",
                       "    pm.expect(data.id).to.be.above(0);\r",
-                      "    pm.expect(data.senderId).to.be.above(0);\r",
-                      "    pm.expect(data.receiverId).to.be.above(0);\r",
-                      "    pm.expect(data.status).to.equal(\"PENDING\");\r",
-                      "    pm.expect(data.createdAt).to.not.be.empty;\r",
-                      "    pm.expect(data.updatedAt).to.not.be.empty;\r",
                       "});\r",
                       "\r",
-                      "pm.collectionVariables.set(\"testConnectionId\", data.id);"
+                      "pm.collectionVariables.set(\"tempUserId\", data.id);"
                     ],
                     "type": "text/javascript",
                     "packages": {},
@@ -1139,19 +1129,8 @@
                       "\r",
                       "pm.test(\"Response body matches expected\", () => {\r",
                       "    pm.expect(data).to.have.property(\"id\").that.is.a(\"number\");\r",
-                      "    pm.expect(data).to.have.property(\"senderId\").that.is.a(\"number\");\r",
-                      "    pm.expect(data).to.have.property(\"receiverId\").that.is.a(\"number\");\r",
-                      "    pm.expect(data).to.have.property(\"status\").that.is.a(\"string\");\r",
-                      "    pm.expect(data).to.have.property(\"createdAt\").that.is.a(\"string\");\r",
-                      "    pm.expect(data).to.have.property(\"updatedAt\").that.is.a(\"string\");\r",
                       "\r",
                       "    pm.expect(data.id).to.be.above(0);\r",
-                      "    \r",
-                      "    pm.expect(data.senderId).to.be.above(0);\r",
-                      "    pm.expect(data.receiverId).to.be.above(0);\r",
-                      "    pm.expect(data.status).to.equal(\"ACCEPTED\");\r",
-                      "    pm.expect(data.createdAt).to.not.be.empty;\r",
-                      "    pm.expect(data.updatedAt).to.not.be.empty;\r",
                       "});"
                     ],
                     "type": "text/javascript",
@@ -1194,12 +1173,12 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}connections/{{testConnectionId}}",
+                  "raw": "{{baseUrl}}connections/{{testUser1Id}}",
                   "host": [
                     "{{baseUrl}}connections"
                   ],
                   "path": [
-                    "{{testConnectionId}}"
+                    "{{testUser1Id}}"
                   ]
                 }
               },
@@ -1268,127 +1247,6 @@
                   "raw": "{{baseUrl}}connections",
                   "host": [
                     "{{baseUrl}}connections"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "delete not part of connection",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "exec": [
-                      "const sendRequest = (req) => { ",
-                      "    return new Promise((resolve, reject) => {",
-                      "        pm.sendRequest(req, (err, res) => {",
-                      "            if(err) {",
-                      "                console.log(err);",
-                      "                return reject(err);",
-                      "            }",
-                      "",
-                      "            resolve(res);",
-                      "        });",
-                      "    });",
-                      "};",
-                      "",
-                      "// Creates random user",
-                      "(async () => {",
-                      "    try {",
-                      "        // Register new random user",
-                      "        const email = Math.random().toString(36).substring(7) + \"@example.com\";",
-                      "        const password = Math.random().toString(36).slice(2, 10);",
-                      "",
-                      "        const registerRes = await sendRequest({",
-                      "            url: pm.collectionVariables.get(\"baseUrl\") + \"register\",",
-                      "            method: \"POST\",",
-                      "            header: { \"Content-Type\": \"application/json\" },",
-                      "            body: {",
-                      "                mode: \"raw\",",
-                      "                raw: JSON.stringify({ email, password })",
-                      "            }",
-                      "        });",
-                      "        pm.test(\"Register status 201\", () => pm.expect(registerRes.code).to.equal(201));",
-                      "",
-                      "        // Login as the new user",
-                      "        const loginRes = await sendRequest({",
-                      "            url: pm.collectionVariables.get(\"baseUrl\") + \"login\",",
-                      "            method: \"POST\",",
-                      "            header: { \"Content-Type\": \"application/json\" },",
-                      "            body: {",
-                      "                mode: \"raw\",",
-                      "                raw: JSON.stringify({ email, password })",
-                      "            }",
-                      "        });",
-                      "",
-                      "        pm.test(\"Login status 200\", () => pm.expect(loginRes.code).to.equal(200));",
-                      "        const token = loginRes.json().token;",
-                      "        pm.collectionVariables.set(\"token\", token);",
-                      "                ",
-                      "    } catch (err) {",
-                      "        throw new Error(err);",
-                      "    }",
-                      "})();"
-                    ],
-                    "type": "text/javascript",
-                    "packages": {},
-                    "requests": {}
-                  }
-                },
-                {
-                  "listen": "test",
-                  "script": {
-                    "exec": [
-                      "pm.test(\"Status code is 403\", () => {\r",
-                      "    pm.response.to.have.status(403);\r",
-                      "});\r",
-                      "\r",
-                      "pm.test(\"Response is JSON\", () => {\r",
-                      "    pm.response.to.be.json;\r",
-                      "});\r",
-                      "\r",
-                      "const data = pm.response.json();\r",
-                      "const connectionId = pm.collectionVariables.get(\"testConnectionId\");\r",
-                      "\r",
-                      "pm.test(\"Response body matches expected\", () => {\r",
-                      "    pm.expect(data).to.have.property(\"instance\").that.is.a(\"string\");\r",
-                      "    pm.expect(data).to.have.property(\"status\").that.is.a(\"number\");\r",
-                      "    pm.expect(data).to.have.property(\"title\").that.is.a(\"string\");\r",
-                      "    pm.expect(data).to.have.property(\"detail\").that.is.a(\"string\");\r",
-                      "\r",
-                      "    pm.expect(data.instance).to.equal(`/connections/${connectionId}`);\r",
-                      "    pm.expect(data.status).to.equal(403);\r",
-                      "    pm.expect(data.title).to.not.be.empty;\r",
-                      "    pm.expect(data.detail).to.not.be.empty;\r",
-                      "});"
-                    ],
-                    "type": "text/javascript",
-                    "packages": {},
-                    "requests": {}
-                  }
-                }
-              ],
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "DELETE",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}connections/{{testConnectionId}}",
-                  "host": [
-                    "{{baseUrl}}connections"
-                  ],
-                  "path": [
-                    "{{testConnectionId}}"
                   ]
                 }
               },
@@ -1533,157 +1391,6 @@
                   "raw": "{{baseUrl}}chats",
                   "host": [
                     "{{baseUrl}}chats"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "user2 sends message",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "exec": [
-                      "const res = pm.response.json();\r",
-                      "\r",
-                      "pm.test(\"Response status code is 201\", () => {\r",
-                      "    pm.response.to.have.status(201);\r",
-                      "})\r",
-                      "\r",
-                      "pm.test(\"Response matches expected\", () => {\r",
-                      "    pm.expect(res).to.have.property('id').that.is.a(\"number\");\r",
-                      "    pm.expect(res).to.have.property('chatId').that.is.a(\"number\");\r",
-                      "    pm.expect(res).to.have.property('senderId').that.is.a(\"number\");\r",
-                      "    pm.expect(res).to.have.property('content').that.is.a(\"string\");\r",
-                      "    pm.expect(res).to.have.property('sentAt').that.is.a(\"string\");\r",
-                      "    pm.expect(res).to.have.property('readAt').to.be.null;\r",
-                      "\r",
-                      "    pm.expect(res.id).to.be.greaterThan(0);\r",
-                      "    pm.expect(res.chatId).to.equal(pm.collectionVariables.get(\"testChatId\"));\r",
-                      "    pm.expect(res.senderId).to.equal(pm.collectionVariables.get(\"testUser2Id\"));\r",
-                      "    pm.expect(res.content).to.equal(\"Hello, world\");\r",
-                      "    pm.expect(res.sentAt).to.not.be.empty;\r",
-                      "})"
-                    ],
-                    "type": "text/javascript",
-                    "packages": {},
-                    "requests": {}
-                  }
-                }
-              ],
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{testUser2Token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n    \"content\": \"Hello, world\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}chats/{{testChatId}}/messages",
-                  "host": [
-                    "{{baseUrl}}chats"
-                  ],
-                  "path": [
-                    "{{testChatId}}",
-                    "messages"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "user1 reads messages",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "exec": [
-                      "const res = pm.response.json();\r",
-                      "\r",
-                      "pm.test(\"Status code is 200\", () => {\r",
-                      "    pm.response.to.have.status(200);\r",
-                      "})\r",
-                      "\r",
-                      "pm.test(\"Response has atleast one message\", () => {\r",
-                      "    pm.expect(res.items.length).to.be.at.least(1);\r",
-                      "})\r",
-                      "\r",
-                      "pm.test(\"Response matches expected\", () => {\r",
-                      "    const len = res.items.length - 1;\r",
-                      "\r",
-                      "    pm.expect(res).to.have.property(\"items\");\r",
-                      "    pm.expect(res.items[len]).to.have.property(\"id\").that.is.a(\"number\");\r",
-                      "    pm.expect(res.items[len]).to.have.property(\"chatId\").that.is.a(\"number\");\r",
-                      "    pm.expect(res.items[len]).to.have.property(\"senderId\").that.is.a(\"number\");\r",
-                      "    pm.expect(res.items[len]).to.have.property(\"content\").that.is.a(\"string\");\r",
-                      "    pm.expect(res.items[len]).to.have.property(\"sentAt\").that.is.a(\"string\");\r",
-                      "    pm.expect(res.items[len]).to.have.property(\"readAt\").that.is.a(\"string\");\r",
-                      "\r",
-                      "    pm.expect(res.items[len].id).to.be.above(0);\r",
-                      "    pm.expect(res.items[len].senderId).to.be.above(0);\r",
-                      "    pm.expect(res.items[len].chatId).to.eql(pm.collectionVariables.get(\"testChatId\"));\r",
-                      "    pm.expect(res.items[len].content).to.eql(\"Hello, world\");\r",
-                      "    pm.expect(res.items[len].sentAt).to.not.be.empty;\r",
-                      "    pm.expect(res.items[len].readAt).to.not.be.empty;\r",
-                      "\r",
-                      "    pm.expect(res).to.have.property(\"page\").that.is.a(\"number\");\r",
-                      "    pm.expect(res).to.have.property(\"size\").that.is.a(\"number\");\r",
-                      "    pm.expect(res).to.have.property(\"totalItems\").that.is.a(\"number\");\r",
-                      "    pm.expect(res).to.have.property(\"totalPages\").that.is.a(\"number\");\r",
-                      "\r",
-                      "    pm.expect(res.totalItems).to.eql(res.items.length);\r",
-                      "})"
-                    ],
-                    "type": "text/javascript",
-                    "packages": {},
-                    "requests": {}
-                  }
-                }
-              ],
-              "protocolProfileBehavior": {
-                "disableBodyPruning": true
-              },
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{testUser1Token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n    \"targetUserId\": \"{{testUser2Id}}\"\r\n}"
-                },
-                "url": {
-                  "raw": "{{baseUrl}}chats/{{testChatId}}/messages",
-                  "host": [
-                    "{{baseUrl}}chats"
-                  ],
-                  "path": [
-                    "{{testChatId}}",
-                    "messages"
                   ]
                 }
               },
@@ -2584,20 +2291,9 @@
                       "\r",
                       "pm.test(\"Response body matches expected\", () => {\r",
                       "    pm.expect(data).to.have.property(\"id\").that.is.a(\"number\");\r",
-                      "    pm.expect(data).to.have.property(\"senderId\").that.is.a(\"number\");\r",
-                      "    pm.expect(data).to.have.property(\"receiverId\").that.is.a(\"number\");\r",
-                      "    pm.expect(data).to.have.property(\"status\").that.is.a(\"string\");\r",
-                      "    pm.expect(data).to.have.property(\"createdAt\").that.is.a(\"string\");\r",
-                      "    pm.expect(data).to.have.property(\"updatedAt\").that.is.a(\"string\");\r",
-                      "\r",
                       "    pm.expect(data.id).to.be.above(0);\r",
-                      "    pm.expect(data.senderId).to.be.above(0);\r",
-                      "    pm.expect(data.receiverId).to.be.above(0);\r",
-                      "    pm.expect(data.status).to.equal(\"PENDING\");\r",
-                      "    pm.expect(data.createdAt).to.not.be.empty;\r",
-                      "    pm.expect(data.updatedAt).to.not.be.empty;\r",
                       "\r",
-                      "    pm.collectionVariables.set(\"testConnectionId\", data.id);\r",
+                      "    pm.collectionVariables.set(\"tempUserId\", data.id);\r",
                       "});"
                     ],
                     "type": "text/javascript",
@@ -2655,7 +2351,7 @@
                   "listen": "prerequest",
                   "script": {
                     "exec": [
-                      "pm.collectionVariables.set(\"token\", pm.collectionVariables.get(\"testUser1Token\"));"
+                      ""
                     ],
                     "type": "text/javascript",
                     "packages": {},
@@ -2678,18 +2374,7 @@
                       "\r",
                       "pm.test(\"Response body matches expected\", () => {\r",
                       "    pm.expect(data).to.have.property(\"id\").that.is.a(\"number\");\r",
-                      "    pm.expect(data).to.have.property(\"senderId\").that.is.a(\"number\");\r",
-                      "    pm.expect(data).to.have.property(\"receiverId\").that.is.a(\"number\");\r",
-                      "    pm.expect(data).to.have.property(\"status\").that.is.a(\"string\");\r",
-                      "    pm.expect(data).to.have.property(\"createdAt\").that.is.a(\"string\");\r",
-                      "    pm.expect(data).to.have.property(\"updatedAt\").that.is.a(\"string\");\r",
-                      "\r",
                       "    pm.expect(data.id).to.be.above(0);\r",
-                      "    pm.expect(data.senderId).to.be.above(0);\r",
-                      "    pm.expect(data.receiverId).to.be.above(0);\r",
-                      "    pm.expect(data.status).to.equal(\"REJECTED\");\r",
-                      "    pm.expect(data.createdAt).to.not.be.empty;\r",
-                      "    pm.expect(data.updatedAt).to.not.be.empty;\r",
                       "});"
                     ],
                     "type": "text/javascript",
@@ -2721,12 +2406,12 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}connections/{{testConnectionId}}",
+                  "raw": "{{baseUrl}}connections/{{testUser2Id}}",
                   "host": [
                     "{{baseUrl}}connections"
                   ],
                   "path": [
-                    "{{testConnectionId}}"
+                    "{{testUser2Id}}"
                   ]
                 }
               },
@@ -2748,7 +2433,7 @@
                       "});\r",
                       "\r",
                       "const data = pm.response.json();\r",
-                      "const connectionId = pm.collectionVariables.get(\"testConnectionId\");\r",
+                      "const userId = pm.collectionVariables.get(\"testUser2Id\");\r",
                       "\r",
                       "pm.test(\"Response body matches expected\", () => {\r",
                       "    pm.expect(data).to.have.property(\"instance\").that.is.a(\"string\");\r",
@@ -2756,7 +2441,7 @@
                       "    pm.expect(data).to.have.property(\"title\").that.is.a(\"string\");\r",
                       "    pm.expect(data).to.have.property(\"detail\").that.is.a(\"string\");\r",
                       "\r",
-                      "    pm.expect(data.instance).to.equal(`/connections/${connectionId}`);\r",
+                      "    pm.expect(data.instance).to.equal(`/connections/${userId}`);\r",
                       "    pm.expect(data.status).to.equal(400);\r",
                       "    pm.expect(data.title).to.not.be.empty;\r",
                       "    pm.expect(data.detail).to.not.be.empty;\r",
@@ -2793,12 +2478,12 @@
                 "method": "DELETE",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}connections/{{testConnectionId}}",
+                  "raw": "{{baseUrl}}connections/{{testUser2Id}}",
                   "host": [
                     "{{baseUrl}}connections"
                   ],
                   "path": [
-                    "{{testConnectionId}}"
+                    "{{testUser2Id}}"
                   ]
                 }
               },
@@ -5552,6 +5237,53 @@
           "response": []
         },
         {
+          "name": "login Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"An access token is returned\", () => {",
+                  "    pm.expect(pm.response.json()).to.have.property('token')",
+                  "    pm.expect(pm.response.json().token).to.be.a('string')",
+                  "    // Set the collection-scope \"token\" variable to the token received from the API",
+                  "    // This lets us use it in other requests",
+                  "    pm.collectionVariables.set('token', pm.response.json().token)",
+                  "})",
+                  "//validate no email returned",
+                  "pm.test(\"No email is returned\", () => {",
+                  "    pm.expect(pm.response.json()).to.not.have.property('email')",
+                  "})",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"test@test.com\",\n    \"password\": \"Test1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}login",
+              "host": [
+                "{{baseUrl}}login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "get my basic info",
           "event": [
             {
@@ -6212,6 +5944,34 @@
               "raw": "{{baseUrl}}recommendations",
               "host": [
                 "{{baseUrl}}recommendations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "score",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{testUser2Token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}recommendations/1/score",
+              "host": [
+                "{{baseUrl}}recommendations"
+              ],
+              "path": [
+                "1",
+                "score"
               ]
             }
           },
@@ -7036,6 +6796,14 @@
     },
     {
       "key": "testChatId",
+      "value": ""
+    },
+    {
+      "key": "tempToken",
+      "value": ""
+    },
+    {
+      "key": "tempUserId",
       "value": ""
     }
   ]

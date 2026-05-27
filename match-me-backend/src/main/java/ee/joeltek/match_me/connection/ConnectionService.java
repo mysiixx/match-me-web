@@ -2,14 +2,11 @@ package ee.joeltek.match_me.connection;
 
 import java.util.List;
 
-import ee.joeltek.match_me.chat.Chat;
-import ee.joeltek.match_me.chat.ChatRepository;
-import ee.joeltek.match_me.chat.ChatService;
-import ee.joeltek.match_me.profile.ProfileImageResolver;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ee.joeltek.match_me.chat.ChatService;
 import ee.joeltek.match_me.common.BusinessRuleException;
 import ee.joeltek.match_me.common.InvalidOperationException;
 import ee.joeltek.match_me.common.ResourceExistsException;
@@ -19,18 +16,10 @@ import ee.joeltek.match_me.profile.UserProfile;
 import ee.joeltek.match_me.profile.UserProfileRepository;
 import ee.joeltek.match_me.recommendation.RecommendationRepository;
 import ee.joeltek.match_me.user.UserRepository;
-import ee.joeltek.match_me.connection.dto.UserSummaryDto;
-import ee.joeltek.match_me.connection.dto.ConnectionWithUserResponse;
-
-import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class ConnectionService {
     private final RecommendationRepository recommendationRepository;
@@ -38,58 +27,17 @@ public class ConnectionService {
     private final UserRepository userRepository;
     private final UserProfileRepository profileRepository;
     private final ChatService chatService;
-    private final ProfileImageResolver profileImageResolver;
 
-    public List<ConnectionEntity> getAllAccepted(Long userId) {
-        return connectionRepository.findAllAcceptedForUser(ConnectionStatus.ACCEPTED, userId);
+    public List<ConnectionEntity> getAllAccepted(Long currentUserId) {
+        return connectionRepository.findAllAcceptedForUser(ConnectionStatus.ACCEPTED, currentUserId);
     }
 
-    public List<ConnectionEntity> getAllPendingRequests(Long receiverId) {
-        return connectionRepository.findAllByReceiverIdAndStatus(receiverId, ConnectionStatus.PENDING);
+    public List<ConnectionEntity> getAllIncomingRequests(Long currentUserId) {
+        return connectionRepository.findAllByReceiverIdAndStatus(currentUserId, ConnectionStatus.PENDING);
     }
 
-    public List<ConnectionEntity> getAllSentRequests(Long senderId) {
-        return connectionRepository.findAllBySenderIdAndStatus(senderId, ConnectionStatus.PENDING);
-    }
-
-    public List<ConnectionWithUserResponse> getAcceptedConnectionsWithProfiles(Long currentUserId) {
-        List<ConnectionEntity> connections = connectionRepository.findAllAcceptedForUser(ConnectionStatus.ACCEPTED, currentUserId);
-
-        // Find the IDs of everyone the current user is connected to
-        List<Long> otherUserIds = connections.stream()
-                .map(c -> c.getSenderId().equals(currentUserId) ? c.getReceiverId() : c.getSenderId())
-                .toList();
-
-        return mapConnectionsToUsers(connections, currentUserId, otherUserIds);
-    }
-
-    public List<ConnectionWithUserResponse> getIncomingRequestsWithProfiles(Long currentUserId) {
-        List<ConnectionEntity> connections = connectionRepository.findAllByReceiverIdAndStatus(currentUserId, ConnectionStatus.PENDING);
-        List<Long> senderIds = connections.stream().map(ConnectionEntity::getSenderId).toList();
-
-        return mapConnectionsToUsers(connections, currentUserId, senderIds);
-    }
-
-    public List<ConnectionWithUserResponse> getSentRequestsWithProfiles(Long currentUserId) {
-        List<ConnectionEntity> connections = connectionRepository.findAllBySenderIdAndStatus(currentUserId, ConnectionStatus.PENDING);
-        List<Long> receiverIds = connections.stream().map(ConnectionEntity::getReceiverId).toList();
-
-        return mapConnectionsToUsers(connections, currentUserId, receiverIds);
-    }
-
-    // --- Helper Method to Bulk Fetch Profiles ---
-    private List<ConnectionWithUserResponse> mapConnectionsToUsers(List<ConnectionEntity> connections, Long currentUserId, List<Long> targetUserIds) {
-        if (targetUserIds.isEmpty()) return List.of();
-
-        Map<Long, UserProfile> profileMap = profileRepository.findAllById(targetUserIds).stream()
-                .collect(Collectors.toMap(UserProfile::getUserId, p -> p));
-
-        return connections.stream().map(c -> {
-            Long otherUserId = c.getSenderId().equals(currentUserId) ? c.getReceiverId() : c.getSenderId();
-            UserProfile profile = profileMap.get(otherUserId);
-            String profilePictureUrl = profileImageResolver.resolveProfileImageUrl(profile);
-            return new ConnectionWithUserResponse(c, new UserSummaryDto(profile, profilePictureUrl));
-        }).toList();
+    public List<ConnectionEntity> getAllSentRequests(Long currentUserId) {
+        return connectionRepository.findAllBySenderIdAndStatus(currentUserId, ConnectionStatus.PENDING);
     }
 
     @Transactional
@@ -134,9 +82,11 @@ public class ConnectionService {
 
     // Accept pending request and create chat between users
     @Transactional
-    public ConnectionEntity acceptConnection(Long connectionId, Long currentUserId) {
-        ConnectionEntity connection = connectionRepository.findById(connectionId)
-                .orElseThrow(() -> new ResourceNotFoundException("Connection request not found"));
+    public ConnectionEntity acceptConnection(Long targetUserId, Long currentUserId) {
+        ConnectionEntity connection = connectionRepository
+            .findBySenderIdAndReceiverIdAndStatus(currentUserId, targetUserId, ConnectionStatus.PENDING)
+            .or(() -> connectionRepository.findBySenderIdAndReceiverIdAndStatus(targetUserId, currentUserId, ConnectionStatus.PENDING))
+            .orElseThrow(() -> new ResourceNotFoundException("Connection request not found"));
 
         if (!connection.getReceiverId().equals(currentUserId))
             throw new UnauthorizedOperationException("Only the receiver can respond to this request");
@@ -151,9 +101,10 @@ public class ConnectionService {
 
     // Reject pending request
     @Transactional
-    public ConnectionEntity rejectConnection(Long connectionId, Long currentUserId) {
-        ConnectionEntity connection = connectionRepository.findByIdAndStatus(connectionId, ConnectionStatus.PENDING)
-                .orElseThrow(() -> new ResourceNotFoundException("Connection request not found"));
+    public ConnectionEntity rejectConnection(Long targetUserId, Long currentUserId) {
+        ConnectionEntity connection = connectionRepository.findBySenderIdAndReceiverIdAndStatus(currentUserId, targetUserId, ConnectionStatus.PENDING)
+            .or(() -> connectionRepository.findBySenderIdAndReceiverIdAndStatus(targetUserId, currentUserId, ConnectionStatus.PENDING))
+            .orElseThrow(() -> new ResourceNotFoundException("Connection request not found"));
 
         if (!connection.getReceiverId().equals(currentUserId))
             throw new UnauthorizedOperationException("Only the receiver can respond to this request");
@@ -164,13 +115,11 @@ public class ConnectionService {
 
     // Disconnect accepted connection by changing status to REJECTED /maybe change in the future
     @Transactional
-    public void disconnectConnection(Long connectionId, Long currentUserId) {
-        ConnectionEntity connection = connectionRepository.findById(connectionId)
-                .orElseThrow(() -> new ResourceNotFoundException("Connection not found"));
-
-        if (!connection.getReceiverId().equals(currentUserId) && !connection.getSenderId().equals(currentUserId)) {
-            throw new UnauthorizedOperationException("You are not part of this connection");
-        }
+    public void disconnectConnection(Long targetUserId, Long currentUserId) {
+        ConnectionEntity connection = connectionRepository
+            .findBySenderIdAndReceiverId(currentUserId, targetUserId)
+            .or(() -> connectionRepository.findBySenderIdAndReceiverId(targetUserId, currentUserId))
+            .orElseThrow(() -> new ResourceNotFoundException("Connection not found"));
 
         if (connection.getStatus() == ConnectionStatus.REJECTED) {
             throw new BusinessRuleException("This connection has already been cancelled or rejected.");
@@ -190,18 +139,12 @@ public class ConnectionService {
     }
 
     public boolean hasOutstandingConnectionRequest(Long requesterUserId, Long targetUserId) {
-        return connectionRepository.existsBySenderIdAndReceiverIdAndStatus(requesterUserId, targetUserId, ConnectionStatus.PENDING) || connectionRepository.existsBySenderIdAndReceiverIdAndStatus(targetUserId, requesterUserId, ConnectionStatus.PENDING);
+        return connectionRepository.existsBySenderIdAndReceiverIdAndStatus(requesterUserId, targetUserId, ConnectionStatus.PENDING)
+            || connectionRepository.existsBySenderIdAndReceiverIdAndStatus(targetUserId, requesterUserId, ConnectionStatus.PENDING);
     }
 
     public boolean isConnected(Long requesterUserId, Long targetUserId) {
-        return connectionRepository.existsBySenderIdAndReceiverIdAndStatus(requesterUserId, targetUserId, ConnectionStatus.ACCEPTED) || connectionRepository.existsBySenderIdAndReceiverIdAndStatus(targetUserId, requesterUserId, ConnectionStatus.ACCEPTED);
-    }
-
-    public List<Long> getUsersWithPendingOrAcceptedConnection(Long userId) {
-        List<ConnectionStatus> statusesToConsider = List.of(
-                ConnectionStatus.ACCEPTED,
-                ConnectionStatus.PENDING
-        );
-        return connectionRepository.findConnectedAndPendingUserIdsByUserId(userId, statusesToConsider);
+        return connectionRepository.existsBySenderIdAndReceiverIdAndStatus(requesterUserId, targetUserId, ConnectionStatus.ACCEPTED)
+            || connectionRepository.existsBySenderIdAndReceiverIdAndStatus(targetUserId, requesterUserId, ConnectionStatus.ACCEPTED);
     }
 }

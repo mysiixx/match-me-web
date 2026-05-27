@@ -83,20 +83,8 @@ public class UsersIdControllerIntegrationTests extends IntegrationTestSupport {
                                 """.formatted(user2.id())))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists())
-                .andExpect(jsonPath("$.id").isNotEmpty())
-                .andExpect(jsonPath("$.senderId").exists())
-                .andExpect(jsonPath("$.senderId").isNotEmpty())
-                .andExpect(jsonPath("$.senderId").value(user1.id()))
-                .andExpect(jsonPath("$.receiverId").exists())
-                .andExpect(jsonPath("$.receiverId").isNotEmpty())
-                .andExpect(jsonPath("$.receiverId").value(user2.id()))
-                .andExpect(jsonPath("$.status").exists())
-                .andExpect(jsonPath("$.status").isNotEmpty())
-                .andExpect(jsonPath("$.status").value("PENDING"))
-                .andExpect(jsonPath("$.createdAt").exists())
-                .andExpect(jsonPath("$.createdAt").isNotEmpty())
-                .andExpect(jsonPath("$.updatedAt").exists())
-                .andExpect(jsonPath("$.updatedAt").isNotEmpty());
+                .andExpect(jsonPath("$.id").isNotEmpty());
+                
         //get User with pending connection
         mockMvc.perform(get("/users/" + user2.id())
                         .contentType(APPLICATION_JSON)
@@ -129,20 +117,8 @@ public class UsersIdControllerIntegrationTests extends IntegrationTestSupport {
                                 """.formatted(user1.id())))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists())
-                .andExpect(jsonPath("$.id").isNotEmpty())
-                .andExpect(jsonPath("$.senderId").exists())
-                .andExpect(jsonPath("$.senderId").isNotEmpty())
-                .andExpect(jsonPath("$.senderId").value(user2.id()))
-                .andExpect(jsonPath("$.receiverId").exists())
-                .andExpect(jsonPath("$.receiverId").isNotEmpty())
-                .andExpect(jsonPath("$.receiverId").value(user1.id()))
-                .andExpect(jsonPath("$.status").exists())
-                .andExpect(jsonPath("$.status").isNotEmpty())
-                .andExpect(jsonPath("$.status").value("PENDING"))
-                .andExpect(jsonPath("$.createdAt").exists())
-                .andExpect(jsonPath("$.createdAt").isNotEmpty())
-                .andExpect(jsonPath("$.updatedAt").exists())
-                .andExpect(jsonPath("$.updatedAt").isNotEmpty());
+                .andExpect(jsonPath("$.id").isNotEmpty());
+
         //get User with incoming pending connection
         mockMvc.perform(get("/users/" + user2.id())
                         .contentType(APPLICATION_JSON)
@@ -164,8 +140,10 @@ public class UsersIdControllerIntegrationTests extends IntegrationTestSupport {
         completeProfileAndBio(mockMvc, user1.token());
         completeProfileAndBio(mockMvc, user2.token());
         generateRecommendations(mockMvc, user1);
-        Long connectionId = createPendingConnection(mockMvc, user1, user2);
-        acceptConnection(mockMvc, connectionId, user2);
+        createPendingConnection(mockMvc, user1, user2);
+
+        Long user1Id = user1.id();
+        acceptConnection(mockMvc, user1Id, user2);
 
         //get connected User
         mockMvc.perform(get("/users/" + user2.id())

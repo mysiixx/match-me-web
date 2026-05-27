@@ -113,8 +113,8 @@ public class UsersIdProfileControllerIntegrationTests extends IntegrationTestSup
 
         generateRecommendations(mockMvc, user1);
 
-        Long connectionId = createPendingConnection(mockMvc, user1, user2);
-        acceptConnection(mockMvc, connectionId, user2);
+        createPendingConnection(mockMvc, user1, user2);
+        acceptConnection(mockMvc, user1.id(), user2);
 
         mockMvc.perform(get("/users/" + user2.id() + "/profile")
                         .contentType(APPLICATION_JSON)

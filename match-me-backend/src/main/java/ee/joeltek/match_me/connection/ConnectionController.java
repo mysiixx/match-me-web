@@ -19,7 +19,6 @@ import ee.joeltek.match_me.common.BusinessRuleException;
 import ee.joeltek.match_me.connection.dto.ConnectionCreateRequest;
 import ee.joeltek.match_me.connection.dto.ConnectionResponse;
 import ee.joeltek.match_me.connection.dto.ConnectionUpdateRequest;
-import ee.joeltek.match_me.connection.dto.ConnectionWithUserResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -34,39 +33,55 @@ public class ConnectionController {
     private final ConnectionService connectionService;
 
     @GetMapping
-    public ResponseEntity<List<ConnectionWithUserResponse>> getAllAccepted(JwtAuthenticationToken auth) {
+    public ResponseEntity<List<ConnectionResponse>> getAccepted(JwtAuthenticationToken auth) {
         Long currentUserId = Long.valueOf(auth.getToken().getSubject());
-        return ResponseEntity.ok(connectionService.getAcceptedConnectionsWithProfiles(currentUserId));
+
+        return ResponseEntity.ok(
+            connectionService.getAllAccepted(currentUserId).stream()
+                .map(e -> mapEntityToResponse(e, currentUserId))
+                .toList()
+        );
     }
 
     @GetMapping("/requests")
-    public ResponseEntity<List<ConnectionWithUserResponse>> getIncomingRequests(JwtAuthenticationToken auth) {
+    public ResponseEntity<List<ConnectionResponse>> getIncomingRequests(JwtAuthenticationToken auth) {
         Long currentUserId = Long.valueOf(auth.getToken().getSubject());
-        return ResponseEntity.ok(connectionService.getIncomingRequestsWithProfiles(currentUserId));
+
+        return ResponseEntity.ok(
+            connectionService.getAllIncomingRequests(currentUserId).stream()
+                .map(e -> mapEntityToResponse(e, currentUserId))
+                .toList()
+        );
     }
 
     @GetMapping("/requests/sent")
-    public ResponseEntity<List<ConnectionWithUserResponse>> getSentRequests(JwtAuthenticationToken auth) {
+    public ResponseEntity<List<ConnectionResponse>> getSentRequests(JwtAuthenticationToken auth) {
         Long currentUserId = Long.valueOf(auth.getToken().getSubject());
-        return ResponseEntity.ok(connectionService.getSentRequestsWithProfiles(currentUserId));
+
+        return ResponseEntity.ok(
+            connectionService.getAllSentRequests(currentUserId).stream()
+                .map(e -> mapEntityToResponse(e, currentUserId))
+                .toList()
+        );
     }
 
     @PostMapping
     public ResponseEntity<ConnectionResponse> requestConnection(@Valid @RequestBody ConnectionCreateRequest dto, JwtAuthenticationToken auth) {
-        Long senderId = Long.valueOf(auth.getToken().getSubject());
+        Long currentUserId = Long.valueOf(auth.getToken().getSubject());
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(
-                    new ConnectionResponse(
-                        connectionService.requestConnection(senderId, dto.getTargetUserId())
-                ));
+                    mapEntityToResponse(
+                       connectionService.requestConnection(currentUserId, dto.getTargetUserId()), currentUserId
+                    )
+                );
     }
 
     // Accept or reject pending request
-    @PatchMapping("/{connectionId}")
+    @PatchMapping("/{targetUserId}")
     public ResponseEntity<ConnectionResponse> updateConnection(
-            @PathVariable("connectionId") @Positive Long connectionId,
+            @PathVariable("targetUserId") @Positive Long targetUserId,
             @Valid @RequestBody ConnectionUpdateRequest dto,
             JwtAuthenticationToken auth) {
 
@@ -74,11 +89,13 @@ public class ConnectionController {
         System.out.println(currentUserId);
 
         ConnectionResponse response = switch(dto.getStatus()) {
-            case ACCEPTED -> new ConnectionResponse(
-                connectionService.acceptConnection(connectionId, currentUserId)
+            case ACCEPTED -> mapEntityToResponse(
+                connectionService.acceptConnection(targetUserId, currentUserId),
+                currentUserId
             );
-            case REJECTED -> new ConnectionResponse(
-                connectionService.rejectConnection(connectionId, currentUserId)
+            case REJECTED -> mapEntityToResponse(
+                connectionService.rejectConnection(targetUserId, currentUserId),
+                currentUserId
             );
             default -> throw new BusinessRuleException(
                 "Invalid status transition: " + dto.getStatus()
@@ -89,11 +106,18 @@ public class ConnectionController {
     }
 
     // Disconnect accepted connection
-    @DeleteMapping("/{connectionId}")
-    public ResponseEntity<Void> disconnectConnection(@PathVariable("connectionId") @Positive @NotNull Long connectionId, JwtAuthenticationToken auth) {
+    @DeleteMapping("/{targetUserId}")
+    public ResponseEntity<Void> disconnectConnection(@PathVariable("targetUserId") @Positive @NotNull Long targetUserId, JwtAuthenticationToken auth) {
         Long currentUserId = Long.valueOf(auth.getToken().getSubject());
 
-        connectionService.disconnectConnection(connectionId, currentUserId);
+        connectionService.disconnectConnection(targetUserId, currentUserId);
         return ResponseEntity.noContent().build();
+    }
+
+    // Get other user id and create response
+    private ConnectionResponse mapEntityToResponse(ConnectionEntity entity, Long currentUserId) {
+        Long otherUserId = entity.getSenderId().equals(currentUserId) ? entity.getReceiverId() : entity.getSenderId();
+        
+        return new ConnectionResponse(otherUserId);
     }
 }

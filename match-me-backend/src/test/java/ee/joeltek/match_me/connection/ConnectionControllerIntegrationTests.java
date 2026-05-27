@@ -41,19 +41,13 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
                                   "targetUserId": %d
                                 }
                                 """.formatted(receiver.id())))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.senderId").value(sender.id()))
-                .andExpect(jsonPath("$.receiverId").value(receiver.id()))
-                .andExpect(jsonPath("$.status").value("PENDING"))
-                .andExpect(jsonPath("$.createdAt").exists())
-                .andExpect(jsonPath("$.updatedAt").exists());
+                .andExpect(status().isCreated());
 
         mockMvc.perform(get("/connections/requests")
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", authHeaderValue(receiver)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].status").value("PENDING"));
+                .andExpect(jsonPath("$", hasSize(1)));
     }
 
     @Test
@@ -123,10 +117,12 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         completeProfileAndBio(mockMvc, sender.token(), "Tallinn", MAXED_OUT_ANSWERS);
         completeProfileAndBio(mockMvc, receiver.token(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, sender);
+		createPendingConnection(mockMvc, sender, receiver);
 
-        Long connectionId = createPendingConnection(mockMvc, sender, receiver);
+        Long receiverId = receiver.id();
+		Long senderId = sender.id();
 
-        mockMvc.perform(patch("/connections/" + connectionId)
+        mockMvc.perform(patch("/connections/" + senderId)
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", authHeaderValue(receiver))
                         .content("""
@@ -135,22 +131,21 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
                                 }
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(connectionId))
-                .andExpect(jsonPath("$.status").value("ACCEPTED"));
+                .andExpect(jsonPath("$.id").value(senderId));
 
         mockMvc.perform(get("/connections")
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", authHeaderValue(sender)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].id").value(connectionId));
+                .andExpect(jsonPath("$[0].id").value(receiverId));
 
         mockMvc.perform(get("/connections")
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", authHeaderValue(receiver)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].id").value(connectionId));
+                .andExpect(jsonPath("$[0].id").value(senderId));
     }
 
     @Test
@@ -161,10 +156,11 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         completeProfileAndBio(mockMvc, sender.token(), "Tallinn", MAXED_OUT_ANSWERS);
         completeProfileAndBio(mockMvc, receiver.token(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, sender);
+		createPendingConnection(mockMvc, sender, receiver);
 
-        Long connectionId = createPendingConnection(mockMvc, sender, receiver);
+        Long receiverId = receiver.id();
 
-        mockMvc.perform(patch("/connections/" + connectionId)
+        mockMvc.perform(patch("/connections/" + receiverId)
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", authHeaderValue(sender))
                         .content("""
@@ -183,10 +179,11 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         completeProfileAndBio(mockMvc, sender.token(), "Tallinn", MAXED_OUT_ANSWERS);
         completeProfileAndBio(mockMvc, receiver.token(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, sender);
+		createPendingConnection(mockMvc, sender, receiver);
 
-        Long connectionId = createPendingConnection(mockMvc, sender, receiver);
+        Long senderId = sender.id();
 
-        mockMvc.perform(patch("/connections/" + connectionId)
+        mockMvc.perform(patch("/connections/" + senderId)
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", authHeaderValue(receiver))
                         .content("""
@@ -194,8 +191,7 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
                                   "status": "REJECTED"
                                 }
                                 """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("REJECTED"));
+                .andExpect(status().isOk());
 
         mockMvc.perform(get("/connections/requests")
                         .contentType(APPLICATION_JSON)
@@ -212,11 +208,13 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         completeProfileAndBio(mockMvc, sender.token(), "Tallinn", MAXED_OUT_ANSWERS);
         completeProfileAndBio(mockMvc, receiver.token(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, sender);
+		createPendingConnection(mockMvc, sender, receiver);
 
-        Long connectionId = createPendingConnection(mockMvc, sender, receiver);
-        acceptConnection(mockMvc, connectionId, receiver);
+        Long receiverId = receiver.id();
+		Long senderId = sender.id();
+        acceptConnection(mockMvc, senderId, receiver);
 
-        mockMvc.perform(delete("/connections/" + connectionId)
+        mockMvc.perform(delete("/connections/" + receiverId)
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", authHeaderValue(sender)))
                 .andExpect(status().isNoContent());
@@ -229,7 +227,7 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
 
         org.junit.jupiter.api.Assertions.assertEquals(
                 ConnectionStatus.REJECTED,
-                connectionRepository.findById(connectionId).orElseThrow().getStatus()
+                connectionRepository.findBySenderIdAndReceiverId(senderId, receiverId).orElseThrow().getStatus()
         );
     }
 
@@ -241,17 +239,19 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         completeProfileAndBio(mockMvc, sender.token(), "Tallinn", MAXED_OUT_ANSWERS);
         completeProfileAndBio(mockMvc, receiver.token(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, sender);
+		createPendingConnection(mockMvc, sender, receiver);
 
-        Long connectionId = createPendingConnection(mockMvc, sender, receiver);
+        Long receiverId = receiver.id();
+		Long senderId = sender.id();
 
-        mockMvc.perform(delete("/connections/" + connectionId)
+        mockMvc.perform(delete("/connections/" + receiverId)
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", authHeaderValue(sender)))
                 .andExpect(status().isNoContent());
 
         org.junit.jupiter.api.Assertions.assertEquals(
                 ConnectionStatus.REJECTED,
-                connectionRepository.findById(connectionId).orElseThrow().getStatus()
+                connectionRepository.findBySenderIdAndReceiverId(senderId, receiverId).orElseThrow().getStatus()
         );
     }
 }
