@@ -111,8 +111,9 @@ public class UsersIdBioControllerIntegrationTests extends IntegrationTestSupport
 
         generateRecommendations(mockMvc, user1);
 
-        Long connectionId = createPendingConnection(mockMvc, user1, user2);
-        acceptConnection(mockMvc, connectionId, user2);
+        createPendingConnection(mockMvc, user1, user2);
+        Long user1Id = user1.id();
+        acceptConnection(mockMvc, user1Id, user2);
 
         mockMvc.perform(get("/users/" + user2.id() + "/bio")
                         .contentType(APPLICATION_JSON)
