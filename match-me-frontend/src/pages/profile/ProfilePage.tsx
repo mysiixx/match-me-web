@@ -1,5 +1,5 @@
 import { type ChangeEvent, useEffect, useState, type SyntheticEvent } from "react";
-import { getToken } from "../../features/auth/authStorage";
+import { getAccessToken } from "../../features/auth/authStorage";
 import { deleteProfilePicture, getProfile, updateProfile, updateProfilePicture } from "../../api/profile.ts";
 import type { UpdateProfileRequestType, UserProfileType } from "../../api/profile.ts";
 import { getMyLocation, updateMyLocation } from "../../api/location.ts";
@@ -17,7 +17,7 @@ import { ESTONIAN_CITIES } from "../../data/cities.ts";
 
 function ProfilePage() {
     const navigate = useNavigate();
-    const token = getToken();
+    const accessToken = getAccessToken();
     const { updateUserSummary } = useAuth();
     const refreshOnboardingStatus = useOnboarding().refreshOnboardingStatus;
 
@@ -50,11 +50,11 @@ function ProfilePage() {
 
     useEffect(() => {
         async function fetchData() {
-            if (!token) return;
+            if (!accessToken) return;
             try {
                 const [profileRes, locationRes] = await Promise.allSettled([
-                    getProfile(token),
-                    getMyLocation(token)
+                    getProfile(accessToken),
+                    getMyLocation(accessToken)
                 ]);
 
                 let savedCityName = "";
@@ -101,7 +101,7 @@ function ProfilePage() {
             }
         }
         void fetchData();
-    }, [token]);
+    }, [accessToken]);
 
     function handleChange(e: ChangeEvent<HTMLInputElement>) {
         const { name, value } = e.target;
@@ -109,7 +109,7 @@ function ProfilePage() {
     }
 
     async function handlePictureChange(e: ChangeEvent<HTMLInputElement>) {
-        if (!token) return;
+        if (!accessToken) return;
 
         const file = e.target.files?.[0];
         e.target.value = "";
@@ -120,7 +120,7 @@ function ProfilePage() {
         setSuccessMessage("");
 
         try {
-            const updatedProfile = await updateProfilePicture(token, file);
+            const updatedProfile = await updateProfilePicture(accessToken, file);
             setFullProfile(updatedProfile);
             updateUserSummary({
                 displayName: updatedProfile.displayName,
@@ -136,14 +136,14 @@ function ProfilePage() {
     }
 
     async function handleRemovePicture() {
-        if (!token) return;
+        if (!accessToken) return;
 
         setIsPictureSaving(true);
         setError("");
         setSuccessMessage("");
 
         try {
-            const updatedProfile = await deleteProfilePicture(token);
+            const updatedProfile = await deleteProfilePicture(accessToken);
             setFullProfile(updatedProfile);
             updateUserSummary({
                 displayName: updatedProfile.displayName,
@@ -159,7 +159,7 @@ function ProfilePage() {
     }
 
     async function handleSave() {
-        if (!token) return;
+        if (!accessToken) return;
 
         // VALIDATION: Block save if no city is selected
         if (!locationData.selectedCity) {
@@ -185,7 +185,7 @@ function ProfilePage() {
             }
 
             // 2. Save Profile
-            const updatedProfile = await updateProfile(token, profilePayload);
+            const updatedProfile = await updateProfile(accessToken, profilePayload);
             setFullProfile(updatedProfile);
             updateUserSummary({
                 displayName: updatedProfile.displayName,
@@ -195,7 +195,7 @@ function ProfilePage() {
             // 3. Save Location logic based on the toggle
             const isUsingGps = locationData.gpsEnabled && locationData.gpsLatitude !== null && locationData.gpsLongitude !== null;
 
-            await updateMyLocation(token, {
+            await updateMyLocation(accessToken, {
                 latitude: isUsingGps ? locationData.gpsLatitude! : locationData.selectedCity.latitude,
                 longitude: isUsingGps ? locationData.gpsLongitude! : locationData.selectedCity.longitude,
                 preferredRadiusMeters: locationData.preferredRadiusMeters,

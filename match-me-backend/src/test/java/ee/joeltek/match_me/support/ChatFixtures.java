@@ -19,7 +19,7 @@ public final class ChatFixtures extends IntegrationTestSupport {
     public static Long createChat(MockMvc mockMvc, RegisteredUser initiator, RegisteredUser target) throws Exception {
         MvcResult result = mockMvc.perform(post("/chats")
                         .contentType(APPLICATION_JSON)
-                        .header("Authorization", "Bearer " + initiator.token())
+                        .header("Authorization", "Bearer " + initiator.accessToken())
                         .content("""
                                 {
                                   "targetUserId": %d
@@ -32,8 +32,8 @@ public final class ChatFixtures extends IntegrationTestSupport {
     }
 
     public static Long createAcceptedConnectionAndChat(MockMvc mockMvc, RegisteredUser initiator, RegisteredUser target) throws Exception {
-        completeProfileAndBio(mockMvc, initiator.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, target.token(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, initiator.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, target.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, initiator);
         createPendingConnection(mockMvc, initiator, target);
 
@@ -46,7 +46,7 @@ public final class ChatFixtures extends IntegrationTestSupport {
     public static Long sendMessage(MockMvc mockMvc, RegisteredUser sender, Long chatId, String content) throws Exception {
         MvcResult result = mockMvc.perform(post("/chats/" + chatId + "/messages")
                         .contentType(APPLICATION_JSON)
-                        .header("Authorization", "Bearer " + sender.token())
+                        .header("Authorization", "Bearer " + sender.accessToken())
                         .content("""
                                 {
                                   "content": "%s"

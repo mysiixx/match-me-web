@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    container_name: match-me-db
+    environment:
+      POSTGRES_DB: matchme
+      POSTGRES_USER: matchme
+      POSTGRES_PASSWORD: matchme
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U matchme -d matchme"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./match-me-backend
+    container_name: match-me-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/matchme
+      SPRING_DATASOURCE_USERNAME: matchme
+      SPRING_DATASOURCE_PASSWORD: matchme
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      JWT_PUBLIC_KEY_PATH: file:/app/JWT-keys/public.key
+      JWT_PRIVATE_KEY_PATH: file:/app/JWT-keys/private.key
+      APP_UPLOAD_DIR: /app/uploads/avatars
+      APP_UPLOAD_URL_PREFIX: /uploads/avatars
+      FRONTENDURL: http://localhost:3000
+    ports:
+      - "8081:8080"
+    volumes:
+      - backend-uploads:/app/uploads
+      - jwt-keys:/app/JWT-keys
+
+  frontend:
+    build:
+      context: ./match-me-frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8081
+        VITE_WS_BASE_URL: ws://localhost:8081/ws/chat
+    container_name: match-me-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  postgres-data:
+  backend-uploads:
+  jwt-keys:

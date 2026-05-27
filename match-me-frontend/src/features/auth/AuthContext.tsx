@@ -3,7 +3,7 @@ import type {GetMeResponseType} from "../../api/auth.ts";
 
 
 export type AuthContextType = {
-    token: string | null;
+    accessToken: string | null;
     isAuthenticated: boolean;
     isAuthLoading: boolean;
     userSummary: GetMeResponseType | null,

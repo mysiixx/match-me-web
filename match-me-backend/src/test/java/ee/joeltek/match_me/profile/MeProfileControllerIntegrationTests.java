@@ -23,7 +23,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
     @Test
     void getMyProfileReturnsCurrentUsersProfile() throws Exception {
         RegisteredUser user = registerAndLogin();
-        ProfileFixtureData expected = completeProfile(mockMvc, user.token());
+        ProfileFixtureData expected = completeProfile(mockMvc, user.accessToken());
 
         mockMvc.perform(get("/me/profile")
                         .contentType(APPLICATION_JSON)
@@ -40,7 +40,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
     @Test
     void getMyProfileWithoutTokenReturns401() throws Exception {
         RegisteredUser user = registerAndLogin();
-        completeProfile(mockMvc, user.token());
+        completeProfile(mockMvc, user.accessToken());
 
         mockMvc.perform(get("/me/profile")
                         .contentType(APPLICATION_JSON)
@@ -55,7 +55,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
     @Test
     void updateMyProfileFirstTimeReturnsUpdatedProfile() throws Exception {
         RegisteredUser user = registerAndLogin();
-        completeProfile(mockMvc, user.token());
+        completeProfile(mockMvc, user.accessToken());
         Map<String, String> profileUpdateData = new HashMap<>();
         profileUpdateData.put("displayName", "John Doe");
         profileUpdateData.put("firstName", "John");
@@ -64,7 +64,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
         profileUpdateData.put("city", "London");
         profileUpdateData.put("aboutMe", "Nothing to say.");
 
-        updateProfile(mockMvc, user.token(), profileUpdateData);
+        updateProfile(mockMvc, user.accessToken(), profileUpdateData);
 
         mockMvc.perform(get("/me/profile")
                         .contentType(APPLICATION_JSON)
@@ -89,13 +89,13 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
         profileUpdateData.put("city", "London");
         profileUpdateData.put("aboutMe", "Nothing to say.");
 
-        updateProfile(mockMvc, user.token(), profileUpdateData);
+        updateProfile(mockMvc, user.accessToken(), profileUpdateData);
 
         Map<String, String> profileUpdatePartialData = new HashMap<>();
         profileUpdatePartialData.put("lastName", "Denver");
         profileUpdatePartialData.put("birthDate", "1943-12-31");
 
-        updateProfile(mockMvc, user.token(), profileUpdatePartialData);
+        updateProfile(mockMvc, user.accessToken(), profileUpdatePartialData);
 
         mockMvc.perform(get("/me/profile")
                         .contentType(APPLICATION_JSON)
@@ -120,7 +120,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
         profileUpdateData.put("city", "London");
         profileUpdateData.put("aboutMe", "Nothing to say.");
 
-        updateProfile(mockMvc, user1.token(), profileUpdateData);
+        updateProfile(mockMvc, user1.accessToken(), profileUpdateData);
 
         RegisteredUser user2 = registerAndLogin();
         Map<String, String> profileUpdateData2 = new HashMap<>();
@@ -156,7 +156,7 @@ public class MeProfileControllerIntegrationTests extends IntegrationTestSupport 
     @Test
     void updateMyProfileWithInvalidBodyReturns400() throws Exception {
         RegisteredUser user = registerAndLogin();
-        completeProfile(mockMvc, user.token());
+        completeProfile(mockMvc, user.accessToken());
 
         mockMvc.perform(patch("/me/profile")
                         .contentType(APPLICATION_JSON)

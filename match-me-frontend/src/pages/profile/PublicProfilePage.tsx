@@ -12,7 +12,7 @@ import UserAvatar from "../../components/user/UserAvatar.tsx";
 
 function PublicProfilePage() {
     const { id } = useParams<{ id: string }>(); // Grabs the ID from the URL
-    const { token, userSummary } = useAuth();
+    const { accessToken, userSummary } = useAuth();
     const navigate = useNavigate();
 
     const [isLoading, setIsLoading] = useState(true);
@@ -21,10 +21,10 @@ function PublicProfilePage() {
 
     useEffect(() => {
         async function fetchProfile() {
-            if (!token || !id) return;
+            if (!accessToken || !id) return;
 
             try {
-                const data = await getPublicProfile(token, id);
+                const data = await getPublicProfile(accessToken, id);
                 setProfile(data);
             } catch (err) {
                 setError("Could not load this profile. " + (err as Error).message);
@@ -33,13 +33,13 @@ function PublicProfilePage() {
             }
         }
         void fetchProfile();
-    }, [token, id]);
+    }, [accessToken, id]);
 
     const handleMessageClick = async () => {
-        if (!token || !profile?.id) return;
+        if (!accessToken || !profile?.id) return;
 
         try {
-            const chat = await createOrResumeChat(token, profile.id);
+            const chat = await createOrResumeChat(accessToken, profile.id);
             if (chat && chat.id) {
                 navigate(`/chats/${chat.id}`);
             }

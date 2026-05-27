@@ -28,8 +28,8 @@ public class UsersIdControllerIntegrationTests extends IntegrationTestSupport {
         RegisteredUser user1 = registerAndLogin();
         RegisteredUser user2 = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, user1.token());
-        completeProfileAndBio(mockMvc, user2.token());
+        completeProfileAndBio(mockMvc, user1.accessToken());
+        completeProfileAndBio(mockMvc, user2.accessToken());
         //get user info
         mockMvc.perform(get("/users/" + user2.id())
                         .contentType(APPLICATION_JSON)
@@ -45,8 +45,8 @@ public class UsersIdControllerIntegrationTests extends IntegrationTestSupport {
         RegisteredUser user1 = registerAndLogin();
         RegisteredUser user2 = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, user1.token());
-        completeProfileAndBio(mockMvc, user2.token());
+        completeProfileAndBio(mockMvc, user1.accessToken());
+        completeProfileAndBio(mockMvc, user2.accessToken());
 
         generateRecommendations(mockMvc, user1);
 
@@ -69,8 +69,8 @@ public class UsersIdControllerIntegrationTests extends IntegrationTestSupport {
         RegisteredUser user1 = registerAndLogin();
         RegisteredUser user2 = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, user1.token());
-        completeProfileAndBio(mockMvc, user2.token());
+        completeProfileAndBio(mockMvc, user1.accessToken());
+        completeProfileAndBio(mockMvc, user2.accessToken());
         generateRecommendations(mockMvc, user1);
         //request connection
         mockMvc.perform(post("/connections")
@@ -103,8 +103,8 @@ public class UsersIdControllerIntegrationTests extends IntegrationTestSupport {
         RegisteredUser user1 = registerAndLogin();
         RegisteredUser user2 = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, user1.token());
-        completeProfileAndBio(mockMvc, user2.token());
+        completeProfileAndBio(mockMvc, user1.accessToken());
+        completeProfileAndBio(mockMvc, user2.accessToken());
         generateRecommendations(mockMvc, user2);
         //user 2 requests connection
         mockMvc.perform(post("/connections")
@@ -137,8 +137,8 @@ public class UsersIdControllerIntegrationTests extends IntegrationTestSupport {
         RegisteredUser user1 = registerAndLogin();
         RegisteredUser user2 = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, user1.token());
-        completeProfileAndBio(mockMvc, user2.token());
+        completeProfileAndBio(mockMvc, user1.accessToken());
+        completeProfileAndBio(mockMvc, user2.accessToken());
         generateRecommendations(mockMvc, user1);
         createPendingConnection(mockMvc, user1, user2);
 
@@ -163,8 +163,8 @@ public class UsersIdControllerIntegrationTests extends IntegrationTestSupport {
         RegisteredUser user1 = registerAndLogin();
         RegisteredUser user2 = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, user1.token());
-        completeProfileAndBio(mockMvc, user2.token());
+        completeProfileAndBio(mockMvc, user1.accessToken());
+        completeProfileAndBio(mockMvc, user2.accessToken());
 
         //get User
         mockMvc.perform(get("/users/" + user2.id())

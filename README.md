@@ -37,12 +37,52 @@ docs/common/         Assignment and review notes
 
 ## Requirements
 
+For Docker setup:
+
+- Docker Desktop or Docker Engine with Docker Compose
+
+For manual setup:
+
 - Java 25
 - Node.js and npm
 - PostgreSQL with PostGIS extension
 - OpenSSL, for generating local JWT keys
 
-Docker-based setup is planned as the next step. Until Docker files are added, use the manual setup below.
+## Docker Setup
+
+The quickest way to run the full app locally is Docker Compose. It starts:
+
+- PostgreSQL 17 with PostGIS
+- Spring Boot backend on `http://localhost:8081`
+- React frontend on `http://localhost:3000`
+
+From the repository root:
+
+```bash
+docker compose up --build
+```
+
+Then open:
+
+```text
+http://localhost:3000
+```
+
+The backend runs with the `dev` profile in Docker, so the review seeder is available at:
+
+```text
+http://localhost:8081/seeder
+```
+
+Useful Docker commands:
+
+```bash
+docker compose up --build
+docker compose down
+docker compose down -v
+```
+
+Use `docker compose down -v` only when you want to remove the Docker database, uploaded avatars, and generated local JWT keys.
 
 ## Local Setup
 

@@ -25,7 +25,7 @@ import { useGetConnections } from '../../features/connections/useConnections';
 function FriendsPage() {
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState(0);
-    const token = useAuth().token;
+    const accessToken = useAuth().accessToken;
 
     const {
         // State
@@ -111,7 +111,7 @@ function FriendsPage() {
                                                     <Box>
                                                         <Button variant="contained" size="small" sx={{ mr: 1 }}
                                                             onClick={async () => {
-                                                                const chat = await createOrResumeChat(token, conn.user.id);
+                                                                const chat = await createOrResumeChat(accessToken, conn.user.id);
                                                                 if (chat && "id" in chat) {
                                                                     navigate(`/chats/${chat.id}`);
                                                                 }

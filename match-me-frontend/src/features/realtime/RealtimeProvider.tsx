@@ -12,10 +12,10 @@ import {useAuth} from "../auth/UseAuth.tsx";
 export function RealtimeProvider({children}: { children: ReactNode }) {
     const [usersPresenceStatus, setUsersPresenceStatus] = useState<UserPresenceStatusType>({});
     const [socketConnectionStatus, setSocketConnectionStatus] = useState<RealtimeConnectionStatus>("disconnected");
-    const {token, userSummary} = useAuth();
+    const {accessToken, userSummary} = useAuth();
 
     const realtimeClient = useRef<ReturnType<typeof createWsClient> | null>(null);
-    const connectionStatus: RealtimeConnectionStatus = token ? socketConnectionStatus : "disconnected";
+    const connectionStatus: RealtimeConnectionStatus = accessToken ? socketConnectionStatus : "disconnected";
     const eventListeners = useRef(new Set<RealtimeEventListener>());
 
     const isUserOnline = useCallback((userId: number): boolean => {
@@ -79,13 +79,13 @@ export function RealtimeProvider({children}: { children: ReactNode }) {
     }, []);
 
     useEffect(() => {
-        if (!token || !userSummary) {
+        if (!accessToken || !userSummary) {
             void realtimeClient.current?.disconnect();
             realtimeClient.current = null;
             return;
         }
 
-        const client = createWsClient(token, userSummary.id, handleRealtimeEvent, setSocketConnectionStatus);
+        const client = createWsClient(accessToken, userSummary.id, handleRealtimeEvent, setSocketConnectionStatus);
         realtimeClient.current = client;
         client.connect();
 
@@ -95,7 +95,7 @@ export function RealtimeProvider({children}: { children: ReactNode }) {
                 realtimeClient.current = null;
             }
         };
-    }, [token, userSummary, handleRealtimeEvent]);
+    }, [accessToken, userSummary, handleRealtimeEvent]);
 
     const typingStarted = useCallback((chatId: number) => {
         realtimeClient.current?.typingStarted(chatId);

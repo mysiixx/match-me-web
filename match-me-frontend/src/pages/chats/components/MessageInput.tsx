@@ -16,7 +16,7 @@ interface MessageInputProps {
 
 function MessageInput({selectedChatId, setMessages, consumePendingReadAt}: MessageInputProps) {
     const [message, setMessage] = useState("");
-    const token = useAuth().token;
+    const accessToken = useAuth().accessToken;
     const userId = useAuth().userSummary?.id;
     const {typingStarted, typingStopped} = useRealtime();
     const isTypingRef = useRef(false);
@@ -49,7 +49,7 @@ function MessageInput({selectedChatId, setMessages, consumePendingReadAt}: Messa
 
 
         try {
-            const savedMessage = await sendMessage(token, selectedChatId, content);
+            const savedMessage = await sendMessage(accessToken, selectedChatId, content);
             if (!savedMessage) return;
 
             setMessages(prev =>

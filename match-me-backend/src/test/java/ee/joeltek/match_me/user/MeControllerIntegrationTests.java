@@ -53,7 +53,7 @@ public class MeControllerIntegrationTests extends IntegrationTestSupport {
     @Test
     void getMyOnboardingStatusReturnsCompleteAfterRequiredOnboardingIsCompleted() throws Exception {
         RegisteredUser user = registerAndLogin();
-        completeProfileAndBio(mockMvc, user.token());
+        completeProfileAndBio(mockMvc, user.accessToken());
 
         mockMvc.perform(get("/me/onboarding-status")
                         .contentType(APPLICATION_JSON)

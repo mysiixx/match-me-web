@@ -17,7 +17,7 @@ function ChatsPage() {
     const isMobile = useMediaQuery(theme.breakpoints.down("md"));
     const navigate = useNavigate();
     const selectedChatId = useParams().chatId;
-    const token: string | null = useAuth().token;
+    const accessToken: string | null = useAuth().accessToken;
     const [chats, setChats] = useState<ChatSummary[]>([]);
     const { seedUsers, setUserPresence, subscribeToChat, addEventListener } = useRealtime();
     const selectedChat = chats.find((chat) => chat.id.toString() === selectedChatId);
@@ -48,9 +48,9 @@ function ChatsPage() {
                 subscribeToChat(chat.id);
             }
         }
-        void loadChats(token);
+        void loadChats(accessToken);
 
-    }, [token, seedUsers, setUserPresence, subscribeToChat]);
+    }, [accessToken, seedUsers, setUserPresence, subscribeToChat]);
 
     useEffect(() => {
         return addEventListener((event) => {

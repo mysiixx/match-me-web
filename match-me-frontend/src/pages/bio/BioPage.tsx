@@ -9,7 +9,7 @@ import {useOnboarding} from "../../features/onboarding/useOnboarding.ts";
 
 function BioPage() {
     const navigate = useNavigate();
-    const { token } = useAuth();
+    const { accessToken } = useAuth();
     const refreshOnboardingStatus = useOnboarding().refreshOnboardingStatus;
 
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -35,14 +35,14 @@ function BioPage() {
     };
 
     const calculateAndSubmit = async (finalAnswers: Record<number, number>) => {
-        if (!token) return;
+        if (!accessToken) return;
         setIsSubmitting(true);
         setError("");
 
         const answersArray = QUIZ_QUESTIONS.map(q => finalAnswers[q.id]);
 
         try {
-            await submitQuiz(token, answersArray);
+            await submitQuiz(accessToken, answersArray);
             await refreshOnboardingStatus();
             navigate("/profile");
         } catch (err) {

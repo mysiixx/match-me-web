@@ -10,15 +10,15 @@ import { getIncomingRequests } from "../../api/connections";
 
 export default function TopNav() {
 
-    const { token } = useAuth();
+    const { accessToken } = useAuth();
     const [pendingCount, setPendingCount] = useState(0);
 
     // Fetch incoming requests to get the count
     useEffect(() => {
         async function fetchRequests() {
-            if (!token) return;
+            if (!accessToken) return;
             try {
-                const requests = await getIncomingRequests(token);
+                const requests = await getIncomingRequests(accessToken);
                 setPendingCount(requests.length);
             } catch (error) {
                 console.error("Failed to fetch incoming requests", error);
@@ -33,7 +33,7 @@ export default function TopNav() {
             window.removeEventListener('refresh-connections', fetchRequests);
         };
 
-    }, [token]);
+    }, [accessToken]);
 
     return (
         <Box sx={{display: "flex", alignItems: "center", justifyContent: "center", columnGap:{ xs: 1, sm: "5%"}}}>

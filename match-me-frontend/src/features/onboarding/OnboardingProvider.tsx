@@ -5,14 +5,14 @@ import {getMyOnboardingStatus} from "../../api/onboarding.ts";
 import {OnboardingContext} from "./OnboardingContext.tsx";
 
 function OnboardingProvider({children}: { children: ReactNode }) {
-    const token = useAuth().token;
+    const accessToken = useAuth().accessToken;
     const [onboardingStatus, setOnboardingStatus] = useState<OnboardingStatus | null>(null);
     const [isOnboardingLoading, setIsOnboardingLoading] = useState(true);
     const isOnboardingComplete =
         onboardingStatus?.profileComplete === true &&
         onboardingStatus?.bioComplete === true;
     useEffect(() => {
-        if (token === null) {
+        if (accessToken === null) {
             setOnboardingStatus(null);
             setIsOnboardingLoading(false);
             return;
@@ -42,20 +42,20 @@ function OnboardingProvider({children}: { children: ReactNode }) {
             }
         }
 
-        getOnboardingStatus(token);
+        getOnboardingStatus(accessToken);
 
         return () => {
             isActive = false;
         };
 
-    }, [token]);
+    }, [accessToken]);
 
     const refreshOnboardingStatus = async () => {
-        if (token === null) {
+        if (accessToken === null) {
             return;
         }
         try {
-            const onboardingStatus = await getMyOnboardingStatus(token);
+            const onboardingStatus = await getMyOnboardingStatus(accessToken);
             setOnboardingStatus(onboardingStatus);
         } catch (error) {
             if (error instanceof Error) {

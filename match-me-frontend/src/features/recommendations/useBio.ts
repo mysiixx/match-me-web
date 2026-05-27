@@ -7,36 +7,36 @@ import { getUserBio, getMyBio } from '../../api/bio';
 // Gets and returns a specific users profile info
 export function useGetUserBio(userId: number) {
     const [bio, setBio] = useState<BioResponse | null>(null);
-    const token = useAuth().token;
+    const accessToken = useAuth().accessToken;
 
     useEffect(() => {
         async function fetchData() {
-            if(!token || !userId) return;
+            if(!accessToken || !userId) return;
 
-            const res = await getUserBio(token, userId);
+            const res = await getUserBio(accessToken, userId);
             
             setBio(res);
         }
         fetchData();
-    }, [token, userId]);
+    }, [accessToken, userId]);
 
     return bio;
 }
 
 export function useGetMyBio() {
     const [bio, setBio] = useState<BioResponse | null>(null);
-    const token = useAuth().token;
+    const accessToken = useAuth().accessToken;
 
     useEffect(() => {
         async function fetchData() {
-            if(!token) return;
+            if(!accessToken) return;
 
-            const res = await getMyBio(token);
+            const res = await getMyBio(accessToken);
             
             setBio(res);
         }
         fetchData();
-    }, [token]);
+    }, [accessToken]);
 
     return bio;
 }

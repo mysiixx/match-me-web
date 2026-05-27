@@ -23,14 +23,14 @@ public final class AuthTestHelper extends IntegrationTestSupport {
                         .contentType(APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").isString())
-                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.accessToken").isString())
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
                 .andReturn();
 
         Long userId = Long.valueOf(JsonPath.read(registerResult.getResponse().getContentAsString(), "$.id").toString());
-        String token = JsonPath.read(loginResult.getResponse().getContentAsString(), "$.token");
+        String accessToken = JsonPath.read(loginResult.getResponse().getContentAsString(), "$.accessToken");
 
-        return new RegisteredUser(userId, email, password, token);
+        return new RegisteredUser(userId, email, password, accessToken);
     }
 
 }

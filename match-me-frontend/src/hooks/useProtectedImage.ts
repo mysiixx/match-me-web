@@ -4,13 +4,13 @@ import { authenticatedRequest } from "../api/request.ts";
 
 
 function useProtectedImage(url: string | undefined) {
-    const token = useAuth().token;
+    const accessToken = useAuth().accessToken;
     const [profileImageUrl, setProfileImageUrl] = useState<string | undefined>(undefined);
     const objectUrlRef = useRef<string | undefined>(undefined);
 
     useEffect(() => {
         // Without a token or image URL, there is nothing to fetch.
-        if (token == null || url == null) {
+        if (accessToken == null || url == null) {
             setProfileImageUrl(undefined);
             return;
         }
@@ -20,7 +20,7 @@ function useProtectedImage(url: string | undefined) {
         // Keep a reference to the generated object URL so it can be revoked later.
         let objectUrl: string | null = null;
         const activeUrl = url;
-        const activeToken = token;
+        const activeToken = accessToken;
 
         async function loadImage() {
             try {
@@ -48,7 +48,7 @@ function useProtectedImage(url: string | undefined) {
         return () => {
             isActive = false;
         };
-    }, [token, url]);
+    }, [accessToken, url]);
 
     useEffect(() => {
         return () => {

@@ -22,11 +22,11 @@ export type ConnectionWithUser = {
 
 // Friend request to a user
 export function useRequestConnection() {
-    const token = useAuth().token;
+    const accessToken = useAuth().accessToken;
 
     async function request(targetUserId: number) {
-        if (!token) return;
-        await requestConnection(token, targetUserId);
+        if (!accessToken) return;
+        await requestConnection(accessToken, targetUserId);
     }
 
     return request;
@@ -34,7 +34,7 @@ export function useRequestConnection() {
 
 // Get accepted connection, incoming and sent requests
 export function useGetConnections() {
-    const token = useAuth().token;
+    const accessToken = useAuth().accessToken;
 
     const [connections, setConnections] = useState<ConnectionWithUser[]>([]);
     const [incomingRequests, setIncomingRequests] = useState<ConnectionWithUser[]>([]);
@@ -44,20 +44,20 @@ export function useGetConnections() {
     const [error, setError] = useState<string | null>(null);
 
     const fetchNetworkData = useCallback(async () => {
-        if (!token) return;
+        if (!accessToken) return;
         setIsLoading(true);
         setError(null);
         try {
             const [conns, incoming, sent] = await Promise.all([
-                getConnections(token),
-                getIncomingRequests(token),
-                getSentRequests(token)
+                getConnections(accessToken),
+                getIncomingRequests(accessToken),
+                getSentRequests(accessToken)
             ]);
 
             const [mappedConns, mappedIncoming, mappedSent] = await Promise.all([
-                mapUsersToConnections(conns, token),
-                mapUsersToConnections(incoming, token),
-                mapUsersToConnections(sent, token)
+                mapUsersToConnections(conns, accessToken),
+                mapUsersToConnections(incoming, accessToken),
+                mapUsersToConnections(sent, accessToken)
             ]);
 
             setConnections(mappedConns);
@@ -69,7 +69,7 @@ export function useGetConnections() {
         } finally {
             setIsLoading(false);
         }
-    }, [token]);
+    }, [accessToken]);
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -78,9 +78,9 @@ export function useGetConnections() {
 
 
     const handleAccept = async (connectionId: number) => {
-        if (!token) return;
+        if (!accessToken) return;
         try {
-            await acceptRequest(token, connectionId);
+            await acceptRequest(accessToken, connectionId);
             await fetchNetworkData(); // Refresh lists to move user from Incoming to Connections
         } catch {
             setError("Failed to accept request.");
@@ -88,9 +88,9 @@ export function useGetConnections() {
     };
 
     const handleDecline = async (connectionId: number) => {
-        if (!token) return;
+        if (!accessToken) return;
         try {
-            await declineRequest(token, connectionId);
+            await declineRequest(accessToken, connectionId);
             await fetchNetworkData();
         } catch {
             setError("Failed to decline request.");
@@ -98,9 +98,9 @@ export function useGetConnections() {
     };
 
     const handleCancel = async (connectionId: number) => {
-        if (!token) return;
+        if (!accessToken) return;
         try {
-            await removeConnection(token, connectionId);
+            await removeConnection(accessToken, connectionId);
             await fetchNetworkData();
         } catch {
             setError("Failed to cancel request.");
@@ -108,11 +108,11 @@ export function useGetConnections() {
     };
 
     const handleRemoveFriend = async (connectionId: number) => {
-        if (!token) return;
+        if (!accessToken) return;
         if (!window.confirm("Are you sure you want to remove this connection?")) return;
 
         try {
-            await removeConnection(token, connectionId);
+            await removeConnection(accessToken, connectionId);
             await fetchNetworkData();
         } catch {
             setError("Failed to remove connection.");

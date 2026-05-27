@@ -1,4 +1,4 @@
-const AUTH_TOKEN_KEY = "archetype_match_user_auth_token";
+const AUTH_ACCESS_TOKEN_KEY = "archetype_match_user_auth_token";
 const AUTH_REFRESH_TOKEN_KEY = "archetype_match_user_refresh_token";
 
 export type StoredAuthTokens = {
@@ -7,7 +7,7 @@ export type StoredAuthTokens = {
 };
 
 export function saveAuthTokens(accessToken: string, refreshToken: string | null, remember: boolean): void {
-    saveToken(accessToken, remember);
+    saveAccessToken(accessToken, remember);
 
     if (refreshToken && remember) {
         localStorage.setItem(AUTH_REFRESH_TOKEN_KEY, refreshToken);
@@ -18,22 +18,22 @@ export function saveAuthTokens(accessToken: string, refreshToken: string | null,
     }
 }
 
-export function saveToken(token: string, remember: boolean): void {
+export function saveAccessToken(accessToken: string, remember: boolean): void {
     // Persist the JWT so the session survives page refreshes and browser closes.
     if (remember) {
-        localStorage.setItem(AUTH_TOKEN_KEY, token);
-        sessionStorage.removeItem(AUTH_TOKEN_KEY);
+        localStorage.setItem(AUTH_ACCESS_TOKEN_KEY, accessToken);
+        sessionStorage.removeItem(AUTH_ACCESS_TOKEN_KEY);
     }
     else {
-        sessionStorage.setItem(AUTH_TOKEN_KEY, token);
-        localStorage.removeItem(AUTH_TOKEN_KEY);
+        sessionStorage.setItem(AUTH_ACCESS_TOKEN_KEY, accessToken);
+        localStorage.removeItem(AUTH_ACCESS_TOKEN_KEY);
     }
 }
 
-export function getToken(): string | null {
-    // Read the current token snapshot from local or session storage during auth bootstrap.
-    const localStorageKey = localStorage.getItem(AUTH_TOKEN_KEY)
-    return localStorageKey ? localStorageKey : sessionStorage.getItem(AUTH_TOKEN_KEY);
+export function getAccessToken(): string | null {
+    // Read the current access token snapshot from local or session storage during auth bootstrap.
+    const localStorageKey = localStorage.getItem(AUTH_ACCESS_TOKEN_KEY)
+    return localStorageKey ? localStorageKey : sessionStorage.getItem(AUTH_ACCESS_TOKEN_KEY);
 }
 
 export function getRefreshToken(): string | null {
@@ -42,7 +42,7 @@ export function getRefreshToken(): string | null {
 }
 
 export function getStoredAuthTokens(): StoredAuthTokens | null {
-    const accessToken = getToken();
+    const accessToken = getAccessToken();
 
     if (!accessToken) {
         return null;
@@ -54,10 +54,10 @@ export function getStoredAuthTokens(): StoredAuthTokens | null {
     };
 }
 
-export function removeToken(): void {
-    // Clear the persisted token on logout.
-    localStorage.removeItem(AUTH_TOKEN_KEY);
-    sessionStorage.removeItem(AUTH_TOKEN_KEY);
+export function removeAuthTokens(): void {
+    // Clear the persisted auth tokens on logout.
+    localStorage.removeItem(AUTH_ACCESS_TOKEN_KEY);
+    sessionStorage.removeItem(AUTH_ACCESS_TOKEN_KEY);
     localStorage.removeItem(AUTH_REFRESH_TOKEN_KEY);
     sessionStorage.removeItem(AUTH_REFRESH_TOKEN_KEY);
 }
