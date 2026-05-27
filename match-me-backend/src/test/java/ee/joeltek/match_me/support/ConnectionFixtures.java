@@ -12,7 +12,7 @@ public final class ConnectionFixtures extends IntegrationTestSupport{
     public static void createPendingConnection(MockMvc mockMvc, RegisteredUser sender, RegisteredUser receiver) throws Exception {
         mockMvc.perform(post("/connections")
                         .contentType(APPLICATION_JSON)
-                        .header("Authorization", "Bearer " + sender.token())
+                        .header("Authorization", "Bearer " + sender.accessToken())
                         .content("""
                                 {
                                   "targetUserId": %d
@@ -24,7 +24,7 @@ public final class ConnectionFixtures extends IntegrationTestSupport{
     public static void acceptConnection(MockMvc mockMvc, Long senderId, RegisteredUser receiver) throws Exception {
         mockMvc.perform(patch("/connections/" + senderId)
                         .contentType(APPLICATION_JSON)
-                        .header("Authorization", "Bearer " + receiver.token())
+                        .header("Authorization", "Bearer " + receiver.accessToken())
                         .content("""
                                 {
                                   "status": "ACCEPTED"

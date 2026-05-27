@@ -26,7 +26,7 @@ public abstract class IntegrationTestSupport {
             Long id,
             String email,
             String password,
-            String token
+            String accessToken
     ) {}
 
     public record ProfileFixtureData(
@@ -66,7 +66,7 @@ public abstract class IntegrationTestSupport {
     }
 
     protected String authHeaderValue (RegisteredUser user) {
-        return "Bearer " + user.token();
+        return "Bearer " + user.accessToken();
     }
 
 }

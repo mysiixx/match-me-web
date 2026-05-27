@@ -28,7 +28,7 @@ import type { CardType } from './cardTypes';
 
 function AuthenticatedWelcome() {
     const auth = useAuth();
-    const token = auth.token;
+    const accessToken = auth.accessToken;
     const isProfileComplete = useOnboarding().isOnboardingComplete;
 
     const [displayName, setDisplayName] = useState<string | undefined>(undefined);
@@ -39,23 +39,23 @@ function AuthenticatedWelcome() {
 
     useEffect(() => {
         async function fetchData() {
-            if (!token) return;
+            if (!accessToken) return;
             try {
                 // Gets displayName from profile
-                const profileData = await getProfile(token);
+                const profileData = await getProfile(accessToken);
                 setDisplayName(profileData.displayName);
 
                 if (isProfileComplete) {
                     // Gets incomingRequestCount from incoming requests
-                    const inRequests = await getIncomingRequests(token);
+                    const inRequests = await getIncomingRequests(accessToken);
                     setIncomingRequestCount(inRequests.length);
 
                     // Gets recommendationCount from recommendation array
-                    const recommendations = await getRecommendations(token);
+                    const recommendations = await getRecommendations(accessToken);
                     setRecommendationCount(recommendations.length);
 
                     // Gets sum of unreadCount from chats array
-                    const chats = await getChats(token);
+                    const chats = await getChats(accessToken);
                     const totalUnread: number = chats?.reduce((sum, chat) => sum + chat.unreadCount, 0) ?? 0;
                     setUnreadCount(totalUnread);
                 }
@@ -67,7 +67,7 @@ function AuthenticatedWelcome() {
         }
 
         void fetchData();
-    }, [token, isProfileComplete]);
+    }, [accessToken, isProfileComplete]);
 
     // When no data can be gathered, show a loading screen
     if (isLoading) {

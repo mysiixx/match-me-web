@@ -8,7 +8,6 @@ export type LoginRequestType = LoginRegisterRequestType & {
     rememberMe: boolean;
 }
 export type LoginResponseType = {
-    token: string;
     accessToken: string;
     refreshToken: string | null;
     expiresIn: number;

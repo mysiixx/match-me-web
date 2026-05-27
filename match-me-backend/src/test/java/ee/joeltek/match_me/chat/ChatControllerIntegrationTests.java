@@ -37,8 +37,8 @@ public class ChatControllerIntegrationTests extends IntegrationTestSupport {
         RegisteredUser initiator = registerAndLogin();
         RegisteredUser target = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, initiator.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, target.token(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, initiator.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, target.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, initiator);
         createPendingConnection(mockMvc, initiator, target);
 
@@ -64,8 +64,8 @@ public class ChatControllerIntegrationTests extends IntegrationTestSupport {
         RegisteredUser initiator = registerAndLogin();
         RegisteredUser target = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, initiator.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, target.token(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, initiator.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, target.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, initiator);
 
         mockMvc.perform(post("/chats")
@@ -151,7 +151,7 @@ public class ChatControllerIntegrationTests extends IntegrationTestSupport {
         RegisteredUser target = registerAndLogin();
         RegisteredUser outsider = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, outsider.token(), "Tartu", LOW_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, outsider.accessToken(), "Tartu", LOW_MATCH_ANSWERS);
         Long chatId = createAcceptedConnectionAndChat(mockMvc, initiator, target);
 
         mockMvc.perform(get("/chats/" + chatId + "/messages")
@@ -221,7 +221,7 @@ public class ChatControllerIntegrationTests extends IntegrationTestSupport {
         RegisteredUser target = registerAndLogin();
         RegisteredUser outsider = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, outsider.token(), "Tartu", LOW_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, outsider.accessToken(), "Tartu", LOW_MATCH_ANSWERS);
         Long chatId = createAcceptedConnectionAndChat(mockMvc, initiator, target);
 
         mockMvc.perform(post("/chats/" + chatId + "/read")

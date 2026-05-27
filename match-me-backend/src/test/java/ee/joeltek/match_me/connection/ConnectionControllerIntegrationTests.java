@@ -29,8 +29,8 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         RegisteredUser sender = registerAndLogin();
         RegisteredUser receiver = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, sender.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, receiver.token(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, sender.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, receiver.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, sender);
 
         mockMvc.perform(post("/connections")
@@ -55,8 +55,8 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         RegisteredUser sender = registerAndLogin();
         RegisteredUser receiver = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, sender.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, receiver.token(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, sender.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, receiver.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
 
         mockMvc.perform(post("/connections")
                         .contentType(APPLICATION_JSON)
@@ -73,7 +73,7 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
     void requestConnectionToSelfReturns400() throws Exception {
         RegisteredUser user = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, user.token(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, user.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
         generateRecommendations(mockMvc, user);
 
         mockMvc.perform(post("/connections")
@@ -92,8 +92,8 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         RegisteredUser sender = registerAndLogin();
         RegisteredUser receiver = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, sender.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, receiver.token(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, sender.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, receiver.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, sender);
 
         createPendingConnection(mockMvc, sender, receiver);
@@ -114,8 +114,8 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         RegisteredUser sender = registerAndLogin();
         RegisteredUser receiver = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, sender.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, receiver.token(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, sender.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, receiver.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, sender);
 		createPendingConnection(mockMvc, sender, receiver);
 
@@ -153,8 +153,8 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         RegisteredUser sender = registerAndLogin();
         RegisteredUser receiver = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, sender.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, receiver.token(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, sender.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, receiver.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, sender);
 		createPendingConnection(mockMvc, sender, receiver);
 
@@ -176,8 +176,8 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         RegisteredUser sender = registerAndLogin();
         RegisteredUser receiver = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, sender.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, receiver.token(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, sender.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, receiver.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, sender);
 		createPendingConnection(mockMvc, sender, receiver);
 
@@ -205,8 +205,8 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         RegisteredUser sender = registerAndLogin();
         RegisteredUser receiver = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, sender.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, receiver.token(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, sender.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, receiver.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, sender);
 		createPendingConnection(mockMvc, sender, receiver);
 
@@ -236,8 +236,8 @@ public class ConnectionControllerIntegrationTests extends IntegrationTestSupport
         RegisteredUser sender = registerAndLogin();
         RegisteredUser receiver = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, sender.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, receiver.token(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, sender.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, receiver.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
         generateRecommendations(mockMvc, sender);
 		createPendingConnection(mockMvc, sender, receiver);
 

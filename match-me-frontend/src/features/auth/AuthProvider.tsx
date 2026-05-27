@@ -1,15 +1,15 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { getRefreshToken, getToken, removeToken, saveAuthTokens } from "./authStorage.ts";
+import { getAccessToken, getRefreshToken, removeAuthTokens, saveAuthTokens } from "./authStorage.ts";
 import { AuthContext } from "./AuthContext.tsx";
 import { getMe, refreshAccessToken, type GetMeResponseType } from "../../api/auth.ts";
 import { setAuthRefreshHandler } from "../../api/request.ts";
 
 function AuthProvider({ children }: { children: ReactNode }) {
-    // Keep the token in React state so auth-dependent UI can re-render immediately.
+    // Keep the access token in React state so auth-dependent UI can re-render immediately.
     // The initial value is read from localStorage on the first render.
-    const [token, setToken] = useState<string | null>(getToken());
+    const [accessToken, setAccessToken] = useState<string | null>(getAccessToken());
     const [isAuthLoading, setIsAuthLoading] = useState(true);
-    const isAuthenticated: boolean = token != null;
+    const isAuthenticated: boolean = accessToken != null;
     const [userSummary, setUserSummary] = useState<GetMeResponseType | null>(null);
 
     useEffect(() => {
@@ -35,12 +35,12 @@ function AuthProvider({ children }: { children: ReactNode }) {
             try {
                 const response = await refreshAccessToken(savedRefreshToken);
                 saveAuthTokens(response.accessToken, response.refreshToken, true);
-                setToken(response.accessToken);
+                setAccessToken(response.accessToken);
                 return response.accessToken;
             } catch {
-                removeToken();
+                removeAuthTokens();
                 setUserSummary(null);
-                setToken(null);
+                setAccessToken(null);
                 return null;
             }
         });
@@ -51,28 +51,28 @@ function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     useEffect(() => {
-        // No token means there is nothing to validate with the backend.
-        if (token === null) {
+        // No access token means there is nothing to validate with the backend.
+        if (accessToken === null) {
             setIsAuthLoading(false);
             return;
         }
 
-        const savedToken = token;
+        const savedAccessToken = accessToken;
         let isActive = true;
 
-        // A token found in localStorage is only a hint.
+        // An access token found in localStorage is only a hint.
         // Validate it with /me before treating the session as trusted.
         async function validateSession() {
             setIsAuthLoading(true);
 
             try {
-                setUserSummary(await getMe(savedToken));
+                setUserSummary(await getMe(savedAccessToken));
             } catch (error) {
-                removeToken();
+                removeAuthTokens();
                 setUserSummary(null);
 
                 if (isActive) {
-                    setToken(null);
+                    setAccessToken(null);
                 }
 
                 if (error instanceof Error) {
@@ -93,20 +93,20 @@ function AuthProvider({ children }: { children: ReactNode }) {
         return () => {
             isActive = false;
         };
-    }, [token]);
+    }, [accessToken]);
 
     function login(accessToken: string, refreshToken: string | null, remember: boolean) {
-        // After a successful login, persist the token and update React state
-        // so protected routes become available immediately. [token] effect also updates userSummary
+        // After a successful login, persist the access token and update React state
+        // so protected routes become available immediately. [accessToken] effect also updates userSummary
         saveAuthTokens(accessToken, refreshToken, remember);
-        setToken(accessToken);
+        setAccessToken(accessToken);
     }
 
     function logout() {
-        // Logout removes the token from both storage and React state. Also remove userSummary from state.
+        // Logout removes the auth tokens from storage and React state. Also remove userSummary from state.
         // Updating state triggers a re-render for auth-dependent UI.
-        removeToken();
-        setToken(null);
+        removeAuthTokens();
+        setAccessToken(null);
         setUserSummary(null);
     }
 
@@ -115,7 +115,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     return (
-        <AuthContext value={{ token, isAuthenticated, isAuthLoading, userSummary, login, logout, updateUserSummary }}>
+        <AuthContext value={{ accessToken, isAuthenticated, isAuthLoading, userSummary, login, logout, updateUserSummary }}>
             {children}
         </AuthContext>
     )

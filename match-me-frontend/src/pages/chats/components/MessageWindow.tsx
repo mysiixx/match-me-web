@@ -20,7 +20,7 @@ function MessageWindow({onBack, chat, selectedChatId}: MessageWindowProps) {
     const [messages, setMessages] = useState<Message[]>([]);
     const {addEventListener} = useRealtime();
     const userId = useAuth().userSummary?.id;
-    const token = useAuth().token;
+    const accessToken = useAuth().accessToken;
     const [isOtherUserTyping, setIsOtherUserTyping] = useState(false);
     const pendingReadReceipts = useRef(new Map<number, string | null>());
 
@@ -37,7 +37,7 @@ function MessageWindow({onBack, chat, selectedChatId}: MessageWindowProps) {
 
         const chatId = Number(selectedChatId);
         pendingReadReceipts.current.clear();
-        void markChatAsRead(token, chatId);
+        void markChatAsRead(accessToken, chatId);
 
         const removeEventListener = addEventListener((event) => {
             if (event.type === "message.read") {
@@ -81,7 +81,7 @@ function MessageWindow({onBack, chat, selectedChatId}: MessageWindowProps) {
                     if (prev.some(message => message.id === incoming.id)) {
                         return prev;
                     }
-                    void markChatAsRead(token, chatId);
+                    void markChatAsRead(accessToken, chatId);
                     return [
                         ...prev,
                         {
@@ -99,7 +99,7 @@ function MessageWindow({onBack, chat, selectedChatId}: MessageWindowProps) {
         return () => {
             removeEventListener();
         };
-    }, [selectedChatId, addEventListener, userId, token]);
+    }, [selectedChatId, addEventListener, userId, accessToken]);
 
     if (!selectedChatId) return null;
 

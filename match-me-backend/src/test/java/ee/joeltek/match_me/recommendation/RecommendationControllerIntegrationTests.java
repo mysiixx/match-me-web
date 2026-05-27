@@ -41,7 +41,7 @@ public class RecommendationControllerIntegrationTests extends IntegrationTestSup
     @Test
     void getRecommendationsWithoutBioReturns403() throws Exception {
         RegisteredUser user = registerAndLogin();
-        completeProfile(mockMvc, user.token());
+        completeProfile(mockMvc, user.accessToken());
 
         mockMvc.perform(get("/recommendations")
                         .contentType(APPLICATION_JSON)
@@ -57,11 +57,11 @@ public class RecommendationControllerIntegrationTests extends IntegrationTestSup
         RegisteredUser weakMatch = registerAndLogin();
         RegisteredUser otherCityUser = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, owner.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, exactMatch.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, closeMatch.token(), "Tallinn", HIGH_MATCH_ANSWERS);
-        completeProfileAndBio(mockMvc, weakMatch.token(), "Tallinn", LOW_MATCH_ANSWERS);
-        completeProfileAndBio(mockMvc, otherCityUser.token(), "Tartu", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, owner.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, exactMatch.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, closeMatch.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, weakMatch.accessToken(), "Tallinn", LOW_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, otherCityUser.accessToken(), "Tartu", MAXED_OUT_ANSWERS);
 
         mockMvc.perform(get("/recommendations")
                         .contentType(APPLICATION_JSON)
@@ -83,11 +83,11 @@ public class RecommendationControllerIntegrationTests extends IntegrationTestSup
     @Test
     void getRecommendationsReturnsMaximumTenResults() throws Exception {
         RegisteredUser owner = registerAndLogin();
-        completeProfileAndBio(mockMvc, owner.token(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, owner.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
 
         for (int i = 0; i < 12; i++) {
             RegisteredUser candidate = registerAndLogin();
-            completeProfileAndBio(mockMvc, candidate.token(), "Tallinn", MAXED_OUT_ANSWERS);
+            completeProfileAndBio(mockMvc, candidate.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
         }
 
         mockMvc.perform(get("/recommendations")
@@ -103,9 +103,9 @@ public class RecommendationControllerIntegrationTests extends IntegrationTestSup
         RegisteredUser firstCandidate = registerAndLogin();
         RegisteredUser secondCandidate = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, owner.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, firstCandidate.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, secondCandidate.token(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, owner.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, firstCandidate.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, secondCandidate.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
 
         mockMvc.perform(get("/recommendations")
                         .contentType(APPLICATION_JSON)
@@ -146,10 +146,10 @@ public class RecommendationControllerIntegrationTests extends IntegrationTestSup
         RegisteredUser acceptedCandidate = registerAndLogin();
         RegisteredUser remainingCandidate = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, owner.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, pendingCandidate.token(), "Tallinn", MAXED_OUT_ANSWERS);
-        completeProfileAndBio(mockMvc, acceptedCandidate.token(), "Tallinn", HIGH_MATCH_ANSWERS);
-        completeProfileAndBio(mockMvc, remainingCandidate.token(), "Tallinn", LOW_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, owner.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, pendingCandidate.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);
+        completeProfileAndBio(mockMvc, acceptedCandidate.accessToken(), "Tallinn", HIGH_MATCH_ANSWERS);
+        completeProfileAndBio(mockMvc, remainingCandidate.accessToken(), "Tallinn", LOW_MATCH_ANSWERS);
 
         mockMvc.perform(get("/recommendations")
                         .contentType(APPLICATION_JSON)

@@ -16,7 +16,7 @@ public class MeBioControllerIntegrationTests extends IntegrationTestSupport {
     @Test
     void getMyBioReturnsCurrentUsersBio() throws Exception {
         RegisteredUser user = registerAndLogin();
-        completeBio(mockMvc, user.token(), MAXED_OUT_ANSWERS);
+        completeBio(mockMvc, user.accessToken(), MAXED_OUT_ANSWERS);
 
         mockMvc.perform(get("/me/bio")
                         .contentType(APPLICATION_JSON)

@@ -13,16 +13,16 @@ export function useGetRecommendations() {
     const [recommendations, setRecommendations] = useState<RecommendationsWithScore[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const token = useAuth().token;
+    const accessToken = useAuth().accessToken;
 
     // Function for getting new recommendations
     const fetchRecommendations = useCallback(async () => {
-        if (!token) return;
-        const res = await getRecommendations(token);
+        if (!accessToken) return;
+        const res = await getRecommendations(accessToken);
 
         const withScores = await Promise.all(
             res.map(async (r) => {
-                const { score } = await getScore(token, r.id);
+                const { score } = await getScore(accessToken, r.id);
                 
                 return { 
                     id: r.id,
@@ -33,7 +33,7 @@ export function useGetRecommendations() {
 
         setRecommendations(withScores);
         return withScores;
-    }, [token]);
+    }, [accessToken]);
 
     useEffect(() => {
         async function loadRecommendations() {
@@ -60,11 +60,11 @@ export function useGetRecommendations() {
 
 // Dismisses a recommendation
 export function useDismissRecommendation() {
-    const token = useAuth().token;
+    const accessToken = useAuth().accessToken;
 
     async function dismiss(id: number) {
-        if (!token) return;
-        await dismissRecommendation(token, id);
+        if (!accessToken) return;
+        await dismissRecommendation(accessToken, id);
     }
 
     return dismiss;

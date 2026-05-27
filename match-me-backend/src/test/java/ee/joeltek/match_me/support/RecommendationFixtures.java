@@ -12,14 +12,14 @@ public final class RecommendationFixtures extends IntegrationTestSupport {
     public static void generateRecommendations(MockMvc mockMvc, RegisteredUser user) throws Exception {
         mockMvc.perform(get("/recommendations")
                         .contentType(APPLICATION_JSON)
-                        .header("Authorization", "Bearer " + user.token()))
+                        .header("Authorization", "Bearer " + user.accessToken()))
                 .andExpect(status().isOk());
     }
 
     public static void dismissRecommendation(MockMvc mockMvc, RegisteredUser user, Long targetUserId) throws Exception {
         mockMvc.perform(post("/recommendations/" + targetUserId + "/dismiss")
                         .contentType(APPLICATION_JSON)
-                        .header("Authorization", "Bearer " + user.token()))
+                        .header("Authorization", "Bearer " + user.accessToken()))
                 .andExpect(status().isNoContent());
     }
 }

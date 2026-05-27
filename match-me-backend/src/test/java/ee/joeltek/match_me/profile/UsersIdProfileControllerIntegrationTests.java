@@ -28,8 +28,8 @@ public class UsersIdProfileControllerIntegrationTests extends IntegrationTestSup
         RegisteredUser user1 = registerAndLogin();
         RegisteredUser user2 = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, user1.token());
-        completeProfileAndBio(mockMvc, user2.token());
+        completeProfileAndBio(mockMvc, user1.accessToken());
+        completeProfileAndBio(mockMvc, user2.accessToken());
 
         mockMvc.perform(get("/users/" + user2.id() + "/profile")
                         .contentType(APPLICATION_JSON)
@@ -44,8 +44,8 @@ public class UsersIdProfileControllerIntegrationTests extends IntegrationTestSup
         RegisteredUser user1 = registerAndLogin();
         RegisteredUser user2 = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, user1.token());
-        completeProfileAndBio(mockMvc, user2.token());
+        completeProfileAndBio(mockMvc, user1.accessToken());
+        completeProfileAndBio(mockMvc, user2.accessToken());
 
         generateRecommendations(mockMvc, user1);
 
@@ -68,8 +68,8 @@ public class UsersIdProfileControllerIntegrationTests extends IntegrationTestSup
         RegisteredUser user1 = registerAndLogin();
         RegisteredUser user2 = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, user1.token());
-        completeProfileAndBio(mockMvc, user2.token());
+        completeProfileAndBio(mockMvc, user1.accessToken());
+        completeProfileAndBio(mockMvc, user2.accessToken());
 
         generateRecommendations(mockMvc, user1);
 
@@ -88,8 +88,8 @@ public class UsersIdProfileControllerIntegrationTests extends IntegrationTestSup
         RegisteredUser user1 = registerAndLogin();
         RegisteredUser user2 = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, user1.token());
-        completeProfileAndBio(mockMvc, user2.token());
+        completeProfileAndBio(mockMvc, user1.accessToken());
+        completeProfileAndBio(mockMvc, user2.accessToken());
 
         generateRecommendations(mockMvc, user2);
 
@@ -108,8 +108,8 @@ public class UsersIdProfileControllerIntegrationTests extends IntegrationTestSup
         RegisteredUser user1 = registerAndLogin();
         RegisteredUser user2 = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, user1.token());
-        completeProfileAndBio(mockMvc, user2.token());
+        completeProfileAndBio(mockMvc, user1.accessToken());
+        completeProfileAndBio(mockMvc, user2.accessToken());
 
         generateRecommendations(mockMvc, user1);
 
@@ -129,8 +129,8 @@ public class UsersIdProfileControllerIntegrationTests extends IntegrationTestSup
         RegisteredUser user1 = registerAndLogin();
         RegisteredUser user2 = registerAndLogin();
 
-        completeProfileAndBio(mockMvc, user1.token());
-        completeProfileAndBio(mockMvc, user2.token());
+        completeProfileAndBio(mockMvc, user1.accessToken());
+        completeProfileAndBio(mockMvc, user2.accessToken());
 
         mockMvc.perform(get("/users/" + user2.id() + "/profile")
                         .contentType(APPLICATION_JSON)

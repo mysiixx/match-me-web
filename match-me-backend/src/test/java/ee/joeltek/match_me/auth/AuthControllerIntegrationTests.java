@@ -47,11 +47,9 @@ public class AuthControllerIntegrationTests extends IntegrationTestSupport {
                         .contentType(APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").exists())
-                .andExpect(jsonPath("$.token").isString())
-                .andExpect(jsonPath("$.token").isNotEmpty())
                 .andExpect(jsonPath("$.accessToken").isString())
                 .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.token").doesNotExist())
                 .andExpect(jsonPath("$.refreshToken").doesNotExist())
                 .andExpect(jsonPath("$.expiresIn").value(TokenService.ACCESS_TOKEN_EXPIRES_IN_SECONDS));
     }
