@@ -1,12 +1,25 @@
 import { type ChangeEvent, useEffect, useState, type SyntheticEvent } from "react";
 import { getAccessToken } from "../../features/auth/authStorage";
-import { deleteProfilePicture, getProfile, updateProfile, updateProfilePicture } from "../../api/profile.ts";
+import { CONNECTION_TYPE_OPTIONS, deleteProfilePicture, getProfile, updateProfile, updateProfilePicture } from "../../api/profile.ts";
 import type { UpdateProfileRequestType, UserProfileType } from "../../api/profile.ts";
 import { getMyLocation, updateMyLocation } from "../../api/location.ts";
 import { NavLink, useNavigate } from "react-router-dom";
 
 import { Input } from "../../components/ui/Input";
-import { Button, Container, Typography, Alert, Stack, Divider, Box } from "@mui/material";
+import {
+    Alert,
+    Box,
+    Button,
+    Container,
+    Divider,
+    FormControl,
+    InputLabel,
+    MenuItem,
+    Select,
+    Stack,
+    Typography
+} from "@mui/material";
+import type { SelectChangeEvent } from "@mui/material/Select";
 import { SubmitButton } from "../../components/ui/SubmitButton";
 import { useOnboarding } from "../../features/onboarding/useOnboarding.ts";
 import { useAuth } from "../../features/auth/UseAuth.tsx";
@@ -37,7 +50,8 @@ function ProfilePage() {
         lastName: "",
         city: "",
         birthDate: "",
-        aboutMe: ""
+        aboutMe: "",
+        connectionType: ""
     });
 
     const [locationData, setLocationData] = useState<LocationFormState>({
@@ -70,7 +84,8 @@ function ProfilePage() {
                         lastName: data.lastName || "",
                         city: savedCityName,
                         birthDate: data.birthDate || "",
-                        aboutMe: data.aboutMe || ""
+                        aboutMe: data.aboutMe || "",
+                        connectionType: data.connectionType || ""
                     });
 
                     // Match their saved string back to the city dropdown object
@@ -106,6 +121,10 @@ function ProfilePage() {
     function handleChange(e: ChangeEvent<HTMLInputElement>) {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
+    }
+
+    function handleConnectionTypeChange(e: SelectChangeEvent) {
+        setFormData((prev) => ({ ...prev, connectionType: e.target.value as UpdateProfileRequestType["connectionType"] }));
     }
 
     async function handlePictureChange(e: ChangeEvent<HTMLInputElement>) {
@@ -182,6 +201,10 @@ function ProfilePage() {
 
             if (!profilePayload.birthDate) {
                 delete profilePayload.birthDate;
+            }
+
+            if (!profilePayload.connectionType) {
+                delete profilePayload.connectionType;
             }
 
             // 2. Save Profile
@@ -315,6 +338,24 @@ function ProfilePage() {
                             {formData.aboutMe?.length || 0} / 500
                         </Typography>
                     </Box>
+
+                    <FormControl fullWidth required>
+                        <InputLabel id="connection-type-label">Looking for</InputLabel>
+                        <Select
+                            labelId="connection-type-label"
+                            name="connectionType"
+                            value={formData.connectionType || ""}
+                            label="Looking for"
+                            onChange={handleConnectionTypeChange}
+                            disabled={isSaving}
+                        >
+                            {CONNECTION_TYPE_OPTIONS.map(option => (
+                                <MenuItem key={option.value} value={option.value}>
+                                    {option.label}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
 
                     {/* Passing down the cityError to highlight the dropdown if missed */}
                     <LocationSection
