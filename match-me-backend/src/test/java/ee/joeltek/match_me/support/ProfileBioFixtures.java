@@ -53,6 +53,10 @@ public final class ProfileBioFixtures extends IntegrationTestSupport {
     }
 
     public static ProfileFixtureData completeProfile(MockMvc mockMvc, String token, String city) throws Exception {
+        return completeProfile(mockMvc, token, city, "FRIENDSHIP");
+    }
+
+    public static ProfileFixtureData completeProfile(MockMvc mockMvc, String token, String city, String connectionType) throws Exception {
         String displayName = randomDisplayName();
         String firstName = "Mia";
         String lastName = "Stone";
@@ -66,16 +70,17 @@ public final class ProfileBioFixtures extends IntegrationTestSupport {
           "displayName": "%s",
           "firstName": "%s",
           "lastName": "%s",
-          "city": "%s"
+          "city": "%s",
+          "connectionType": "%s"
         }
-        """.formatted(aboutMe, birthDate, displayName, firstName, lastName, city);
+        """.formatted(aboutMe, birthDate, displayName, firstName, lastName, city, connectionType);
 
         mockMvc.perform(patch("/me/profile")
                         .contentType(APPLICATION_JSON)
                         .header("Authorization", "Bearer " + token)
-                        .content(profileData))
+                .content(profileData))
                 .andExpect(status().isOk());
-        return new ProfileFixtureData(displayName, firstName, lastName, city, birthDate, aboutMe);
+        return new ProfileFixtureData(displayName, firstName, lastName, city, birthDate, aboutMe, connectionType);
     }
 
     public static void completeBio(MockMvc mockMvc, String token) throws Exception {
@@ -129,7 +134,11 @@ public final class ProfileBioFixtures extends IntegrationTestSupport {
     }
 
     public static void completeProfileAndBio(MockMvc mockMvc, String token, String city, List<Integer> answers) throws Exception {
-        completeProfile(mockMvc, token, city);
+        completeProfileAndBio(mockMvc, token, city, answers, "FRIENDSHIP");
+    }
+
+    public static void completeProfileAndBio(MockMvc mockMvc, String token, String city, List<Integer> answers, String connectionType) throws Exception {
+        completeProfile(mockMvc, token, city, connectionType);
         completeBio(mockMvc, token, answers);
         completeLocation(mockMvc, token, city);
     }

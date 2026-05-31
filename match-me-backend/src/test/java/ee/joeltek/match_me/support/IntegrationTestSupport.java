@@ -35,7 +35,8 @@ public abstract class IntegrationTestSupport {
             String lastName,
             String city,
             String birthDate,
-            String aboutMe
+            String aboutMe,
+            String connectionType
     ) {}
 
     protected String uniqueEmail() {
