@@ -1,5 +1,15 @@
 import { authenticatedFormRequest, authenticatedRequest } from "./request.ts";
 
+export type ConnectionType = "FRIENDSHIP" | "WORK" | "RELATIONSHIP" | "LEARNING" | "OTHER";
+
+export const CONNECTION_TYPE_OPTIONS: Array<{ value: ConnectionType; label: string }> = [
+    { value: "FRIENDSHIP", label: "Friendship" },
+    { value: "WORK", label: "Work / networking" },
+    { value: "RELATIONSHIP", label: "Relationship" },
+    { value: "LEARNING", label: "Learning / collaboration" },
+    { value: "OTHER", label: "Other" },
+];
+
 export interface UserProfileType {
     id: number;
     displayName: string;
@@ -9,6 +19,7 @@ export interface UserProfileType {
     city?: string;
     birthDate?: string;
     aboutMe?: string;
+    connectionType?: ConnectionType;
     archetype?: string;
 }
 
@@ -19,6 +30,7 @@ export interface UpdateProfileRequestType {
     city?: string;
     birthDate?: string;
     aboutMe?: string;
+    connectionType?: ConnectionType | "";
 }
 
 export async function getProfile(token: string): Promise<UserProfileType> {
