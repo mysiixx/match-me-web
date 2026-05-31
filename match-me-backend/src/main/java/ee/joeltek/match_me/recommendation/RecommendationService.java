@@ -38,6 +38,8 @@ public class RecommendationService {
     public List<RecommendationResponse> getRecommendationsForUser(Long userId) {
         // 1. Validate prerequisites (Must have a Bio and Location)
         UserBio myBio = validateRecommendationPrerequisites(userId);
+        UserProfile myProfile = userProfileRepository.findById(userId)
+                .orElseThrow(() -> new BusinessRuleException(HttpStatus.FORBIDDEN, "Profile not found for user: " + userId));
 
         // 2. Rebuild the recommendation snapshot from the current relationship state.
         recommendationRepository.deleteAllByOwnerUserId(userId);
@@ -57,6 +59,11 @@ public class RecommendationService {
         for (Long targetUserId : nearbyUserIds) {
             // Skip if target profile or bio not completed
             if (!isRecommendationEligible(targetUserId)) {
+                continue;
+            }
+
+            UserProfile targetProfile = userProfileRepository.findById(targetUserId).orElseThrow();
+            if (targetProfile.getConnectionType() != myProfile.getConnectionType()) {
                 continue;
             }
 

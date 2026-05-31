@@ -7,6 +7,7 @@ import ee.joeltek.match_me.bio.UserBio;
 import ee.joeltek.match_me.location.LocationSource;
 import ee.joeltek.match_me.location.UserLocationService;
 import ee.joeltek.match_me.location.dto.UpdateUserLocationRequest;
+import ee.joeltek.match_me.profile.ConnectionType;
 import ee.joeltek.match_me.profile.UpdateProfileRequest;
 import ee.joeltek.match_me.profile.UserProfileService;
 import ee.joeltek.match_me.storage.FileSystemStorageService;
@@ -76,6 +77,7 @@ public class SeederService {
             profileRequest.setLastName(user.lastName());
             profileRequest.setCity(user.city());
             profileRequest.setBirthDate(LocalDate.parse(user.birthDate()));
+            profileRequest.setConnectionType(randomConnectionType());
             profileRequest.setAboutMe("""
                     I’m either planning something big, fixing something small, or thinking about both at the same time.
                     I appreciate good conversations, unexpected ideas, and people who know when to challenge and when to just enjoy the moment.
@@ -121,6 +123,7 @@ public class SeederService {
             profileRequest.setCity(userLocation.name());
 
             profileRequest.setBirthDate(LocalDate.parse(BirthdateGenerator.generate()));
+            profileRequest.setConnectionType(randomConnectionType());
             profileRequest.setAboutMe("""
                     I’m either planning something big, fixing something small, or thinking about both at the same time.
                     I appreciate good conversations, unexpected ideas, and people who know when to challenge and when to just enjoy the moment.
@@ -143,5 +146,10 @@ public class SeederService {
             UpdateUserLocationRequest locationRequest = new UpdateUserLocationRequest(userLocation.latitude(), userLocation.longitude(), preferred_radius_meters, LocationSource.MANUAL);
             userLocationService.updateUserLocation(userId, locationRequest);
         }
+    }
+
+    private ConnectionType randomConnectionType() {
+        ConnectionType[] values = ConnectionType.values();
+        return values[random.nextInt(values.length)];
     }
 }

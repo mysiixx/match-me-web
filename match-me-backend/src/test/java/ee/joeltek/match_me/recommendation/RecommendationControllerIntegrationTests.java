@@ -81,6 +81,24 @@ public class RecommendationControllerIntegrationTests extends IntegrationTestSup
     }
 
     @Test
+    void getRecommendationsOnlyReturnsSameConnectionType() throws Exception {
+        RegisteredUser owner = registerAndLogin();
+        RegisteredUser sameConnectionType = registerAndLogin();
+        RegisteredUser differentConnectionType = registerAndLogin();
+
+        completeProfileAndBio(mockMvc, owner.accessToken(), "Tallinn", MAXED_OUT_ANSWERS, "FRIENDSHIP");
+        completeProfileAndBio(mockMvc, sameConnectionType.accessToken(), "Tallinn", MAXED_OUT_ANSWERS, "FRIENDSHIP");
+        completeProfileAndBio(mockMvc, differentConnectionType.accessToken(), "Tallinn", MAXED_OUT_ANSWERS, "WORK");
+
+        mockMvc.perform(get("/recommendations")
+                        .contentType(APPLICATION_JSON)
+                        .header("Authorization", authHeaderValue(owner)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(sameConnectionType.id()));
+    }
+
+    @Test
     void getRecommendationsReturnsMaximumTenResults() throws Exception {
         RegisteredUser owner = registerAndLogin();
         completeProfileAndBio(mockMvc, owner.accessToken(), "Tallinn", MAXED_OUT_ANSWERS);

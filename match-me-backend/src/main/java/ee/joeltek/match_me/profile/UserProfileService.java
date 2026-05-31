@@ -44,6 +44,7 @@ public class UserProfileService {
         if (request.getCity() != null) profile.setCity(request.getCity());
         if (request.getBirthDate() != null) profile.setBirthDate(request.getBirthDate());
         if (request.getAboutMe() != null) profile.setAboutMe(request.getAboutMe());
+        if (request.getConnectionType() != null) profile.setConnectionType(request.getConnectionType());
 
         UserProfile updatedProfile = userProfileRepository.save(profile);
         return mapToDto(updatedProfile);
@@ -59,6 +60,7 @@ public class UserProfileService {
         dto.setCity(profile.getCity());
         dto.setBirthDate(profile.getBirthDate());
         dto.setAboutMe(profile.getAboutMe());
+        dto.setConnectionType(profile.getConnectionType());
         dto.setArchetype(profile.getArchetype());
         return dto;
     }
@@ -84,7 +86,8 @@ public class UserProfileService {
                 userProfile.getLastName() != null &&
                 !userProfile.getLastName().isBlank() &&
                 userProfile.getCity() != null &&
-                !userProfile.getCity().isBlank()&&
+                !userProfile.getCity().isBlank() &&
+                userProfile.getConnectionType() != null &&
                 userLocationRepository.existsById(userProfile.getUserId());
     }
 

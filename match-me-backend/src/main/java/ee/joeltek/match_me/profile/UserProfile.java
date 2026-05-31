@@ -58,6 +58,12 @@ public class UserProfile {
 
     @Getter
     @Setter
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private ConnectionType connectionType;
+
+    @Getter
+    @Setter
     @Column
     private String archetype;
 

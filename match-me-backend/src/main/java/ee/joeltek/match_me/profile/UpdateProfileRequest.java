@@ -12,5 +12,6 @@ public class UpdateProfileRequest {
     private String city;
     private LocalDate birthDate;
     private String aboutMe;
+    private ConnectionType connectionType;
     //private String archetype;
 }
